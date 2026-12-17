@@ -1,0 +1,1388 @@
+{
+  "schemaVersion": 3,
+  "id": "lightworks",
+  "title": "折光工坊",
+  "script": "main.json",
+  "background": "#0B1525",
+  "chrome": "#0B1525",
+  "accent": "#62F4D3",
+  "padding": 12,
+  "maxHeight": 730,
+  "pages": {
+    "main": {
+      "type": "column",
+      "align": "center",
+      "gap": 12,
+      "children": [
+        {
+          "type": "grid",
+          "align": "center",
+          "columns": 3,
+          "minWidth": 78,
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "id": "challenge",
+              "text": "引光挑战",
+              "action": "challenge",
+              "compact": true,
+              "size": 14,
+              "bold": true,
+              "color": "#E9F5FF",
+              "background": "#172A40",
+              "borderColor": "#2A435B",
+              "selectedBackground": "#163F43",
+              "selectedBorderColor": "#48CBB2",
+              "selectedColor": "#62F4D3",
+              "disabledColor": "#788DA4",
+              "disabledBackground": "#152539",
+              "radius": 10,
+              "selected": ["!",["state","free"]]
+            },
+            {
+              "type": "button",
+              "id": "studio",
+              "text": "自由绘光",
+              "action": "studio",
+              "compact": true,
+              "size": 14,
+              "bold": true,
+              "color": "#E9F5FF",
+              "background": "#172A40",
+              "borderColor": "#2A435B",
+              "selectedBackground": "#163F43",
+              "selectedBorderColor": "#48CBB2",
+              "selectedColor": "#62F4D3",
+              "disabledColor": "#788DA4",
+              "disabledBackground": "#152539",
+              "radius": 10,
+              "selected": ["state","free"]
+            },
+            {
+              "type": "button",
+              "id": "help",
+              "text": "玩法",
+              "compact": true,
+              "size": 14,
+              "bold": true,
+              "color": "#C3D7E7",
+              "background": "#0D1B2D",
+              "borderColor": "#2A435B",
+              "selectedBackground": "#163F43",
+              "selectedBorderColor": "#48CBB2",
+              "selectedColor": "#62F4D3",
+              "disabledColor": "#788DA4",
+              "disabledBackground": "#152539",
+              "radius": 10,
+              "dialog": "guide"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "sideWidth": 264,
+          "gap": 14,
+          "breakpoint": 660,
+          "children": [
+            {
+              "type": "column",
+              "align": "center",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "label",
+                  "align": "center",
+                  "text": [
+                    "if",
+                    ["!=",["state","note"],""],
+                    ["state","note"],
+                    [
+                      "if",
+                      ["state","free"],
+                      ["if",["&&",["state","free"],["state","preview"]],"赏光中，点「继续布镜」返回编辑。","点内圈加镜，再点转向，第三次移除。"],
+                      [
+                        "if",
+                        ["state","solved"],
+                        ["get",["get",["state","levels"],["state","level"]],"verse"],
+                        [
+                          "if",
+                          ["<",["state","level"],4],
+                          "点击斜镜转向，让光穿过每一盏圆灯。",
+                          ["if",["<",["state","level"],8],"让同字母的光穿过圆灯，可交叉、可穿灯。","紫色同号镜会一起转，光源与灯按字母配对。"]
+                        ]
+                      ]
+                    ]
+                  ],
+                  "size": 14,
+                  "color": ["if",["!=",["state","note"],""],"#FFC369",["if",["state","solved"],"#62F4D3","#E9F5FF"]],
+                  "bold": true,
+                  "id": "instruction"
+                },
+                {
+                  "type": "panel",
+                  "child": {
+                    "type": "canvas",
+                    "id": "board",
+                    "size": 9,
+                    "maxSize": 482,
+                    "label": ["if",["state","free"],"自由绘光画板，内圈可布镜","引光画板，点击斜镜转向"],
+                    "enabled": ["!",["||",["state","solved"],["&&",["state","free"],["state","preview"]]]],
+                    "action": "touch",
+                    "items": "$items",
+                    "cells": "$cells",
+                    "palette": {
+                      "1": "#344763",
+                      "2": "#43647E",
+                      "3": "#664997"
+                    },
+                    "highlight": "#FFC369",
+                    "highlights": ["if",[">=",["state","hint"],0],["list",["state","hint"]],["list"]],
+                    "background": "#0A152A"
+                  },
+                  "padding": 4,
+                  "background": "#0A152A",
+                  "borderColor": ["if",["state","solved"],"#4AAE9F","#2A435B"],
+                  "radius": 17,
+                  "shadow": true
+                },
+                {
+                  "type": "label",
+                  "align": "center",
+                  "text": [
+                    "if",
+                    ["state","free"],
+                    ["+","光迹  ",["str",["state","coverage"]]," / 49      最高  ",["str",["state","maxLit"]]],
+                    [
+                      "if",
+                      ["state","solved"],
+                      [
+                        "+",
+                        ["str",["get",["state","grade"],["state","rank"]]],
+                        "    ·    ",
+                        ["str",["get",["get",["state","records"],["state","level"]],"moves"]],
+                        " 步通关"
+                      ],
+                      [
+                        "+",
+                        "点亮  ",
+                        ["str",["state","lit"]],
+                        " / ",
+                        ["str",["len",["get",["get",["state","levels"],["state","level"]],"lamps"]]],
+                        "    ·    ",
+                        ["str",["get",["get",["state","records"],["state","level"]],"moves"]],
+                        " 步    ·    目标 ",
+                        ["str",["get",["get",["state","levels"],["state","level"]],"par"]],
+                        " 步"
+                      ]
+                    ]
+                  ],
+                  "size": 15,
+                  "color": ["if",["state","solved"],"#FFC369","#62F4D3"],
+                  "bold": true,
+                  "id": "score"
+                },
+                {
+                  "type": "grid",
+                  "align": "center",
+                  "columns": 3,
+                  "minWidth": 65,
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "undo",
+                      "text": "撤销",
+                      "action": "undo",
+                      "compact": true,
+                      "size": 14,
+                      "bold": true,
+                      "color": "#E9F5FF",
+                      "background": "#172A40",
+                      "borderColor": "#2A435B",
+                      "selectedBackground": "#163F43",
+                      "selectedBorderColor": "#48CBB2",
+                      "selectedColor": "#62F4D3",
+                      "disabledColor": "#788DA4",
+                      "disabledBackground": "#152539",
+                      "radius": 10,
+                      "enabled": [
+                        ">",
+                        [
+                          "len",
+                          [
+                            "get",
+                            ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                            "past"
+                          ]
+                        ],
+                        0
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "id": "redo",
+                      "text": "重做",
+                      "action": "redo",
+                      "compact": true,
+                      "size": 14,
+                      "bold": true,
+                      "color": "#E9F5FF",
+                      "background": "#172A40",
+                      "borderColor": "#2A435B",
+                      "selectedBackground": "#163F43",
+                      "selectedBorderColor": "#48CBB2",
+                      "selectedColor": "#62F4D3",
+                      "disabledColor": "#788DA4",
+                      "disabledBackground": "#152539",
+                      "radius": 10,
+                      "enabled": [
+                        ">",
+                        [
+                          "len",
+                          [
+                            "get",
+                            ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                            "future"
+                          ]
+                        ],
+                        0
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "id": "restart",
+                      "text": ["if",["state","free"],"清空","重来"],
+                      "action": "restart",
+                      "compact": true,
+                      "size": 14,
+                      "bold": true,
+                      "color": "#E9F5FF",
+                      "background": "#172A40",
+                      "borderColor": "#2A435B",
+                      "selectedBackground": "#163F43",
+                      "selectedBorderColor": "#48CBB2",
+                      "selectedColor": "#62F4D3",
+                      "disabledColor": "#788DA4",
+                      "disabledBackground": "#152539",
+                      "radius": 10
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "align": "center",
+              "gap": 0,
+              "children": [
+                {
+                  "type": "column",
+                  "align": "center",
+                  "gap": 10,
+                  "visible": ["!",["state","free"]],
+                  "children": [
+                    {
+                      "type": "panel",
+                      "child": {
+                        "type": "column",
+                        "align": "center",
+                        "gap": 10,
+                        "children": [
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": ["get",["list","第一幕    潮汐","第二幕    双星","第三幕    共振"],["~/",["state","level"],4]],
+                            "size": 12,
+                            "color": "#62F4D3",
+                            "bold": true
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": [
+                              "if",
+                              ["state","free"],
+                              "自由绘光    /    轨迹工坊",
+                              [
+                                "+",
+                                ["str",["get",["get",["state","levels"],["state","level"]],"num"]],
+                                "    ",
+                                ["str",["get",["get",["state","levels"],["state","level"]],"name"]]
+                              ]
+                            ],
+                            "size": 21,
+                            "color": "#E9F5FF",
+                            "bold": true
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": [
+                              "if",
+                              ["state","solved"],
+                              [
+                                "if",
+                                ["==",["state","rank"],3],
+                                "完美引光",
+                                ["if",["==",["state","rank"],2],"独立通关，尝试更短路线","已借光引路，重来可挑战三星"]
+                              ],
+                              ["get",["get",["state","levels"],["state","level"]],"tip"]
+                            ],
+                            "size": 14,
+                            "color": "#C4D7E8",
+                            "bold": false
+                          },
+                          {
+                            "type": "grid",
+                            "align": "center",
+                            "columns": 2,
+                            "minWidth": 76,
+                            "gap": 6,
+                            "children": [
+                              {
+                                "type": "button",
+                                "id": "hint",
+                                "text": ["if",["get",["get",["state","records"],["state","level"]],"assisted"],"再提示","提示"],
+                                "action": "hint",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "enabled": ["!",["state","solved"]]
+                              },
+                              {
+                                "type": "button",
+                                "id": "next",
+                                "text": ["if",["==",["state","level"],11],"回到首关","下一关"],
+                                "action": "go",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": ["if",["state","solved"],"#0B1525","#9CB7CE"],
+                                "background": ["if",["state","solved"],"#62F4D3","#172A40"],
+                                "borderColor": ["if",["state","solved"],"#62F4D3","#2A435B"],
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "args": {
+                                  "level": ["%",["+",["state","level"],1],12]
+                                },
+                                "enabled": ["state","solved"]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "padding": 15,
+                      "background": "#0F2135",
+                      "borderColor": "#2A435B",
+                      "radius": 17,
+                      "highlight": "#17374F"
+                    },
+                    {
+                      "type": "panel",
+                      "child": {
+                        "type": "column",
+                        "align": "center",
+                        "gap": 7,
+                        "children": [
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": ["+","夜航图谱     ",["str",["state","cleared"]]," / 12"],
+                            "size": 15,
+                            "color": "#E9F5FF",
+                            "bold": true
+                          },
+                          {
+                            "type": "canvas",
+                            "id": "atlas",
+                            "size": 9,
+                            "maxSize": 144,
+                            "items": "$starMap",
+                            "background": "#0A152A",
+                            "label": "夜航星图，亮点代表已通过的关卡"
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": [
+                              "+",
+                              "★  ",
+                              ["str",["state","stars"]],
+                              " / 36      本关  ",
+                              ["str",["get",["state","grade"],["get",["state","best"],["state","level"]]]]
+                            ],
+                            "size": 14,
+                            "color": "#FFC369",
+                            "bold": true
+                          },
+                          {
+                            "type": "grid",
+                            "align": "center",
+                            "columns": 1,
+                            "minWidth": 65,
+                            "gap": 6,
+                            "children": [
+                              {
+                                "type": "button",
+                                "id": "gallery",
+                                "text": "选择关卡",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#C3D7E7",
+                                "background": "#0D1B2D",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "dialog": "levels"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "padding": 12,
+                      "background": "#0D1B2D",
+                      "borderColor": "#2A435B",
+                      "radius": 17
+                    },
+                    {
+                      "type": "label",
+                      "align": "center",
+                      "text": "提示通关得一星，独立通关得两星。\n不看提示并达到目标步数得三星。",
+                      "size": 12,
+                      "color": "#9CB7CE",
+                      "bold": false
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "align": "center",
+                  "gap": 10,
+                  "visible": ["state","free"],
+                  "children": [
+                    {
+                      "type": "panel",
+                      "child": {
+                        "type": "column",
+                        "align": "center",
+                        "gap": 9,
+                        "children": [
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": "万花镜",
+                            "size": 21,
+                            "color": "#E9F5FF",
+                            "bold": true
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": ["if",[">=",["state","coverage"],42],"达成「满天星」！","让光迹覆盖 42 格，点亮满天星。"],
+                            "size": 14,
+                            "color": ["if",[">=",["state","coverage"],42],"#FFC369","#62F4D3"],
+                            "bold": true
+                          },
+                          {
+                            "type": "grid",
+                            "align": "center",
+                            "columns": 3,
+                            "minWidth": 61,
+                            "gap": 6,
+                            "children": [
+                              {
+                                "type": "button",
+                                "id": "brush0",
+                                "text": "单点",
+                                "action": "brush",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": ["==",["state","brush"],0],
+                                "args": {
+                                  "n": 0
+                                }
+                              },
+                              {
+                                "type": "button",
+                                "id": "brush1",
+                                "text": "左右",
+                                "action": "brush",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": ["==",["state","brush"],1],
+                                "args": {
+                                  "n": 1
+                                }
+                              },
+                              {
+                                "type": "button",
+                                "id": "brush2",
+                                "text": "四旋",
+                                "action": "brush",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": ["==",["state","brush"],2],
+                                "args": {
+                                  "n": 2
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": "选择镜像方式，下一次落笔生效。",
+                            "size": 12,
+                            "color": "#9CB7CE",
+                            "bold": false
+                          },
+                          {
+                            "type": "grid",
+                            "align": "center",
+                            "columns": 1,
+                            "minWidth": 65,
+                            "gap": 6,
+                            "children": [
+                              {
+                                "type": "button",
+                                "id": "hide",
+                                "text": ["if",["&&",["state","free"],["state","preview"]],"继续布镜","赏光  ·  隐藏镜片"],
+                                "action": "hide",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#0B1525",
+                                "background": "#62F4D3",
+                                "borderColor": "#62F4D3",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "padding": 13,
+                      "background": "#102139",
+                      "borderColor": "#2A435B",
+                      "radius": 17,
+                      "highlight": "#183350"
+                    },
+                    {
+                      "type": "panel",
+                      "child": {
+                        "type": "column",
+                        "align": "center",
+                        "gap": 9,
+                        "children": [
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": "调色板",
+                            "size": 14,
+                            "color": "#E9F5FF",
+                            "bold": true
+                          },
+                          {
+                            "type": "grid",
+                            "align": "center",
+                            "columns": 3,
+                            "minWidth": 61,
+                            "gap": 6,
+                            "children": [
+                              {
+                                "type": "button",
+                                "id": "tone0",
+                                "text": "极光",
+                                "action": "tone",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": [
+                                  "==",
+                                  [
+                                    "get",
+                                    [
+                                      "get",
+                                      [
+                                        "if",
+                                        ["state","free"],
+                                        ["state","drawing"],
+                                        ["get",["state","records"],["state","level"]]
+                                      ],
+                                      "position"
+                                    ],
+                                    1
+                                  ],
+                                  0
+                                ],
+                                "args": {
+                                  "n": 0
+                                }
+                              },
+                              {
+                                "type": "button",
+                                "id": "tone1",
+                                "text": "晚樱",
+                                "action": "tone",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": [
+                                  "==",
+                                  [
+                                    "get",
+                                    [
+                                      "get",
+                                      [
+                                        "if",
+                                        ["state","free"],
+                                        ["state","drawing"],
+                                        ["get",["state","records"],["state","level"]]
+                                      ],
+                                      "position"
+                                    ],
+                                    1
+                                  ],
+                                  1
+                                ],
+                                "args": {
+                                  "n": 1
+                                }
+                              },
+                              {
+                                "type": "button",
+                                "id": "tone2",
+                                "text": "琥珀",
+                                "action": "tone",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": [
+                                  "==",
+                                  [
+                                    "get",
+                                    [
+                                      "get",
+                                      [
+                                        "if",
+                                        ["state","free"],
+                                        ["state","drawing"],
+                                        ["get",["state","records"],["state","level"]]
+                                      ],
+                                      "position"
+                                    ],
+                                    1
+                                  ],
+                                  2
+                                ],
+                                "args": {
+                                  "n": 2
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": "套用底稿",
+                            "size": 14,
+                            "color": "#E9F5FF",
+                            "bold": true
+                          },
+                          {
+                            "type": "grid",
+                            "align": "center",
+                            "columns": 3,
+                            "minWidth": 61,
+                            "gap": 6,
+                            "children": [
+                              {
+                                "type": "button",
+                                "id": "template0",
+                                "text": "风铃",
+                                "action": "template",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": ["==",null,0],
+                                "args": {
+                                  "n": 0
+                                }
+                              },
+                              {
+                                "type": "button",
+                                "id": "template1",
+                                "text": "花窗",
+                                "action": "template",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": ["==",null,1],
+                                "args": {
+                                  "n": 1
+                                }
+                              },
+                              {
+                                "type": "button",
+                                "id": "template2",
+                                "text": "回廊",
+                                "action": "template",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "selected": ["==",null,2],
+                                "args": {
+                                  "n": 2
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": "底稿会替换画面，可撤销。",
+                            "size": 12,
+                            "color": "#9CB7CE",
+                            "bold": false
+                          }
+                        ]
+                      },
+                      "padding": 12,
+                      "background": "#0D1B2D",
+                      "borderColor": "#2A435B",
+                      "radius": 17
+                    },
+                    {
+                      "type": "panel",
+                      "child": {
+                        "type": "column",
+                        "align": "center",
+                        "gap": 7,
+                        "children": [
+                          {
+                            "type": "grid",
+                            "align": "center",
+                            "columns": 2,
+                            "minWidth": 78,
+                            "gap": 6,
+                            "children": [
+                              {
+                                "type": "button",
+                                "id": "keep",
+                                "text": ["if",["==",["state","kept"],null],"留样","更新留样"],
+                                "action": "keep",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10
+                              },
+                              {
+                                "type": "button",
+                                "id": "recall",
+                                "text": "取回",
+                                "action": "recall",
+                                "compact": true,
+                                "size": 14,
+                                "bold": true,
+                                "color": "#E9F5FF",
+                                "background": "#172A40",
+                                "borderColor": "#2A435B",
+                                "selectedBackground": "#163F43",
+                                "selectedBorderColor": "#48CBB2",
+                                "selectedColor": "#62F4D3",
+                                "disabledColor": "#788DA4",
+                                "disabledBackground": "#152539",
+                                "radius": 10,
+                                "enabled": ["!=",["state","kept"],null]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "label",
+                            "align": "center",
+                            "text": "只保留一幅，关闭模块后清空。",
+                            "size": 12,
+                            "color": "#9CB7CE",
+                            "bold": false
+                          }
+                        ]
+                      },
+                      "padding": 12,
+                      "background": "#0D1B2D",
+                      "borderColor": "#2A435B",
+                      "radius": 17
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "levels": {
+      "type": "panel",
+      "child": {
+        "type": "column",
+        "align": "center",
+        "gap": 11,
+        "children": [
+          {
+            "type": "label",
+            "align": "center",
+            "text": "夜航图谱",
+            "size": 20,
+            "color": "#E9F5FF",
+            "bold": true
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "每一关都可直接进入，切换会保留进度。",
+            "size": 13,
+            "color": "#9CB7CE",
+            "bold": false
+          },
+          {
+            "type": "grid",
+            "align": "center",
+            "columns": 3,
+            "minWidth": 99,
+            "gap": 6,
+            "children": [
+              {
+                "type": "button",
+                "id": "level1",
+                "text": ["+","01","  ","初灯","\n",["str",["get",["state","grade"],["get",["state","best"],0]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],0],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 0
+                },
+                "selected": ["==",["state","level"],0],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level2",
+                "text": ["+","02","  ","折返","\n",["str",["get",["state","grade"],["get",["state","best"],1]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],1],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 1
+                },
+                "selected": ["==",["state","level"],1],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level3",
+                "text": ["+","03","  ","回声","\n",["str",["get",["state","grade"],["get",["state","best"],2]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],2],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 2
+                },
+                "selected": ["==",["state","level"],2],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level4",
+                "text": ["+","04","  ","旋涡","\n",["str",["get",["state","grade"],["get",["state","best"],3]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],3],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 3
+                },
+                "selected": ["==",["state","level"],3],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level5",
+                "text": ["+","05","  ","对岸","\n",["str",["get",["state","grade"],["get",["state","best"],4]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],4],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 4
+                },
+                "selected": ["==",["state","level"],4],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level6",
+                "text": ["+","06","  ","换轨","\n",["str",["get",["state","grade"],["get",["state","best"],5]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],5],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 5
+                },
+                "selected": ["==",["state","level"],5],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level7",
+                "text": ["+","07","  ","远眺","\n",["str",["get",["state","grade"],["get",["state","best"],6]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],6],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 6
+                },
+                "selected": ["==",["state","level"],6],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level8",
+                "text": ["+","08","  ","星港","\n",["str",["get",["state","grade"],["get",["state","best"],7]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],7],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 7
+                },
+                "selected": ["==",["state","level"],7],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level9",
+                "text": ["+","09","  ","双生","\n",["str",["get",["state","grade"],["get",["state","best"],8]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],8],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 8
+                },
+                "selected": ["==",["state","level"],8],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level10",
+                "text": ["+","10","  ","潮汛","\n",["str",["get",["state","grade"],["get",["state","best"],9]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],9],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 9
+                },
+                "selected": ["==",["state","level"],9],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level11",
+                "text": ["+","11","  ","晚霞","\n",["str",["get",["state","grade"],["get",["state","best"],10]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],10],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 10
+                },
+                "selected": ["==",["state","level"],10],
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "level12",
+                "text": ["+","12","  ","归航","\n",["str",["get",["state","grade"],["get",["state","best"],11]]]],
+                "action": "go",
+                "compact": true,
+                "size": 13,
+                "bold": true,
+                "color": ["if",[">",["get",["state","best"],11],0],"#FFC369","#E9F5FF"],
+                "background": "#172A40",
+                "borderColor": "#2A435B",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "args": {
+                  "level": 11
+                },
+                "selected": ["==",["state","level"],11],
+                "dismiss": true
+              }
+            ]
+          },
+          {
+            "type": "grid",
+            "align": "center",
+            "columns": 1,
+            "minWidth": 65,
+            "gap": 6,
+            "children": [
+              {
+                "type": "button",
+                "id": "dismiss",
+                "text": "返回画板",
+                "compact": true,
+                "size": 14,
+                "bold": true,
+                "color": "#0B1525",
+                "background": "#62F4D3",
+                "borderColor": "#62F4D3",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "dismiss": true
+              }
+            ]
+          }
+        ]
+      },
+      "padding": 12,
+      "background": "#0D1B2D",
+      "borderColor": "#2A435B",
+      "radius": 17
+    },
+    "guide": {
+      "type": "panel",
+      "child": {
+        "type": "column",
+        "align": "center",
+        "gap": 10,
+        "children": [
+          {
+            "type": "label",
+            "align": "center",
+            "text": "引光挑战",
+            "size": 19,
+            "color": "#62F4D3",
+            "bold": true
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "方框是光源，圆环是灯。点圆盘上的斜镜，光就会拐弯。让所有灯同时亮起，不能只点亮一盏。",
+            "size": 14,
+            "color": "#E9F5FF",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "A 光照 A 灯，B 光照 B 灯。光可以交叉，也能穿灯而过。紫镜上数字相同，转动其中一面，另一面也会跟着转。",
+            "size": 14,
+            "color": "#E9F5FF",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "撤销会退回步数，提示记录仍保留。重来能重新争取三星，以本次开启期间最高成绩为准。",
+            "size": 13,
+            "color": "#9CB7CE",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "自由绘光",
+            "size": 19,
+            "color": "#62F4D3",
+            "bold": true
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "在内圈点击三次，依次放下、旋转、移除镜片。「左右」翻到另一侧，「四旋」则绕画心转四份。落在中轴或中心的重叠位置只画一次。",
+            "size": 14,
+            "color": "#E9F5FF",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "试试让四束光覆盖至少 42 个格点。同一个格点只计一次。调整配色，再点「赏光」欣赏光迹。",
+            "size": 14,
+            "color": "#E9F5FF",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "两种模式互不覆盖。可撤销最近 24 次操作。关闭后进度和留样清空。\n键盘：Tab 聚焦画板，方向键移动，空格落笔。",
+            "size": 13,
+            "color": "#9CB7CE",
+            "bold": false
+          },
+          {
+            "type": "grid",
+            "align": "center",
+            "columns": 1,
+            "minWidth": 65,
+            "gap": 6,
+            "children": [
+              {
+                "type": "button",
+                "id": "dismiss",
+                "text": "返回画板",
+                "compact": true,
+                "size": 14,
+                "bold": true,
+                "color": "#0B1525",
+                "background": "#62F4D3",
+                "borderColor": "#62F4D3",
+                "selectedBackground": "#163F43",
+                "selectedBorderColor": "#48CBB2",
+                "selectedColor": "#62F4D3",
+                "disabledColor": "#788DA4",
+                "disabledBackground": "#152539",
+                "radius": 10,
+                "dismiss": true
+              }
+            ]
+          }
+        ]
+      },
+      "padding": 12,
+      "background": "#0D1B2D",
+      "borderColor": "#2A435B",
+      "radius": 17
+    }
+  }
+}

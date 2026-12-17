@@ -1,0 +1,476 @@
+{
+  "state": {
+    "level": 0,
+    "tracks": [
+      {
+        "name": "晨光壁",
+        "grade": "V0",
+        "note": "先踩正上方的亮横台，再交替抓两枚星。",
+        "points": [57,59,49,39,41,31,21,23,13,4,76,67,58,48,50,40,30,32,22],
+        "hands": 10,
+        "start": 76,
+        "goal": 4,
+        "starA": 39,
+        "starB": 23,
+        "rest": -1,
+        "fuel": 14,
+        "leap": 0,
+        "par": 9,
+        "lesson": [67,39,41,48,21,23,30,4,4]
+      },
+      {
+        "name": "迎风棱",
+        "grade": "V1",
+        "note": "左侧拿星后，换手让右边的手留在墙上。",
+        "points": [55,57,47,48,37,40,33,32,25,24,14,16,6,74,65,56,49,50,42,31,34,23],
+        "hands": 13,
+        "start": 74,
+        "goal": 6,
+        "starA": 37,
+        "starB": 25,
+        "rest": 49,
+        "fuel": 14,
+        "leap": 1,
+        "par": 11,
+        "lesson": [65,37,37,40,32,49,24,50,25,34,6,6]
+      },
+      {
+        "name": "盐粒湾",
+        "grade": "V1+",
+        "note": "右上先取星再折返。省下一次飞抓，可以走远路。",
+        "points": [58,60,52,50,42,40,30,29,19,21,13,10,2,77,68,61,59,51,49,38,39,28,31,20],
+        "hands": 13,
+        "start": 77,
+        "goal": 2,
+        "starA": 52,
+        "starB": 19,
+        "rest": 49,
+        "fuel": 14,
+        "leap": 1,
+        "par": 10,
+        "lesson": [52,50,59,30,21,39,19,28,2,2]
+      },
+      {
+        "name": "双峰折线",
+        "grade": "V2",
+        "note": "从左峰到右峰，换脚的先后比速度更重要。",
+        "points": [57,59,47,51,40,43,37,31,33,29,21,23,11,15,4,76,66,68,58,55,61,48,50,41,39,30,32,22],
+        "hands": 15,
+        "start": 76,
+        "goal": 4,
+        "starA": 37,
+        "starB": 15,
+        "rest": 39,
+        "fuel": 13,
+        "leap": 1,
+        "par": 10,
+        "lesson": [66,40,37,48,21,23,32,15,4,4]
+      },
+      {
+        "name": "悬空桥",
+        "grade": "V2+",
+        "note": "正中缺了一个台。第二趟飞抓别急着交。",
+        "points": [55,57,48,41,43,33,32,21,19,11,12,1,74,65,58,51,50,40,39,29,20],
+        "hands": 12,
+        "start": 74,
+        "goal": 1,
+        "starA": 43,
+        "starB": 12,
+        "rest": 50,
+        "fuel": 14,
+        "leap": 2,
+        "par": 12,
+        "lesson": [48,41,58,43,32,50,21,40,12,29,1,1]
+      },
+      {
+        "name": "沿海公路",
+        "grade": "V3",
+        "note": "起手就要换手，保留离左侧更近的支撑。",
+        "points": [58,60,48,46,39,37,32,30,23,25,15,8,77,66,56,49,47,40,33,34,24,41],
+        "hands": 12,
+        "start": 77,
+        "goal": 8,
+        "starA": 46,
+        "starB": 25,
+        "rest": 40,
+        "fuel": 13,
+        "leap": 2,
+        "par": 11,
+        "lesson": [60,48,66,46,56,30,23,40,25,33,8,8]
+      },
+      {
+        "name": "雁回头",
+        "grade": "V4",
+        "note": "最左和最右各一颗星。别走中间的捷径。",
+        "points": [55,57,45,47,40,42,34,32,22,25,12,10,2,74,64,56,58,50,52,43,31,41,20],
+        "hands": 13,
+        "start": 74,
+        "goal": 2,
+        "starA": 45,
+        "starB": 34,
+        "rest": 41,
+        "fuel": 13,
+        "leap": 2,
+        "par": 11,
+        "lesson": [47,45,56,45,40,58,32,50,34,41,34,2,2]
+      },
+      {
+        "name": "落日剧场",
+        "grade": "V5",
+        "note": "把脚送上绿色补给台。最后两次飞抓都要算进去。",
+        "points": [57,59,51,47,37,40,43,33,29,18,21,23,17,13,7,76,66,68,58,55,61,48,50,41,39,31,32,22,25],
+        "hands": 15,
+        "start": 76,
+        "goal": 7,
+        "starA": 18,
+        "starB": 17,
+        "rest": 39,
+        "fuel": 15,
+        "leap": 2,
+        "par": 14,
+        "lesson": [51,68,40,58,29,48,18,18,21,23,39,32,17,7,7]
+      }
+    ],
+    "best": [0,0,0,0,0,0,0,0],
+    "practice": false,
+    "rev": 0
+  },
+  "handlers": {
+    "init": [["if",["!=",["state","rev"],0],[["return"]]],["call","begin"]],
+    "retry": [["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],["call","begin"]],
+    "practice": [["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],["set","practice",["!",["state","practice"]]],["call","begin"]],
+    "choose": [
+      ["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],
+      ["for","i",0,8,[["if",["==",["var","i"],["arg","level"]],[["set","level",["var","i"]],["call","begin"],["return"]]]]]
+    ],
+    "next": [["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],["if",["state","won"],[["set","level",["%",["+",["state","level"],1],8]],["call","begin"],["return"]]]],
+    "swap": [["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],["call","swap"]],
+    "undo": [
+      ["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],
+      ["if",["==",["len",["state","history"]],0],[["return"]]],
+      ["let","p",["pop",["state","history"]]],
+      ["set","hand",["get",["var","p"],0]],
+      ["set","pivot",["get",["var","p"],1]],
+      ["set","feet",["get",["var","p"],2]],
+      ["set","moves",["get",["var","p"],3]],
+      ["set","power",["get",["var","p"],4]],
+      ["set","leaps",["get",["var","p"],5]],
+      ["set","rested",["get",["var","p"],6]],
+      ["set","first",["get",["var","p"],7]],
+      ["set","second",["get",["var","p"],8]],
+      ["set","lessonStep",["get",["var","p"],9]],
+      ["set","won",false],
+      ["set","rank",0],
+      ["set","notice","已回到上一步，换手或换脚再试。"],
+      ["call","paint"]
+    ],
+    "tip": [
+      ["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],
+      ["if",["||",["state","won"],["==",["state","power"],0]],[["return"]]],
+      ["set","notice",["get",["get",["state","tracks"],["state","level"]],"note"]],
+      ["set","rev",["+",["state","rev"],1]]
+    ],
+    "touch": [
+      ["if",["!",["==",["arg","revision"],["state","rev"]]],[["return"]]],
+      ["if",["||",["state","won"],["==",["state","power"],0]],[["return"]]],
+      ["let","t",["arg","index"]],
+      [
+        "if",
+        ["&&",["state","practice"],["!=",["var","t"],["get",["get",["get",["state","tracks"],["state","level"]],"lesson"],["state","lessonStep"]]]],
+        [["set","notice","跟练时，点粉色外环指示的位置。"],["set","rev",["+",["state","rev"],1]],["return"]]
+      ],
+      ["if",["&&",["==",["var","t"],["state","pivot"]],["!=",["state","pivot"],["get",["get",["state","tracks"],["state","level"]],"goal"]]],[["call","swap"],["return"]]],
+      [
+        "for",
+        "i",
+        0,
+        ["len",["get",["get",["state","tracks"],["state","level"]],"points"]],
+        [
+          ["if",["==",["var","t"],["get",["get",["get",["state","tracks"],["state","level"]],"points"],["var","i"]]],[["if",["==",["var","t"],["state","hand"]],[["set","notice","这是待移动的手。点另一只手可换手。"],["set","rev",["+",["state","rev"],1]],["return"]]],["if",["==",["var","t"],["state","feet"]],[["set","notice","双脚正站在这里，找亮圈横台跟脚。"],["set","rev",["+",["state","rev"],1]],["return"]]],["let","price",["get",["state","prices"],["var","i"]]],["let","ledge",["!",["<",["var","i"],["get",["get",["state","tracks"],["state","level"]],"hands"]]]],["if",["==",["var","price"],0],[["set","notice",["if",["var","ledge"],"脚台太远或太高，先把双手送上去。","够不到！试着换手、跟脚，或撤回。"]],["set","rev",["+",["state","rev"],1]],["return"]]],["call","move",["var","t"],["var","ledge"],["var","price"]],["return"]]]
+        ]
+      ]
+    ]
+  },
+  "functions": {
+    "begin": {
+      "params": [],
+      "body": [
+        ["set","lessonStep",0],
+        ["set","hand",["get",["get",["get",["state","tracks"],["state","level"]],"points"],0]],
+        ["set","pivot",["get",["get",["get",["state","tracks"],["state","level"]],"points"],1]],
+        ["set","feet",["get",["get",["state","tracks"],["state","level"]],"start"]],
+        ["set","power",["get",["get",["state","tracks"],["state","level"]],"fuel"]],
+        ["set","leaps",["get",["get",["state","tracks"],["state","level"]],"leap"]],
+        ["set","first",false],
+        ["set","second",false],
+        ["set","rested",false],
+        ["set","moves",0],
+        ["set","rank",0],
+        ["set","won",false],
+        ["set","notice",["if",["state","practice"],"跟练：点粉环依次走完金牌线路。",["if",["==",["state","level"],0],"先点脚上方的亮横台，再抓星。","点白圈换点，橙圈要花一次飞抓。"]]],
+        ["set","history",["list"]],
+        ["call","paint"]
+      ]
+    },
+    "cost": {
+      "params": ["t","ledge"],
+      "body": [
+        [
+          "if",
+          ["||",["==",["state","power"],0],["state","won"],["==",["var","t"],["state","feet"]],["==",["var","t"],["state","hand"]],["&&",["==",["var","t"],["state","pivot"]],["!=",["var","t"],["get",["get",["state","tracks"],["state","level"]],"goal"]]]],
+          [["return",0],["return"]]
+        ],
+        [
+          "if",
+          ["var","ledge"],
+          [["if",["||",[">",["~/",["var","t"],9],["~/",["state","feet"],9]],[">",["-",["~/",["state","feet"],9],["~/",["var","t"],9]],2],[">",["abs",["-",["%",["var","t"],9],["%",["state","feet"],9]]],2],["!",[">",["~/",["var","t"],9],["max",["~/",["state","hand"],9],["~/",["state","pivot"],9]]]],[">",["max",["abs",["-",["%",["var","t"],9],["%",["state","hand"],9]]],["abs",["-",["%",["var","t"],9],["%",["state","pivot"],9]]]],2]],[["return",0],["return"]]],["return",1]]
+        ],
+        ["if",[">",["~/",["var","t"],9],["min",["~/",["state","hand"],9],["~/",["state","pivot"],9]]],[["return",0],["return"]]],
+        ["let","span",["max",["abs",["-",["%",["var","t"],9],["%",["state","pivot"],9]]],["-",["~/",["state","pivot"],9],["~/",["var","t"],9]]]],
+        ["let","push",["abs",["-",["%",["var","t"],9],["%",["state","feet"],9]]]],
+        ["let","rise",["-",["~/",["state","feet"],9],["~/",["var","t"],9]]],
+        ["if",["!",["||",[">",["var","span"],2],[">",["var","push"],2],[">",["var","rise"],3]]],[["return",1],["return"]]],
+        ["return",["if",["&&",[">",["state","leaps"],0],[">",["state","power"],2],["!",["||",[">",["var","span"],3],[">",["var","push"],3],[">",["var","rise"],4]]]],3,0]]
+      ]
+    },
+    "swap": {
+      "params": [],
+      "body": [
+        ["if",["||",["state","won"],["==",["state","power"],0],["==",["state","pivot"],["get",["get",["state","tracks"],["state","level"]],"goal"]]],[["return"]]],
+        ["if",["&&",["state","practice"],["!=",["state","pivot"],["get",["get",["get",["state","tracks"],["state","level"]],"lesson"],["state","lessonStep"]]]],[["return"]]],
+        ["if",["state","practice"],[["set","lessonStep",["+",["state","lessonStep"],1]]]],
+        ["let","left",["state","hand"]],
+        ["set","hand",["state","pivot"]],
+        ["set","pivot",["var","left"]],
+        ["set","notice","换手完成，不耗体力。留意亮圈变化。"],
+        ["call","paint"]
+      ]
+    },
+    "save": {
+      "params": [],
+      "body": [
+        [
+          "if",
+          ["==",["len",["state","history"]],32],
+          [["let","keep",["list"]],["for","i",1,32,[["push",["var","keep"],["get",["state","history"],["var","i"]]]]],["set","history",["var","keep"]]]
+        ],
+        [
+          "push",
+          ["state","history"],
+          ["list",["state","hand"],["state","pivot"],["state","feet"],["state","moves"],["state","power"],["state","leaps"],["state","rested"],["state","first"],["state","second"],["state","lessonStep"]]
+        ]
+      ]
+    },
+    "grab": {
+      "params": ["t","cost"],
+      "body": [
+        ["set","hand",["state","pivot"]],
+        ["set","pivot",["var","t"]],
+        ["if",["==",["var","cost"],3],[["set","leaps",["-",["state","leaps"],1]],["set","notice","飞抓成功！花费一次飞抓。"]],[["set","notice","已抓稳。试着跟脚，抬高重心。"]]],
+        [
+          "if",
+          ["||",["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starA"]],["!",["state","first"]]],["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starB"]],["!",["state","second"]]]],
+          [["set","notice",["if",["==",["var","cost"],3],"飞抓摘星！","摘到一颗星！"]]]
+        ],
+        ["set","first",["||",["state","first"],["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starA"]]]],
+        ["set","second",["||",["state","second"],["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starB"]]]],
+        ["if",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"goal"]],[["set","notice","已挂顶！再点一次顶点，双手合顶。"]]]
+      ]
+    },
+    "step": {
+      "params": ["t"],
+      "body": [
+        ["set","feet",["var","t"]],
+        [
+          "if",
+          ["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"rest"]],["!",["state","rested"]]],
+          [["set","rested",true],["set","power",["min",["get",["get",["state","tracks"],["state","level"]],"fuel"],["+",["state","power"],4]]],["set","notice",["if",["state","practice"],"踩中补给台，练习体力不限。","踩中补给台！回 4 点，不超上限。"]]],
+          [["set","notice","站稳了。下一手可以够得更高。"]]
+        ]
+      ]
+    },
+    "finish": {
+      "params": [],
+      "body": [
+        ["set","won",true],
+        [
+          "set",
+          "rank",
+          ["if",["state","practice"],0,["if",["<",["+",["if",["state","first"],1,0],["if",["state","second"],1,0]],2],1,["if",[">",["state","moves"],["get",["get",["state","tracks"],["state","level"]],"par"]],2,3]]]
+        ],
+        ["put",["state","best"],["state","level"],["max",["get",["state","best"],["state","level"]],["state","rank"]]],
+        ["set","notice",["get",["list","练习完成 · 试试正式攀登吧！","铜牌 · 再来，沿途摘下两颗星。","银牌 · 两星齐了，试着少走几步。","金牌 · 双星合顶，节奏完美！"],["state","rank"]]]
+      ]
+    },
+    "move": {
+      "params": ["t","ledge","cost"],
+      "body": [
+        ["call","save"],
+        ["if",["state","practice"],[["set","lessonStep",["+",["state","lessonStep"],1]]]],
+        ["set","moves",["+",["state","moves"],1]],
+        ["if",["!",["state","practice"]],[["set","power",["-",["state","power"],["var","cost"]]]]],
+        ["if",["var","ledge"],[["call","step",["var","t"]]],[["call","grab",["var","t"],["var","cost"]]]],
+        ["if",["==",["state","hand"],["state","pivot"]],[["call","finish"]],[["if",["==",["state","power"],0],[["set","notice","体力耗尽，撤回换条路线吧。"]]]]],
+        ["call","paint"]
+      ]
+    },
+    "wall": {
+      "params": [],
+      "body": [
+        ["push",["state","art"],["map","type","rect","x",-0.65,"y",-0.65,"w",9.3,"h",9.3,"color","#EEDBC0"]],
+        ["push",["state","art"],["map","type","rect","x",-0.65,"y",5.85,"w",9.3,"h",2.8,"color","#E8CEAC"]],
+        ["push",["state","art"],["map","type","line","x",-0.95,"y",8.45,"x2",2.05,"y2",3.3,"width",2.42,"color","#DDB78E"]],
+        ["push",["state","art"],["map","type","line","x",1.75,"y",3.64,"x2",4.72,"y2",-1.55,"width",2.32,"color","#DFB98F"]],
+        ["push",["state","art"],["map","type","line","x",8.9,"y",7.5,"x2",5.9,"y2",4.7,"width",2.1,"color","#E4C19E"]],
+        ["push",["state","art"],["map","type","line","x",5.82,"y",4.8,"x2",9.04,"y2",0.35,"width",2,"color","#E4C19E"]],
+        ["push",["state","art"],["map","type","line","x",-1,"y",4.7,"x2",3.6,"y2",-0.98,"width",0.028,"color","#B59677"]],
+        ["push",["state","art"],["map","type","line","x",-0.66,"y",4.24,"x2",3.26,"y2",8.72,"width",0.028,"color","#B59677"]],
+        ["push",["state","art"],["map","type","line","x",2.8,"y",8.77,"x2",5.73,"y2",4.09,"width",0.03,"color","#B59677"]],
+        ["push",["state","art"],["map","type","line","x",5.72,"y",4.095,"x2",4.02,"y2",-0.75,"width",0.03,"color","#B59677"]],
+        ["push",["state","art"],["map","type","line","x",5.73,"y",4.09,"x2",8.82,"y2",2.44,"width",0.03,"color","#B59677"]],
+        ["push",["state","art"],["map","type","circle","x",0.49,"y",0.49,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",0.31,"y",3.52,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",3.45,"y",0.36,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",0.29,"y",4.52,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",2.76,"y",7.78,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",3.83,"y",7.85,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",5.63,"y",4.49,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",6.69,"y",3.99,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",7.9,"y",2.31,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",7.85,"y",7.89,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",4.58,"y",0.41,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",5.71,"y",2.79,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",1.7,"y",6.42,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",6.49,"y",1.26,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",7.4,"y",6.78,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",3.16,"y",5.34,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",5.09,"y",6.51,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",1.53,"y",1.61,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","circle","x",7.87,"y",0.03,"r",0.045,"color","#A38160"]],
+        ["push",["state","art"],["map","type","line","x",-0.28,"y",8.25,"x2",-0.03,"y2",7.76,"width",0.085,"color","#A57149"]],
+        ["push",["state","art"],["map","type","line","x",-0.09000000000000002,"y",8.25,"x2",0.16,"y2",7.76,"width",0.085,"color","#A57149"]],
+        ["push",["state","art"],["map","type","line","x",0.09999999999999998,"y",8.25,"x2",0.35,"y2",7.76,"width",0.085,"color","#A57149"]],
+        ["push",["state","art"],["map","type","text","x",7.6,"y",8.11,"text",["get",["get",["state","tracks"],["state","level"]],"grade"],"color","#885C3F","fontSize",0.36]]
+      ]
+    },
+    "hold": {
+      "params": ["t","cost","ledge"],
+      "body": [
+        ["let","x",["%",["var","t"],9]],
+        ["let","y",["~/",["var","t"],9]],
+        [
+          "if",
+          [">",["var","cost"],0],
+          [["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.45,"color","#FFF5DD"]],["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.43,"color",["if",["==",["var","cost"],3],"#E54920","#23354B"],"stroke",true,"width",0.055]],["if",["==",["var","cost"],3],[["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.36,"color","#E54920","stroke",true,"width",0.043]]]]]
+        ],
+        [
+          "if",
+          ["var","ledge"],
+          [["let","tint",["if",["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"rest"]],["!",["state","rested"]]],"#117A6B",["if",["||",[">",["var","cost"],0],["==",["var","t"],["state","feet"]]],"#23655D","#6B8A7D"]]],["push",["state","art"],["map","type","line","x",["-",["var","x"],0.29],"y",["+",["var","y"],0.12],"x2",["+",["var","x"],0.29],"y2",["+",["var","y"],0.12],"width",0.21,"color","#80582F"]],["push",["state","art"],["map","type","line","x",["-",["var","x"],0.32],"y",["+",["var","y"],0.04],"x2",["+",["var","x"],0.32],"y2",["+",["var","y"],0.04],"width",0.24,"color",["var","tint"]]],["push",["state","art"],["map","type","line","x",["-",["var","x"],0.32],"y",["-",["var","y"],0.085],"x2",["+",["var","x"],0.32],"y2",["-",["var","y"],0.085],"width",0.047,"color","#CBFFD5"]],["if",["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"rest"]],["!",["state","rested"]]],[["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.215,"color","#117A6B"]],["push",["state","art"],["map","type","text","x",["var","x"],"y",["var","y"],"text","+","color","#FBF8EC","fontSize",0.36]]],[["push",["state","art"],["map","type","circle","x",["var","x"],"y",["+",["var","y"],0.05],"r",0.037,"color","#CADFDB"]]]]],
+          [["let","tint",["if",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"goal"]],"#23354B",["if",["||",["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starA"]],["!",["state","first"]]],["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starB"]],["!",["state","second"]]]],"#A0520E",["if",["||",[">",["var","cost"],0],["==",["var","t"],["state","hand"]],["==",["var","t"],["state","pivot"]]],"#1343A0","#7389AA"]]]],["push",["state","art"],["map","type","circle","x",["var","x"],"y",["+",["var","y"],0.075],"r",0.26,"color","#865936"]],["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.27,"color",["var","tint"]]],["if",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"goal"]],[["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.19,"color","#FFBC41","stroke",true,"width",0.052]],["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.061,"color","#FFBC41"]]],[["if",["||",["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starA"]],["!",["state","first"]]],["&&",["==",["var","t"],["get",["get",["state","tracks"],["state","level"]],"starB"]],["!",["state","second"]]]],[["push",["state","art"],["map","type","text","x",["var","x"],"y",["-",["var","y"],0.012],"text","★","color","#FFE28A","fontSize",0.39]]],[["push",["state","art"],["map","type","line","x",["-",["var","x"],0.135],"y",["-",["var","y"],0.11],"x2",["+",["var","x"],0.13],"y2",["-",["var","y"],0.145],"width",0.043,"color","#C0D7FC"]],["push",["state","art"],["map","type","circle","x",["var","x"],"y",["+",["var","y"],0.04],"r",0.041,"color","#C8D9EF"]]]]]]]
+        ]
+      ]
+    },
+    "leg": {
+      "params": ["sign","fx","fy","mx","my"],
+      "body": [
+        ["let","sx",["+",["var","fx"],["*",0.17,["var","sign"]]]],
+        ["let","jx",["+",["*",0.5,["+",["var","mx"],["var","sx"]]],["*",0.24,["var","sign"]]]],
+        ["let","jy",["+",["*",0.5,["+",["var","my"],["var","fy"]]],-0.08]],
+        ["push",["state","art"],["map","type","line","x",["var","mx"],"y",["var","my"],"x2",["var","jx"],"y2",["var","jy"],"width",0.155,"color","#23354B"]],
+        ["push",["state","art"],["map","type","circle","x",["var","jx"],"y",["var","jy"],"r",0.0775,"color","#23354B"]],
+        ["push",["state","art"],["map","type","line","x",["var","jx"],"y",["var","jy"],"x2",["var","sx"],"y2",["-",["var","fy"],0.06],"width",0.13,"color","#23354B"]],
+        ["push",["state","art"],["map","type","circle","x",["var","sx"],"y",["-",["var","fy"],0.08],"r",0.095,"color","#23354B"]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["-",["var","sx"],0.105],"y",["-",["var","fy"],0.055],"x2",["+",["var","sx"],0.105],"y2",["-",["var","fy"],0.055],"width",0.055,"color","#E7A335"]
+        ]
+      ]
+    },
+    "arm": {
+      "params": ["t","sign","hx","hy"],
+      "body": [
+        ["let","sx",["+",["var","hx"],["*",0.14,["var","sign"]]]],
+        ["let","sy",["+",["var","hy"],0.08]],
+        ["let","jx",["+",["*",0.5,["+",["%",["var","t"],9],["var","sx"]]],["*",0.16,["var","sign"]]]],
+        ["let","jy",["+",["*",0.5,["+",["~/",["var","t"],9],["var","sy"]]],0.067]],
+        ["push",["state","art"],["map","type","line","x",["var","sx"],"y",["var","sy"],"x2",["var","jx"],"y2",["var","jy"],"width",0.159,"color","#BC402B"]],
+        ["push",["state","art"],["map","type","circle","x",["var","jx"],"y",["var","jy"],"r",0.085,"color","#BC402B"]],
+        ["push",["state","art"],["map","type","line","x",["var","jx"],"y",["var","jy"],"x2",["%",["var","t"],9],"y2",["~/",["var","t"],9],"width",0.128,"color","#7E392B"]],
+        ["push",["state","art"],["map","type","line","x",["var","jx"],"y",["var","jy"],"x2",["%",["var","t"],9],"y2",["~/",["var","t"],9],"width",0.077,"color","#F2AF75"]],
+        ["push",["state","art"],["map","type","circle","x",["%",["var","t"],9],"y",["~/",["var","t"],9],"r",0.16,"color","#23354B"]],
+        ["push",["state","art"],["map","type","circle","x",["%",["var","t"],9],"y",["~/",["var","t"],9],"r",0.112,"color",["if",["==",["var","t"],["state","hand"]],"#FF7145","#FBF8EC"]]]
+      ]
+    },
+    "climber": {
+      "params": [],
+      "body": [
+        ["let","fx",["%",["state","feet"],9]],
+        ["let","fy",["~/",["state","feet"],9]],
+        ["let","midX",["*",0.5,["+",["%",["state","hand"],9],["%",["state","pivot"],9]]]],
+        ["let","midY",["*",0.5,["+",["~/",["state","hand"],9],["~/",["state","pivot"],9]]]],
+        ["let","mx",["+",["*",0.36,["var","midX"]],["*",0.64,["var","fx"]]]],
+        ["let","my",["+",["*",0.38,["var","midY"]],["*",0.62,["var","fy"]]]],
+        ["let","hx",["+",["*",0.62,["var","midX"]],["*",0.38,["var","fx"]]]],
+        ["let","hy",["-",["var","my"],0.48]],
+        ["call","leg",-1,["var","fx"],["var","fy"],["var","mx"],["var","my"]],
+        ["call","leg",1,["var","fx"],["var","fy"],["var","mx"],["var","my"]],
+        ["let","left",["if",["<",["%",["state","hand"],9],["%",["state","pivot"],9]],-1,1]],
+        ["call","arm",["state","hand"],["var","left"],["var","hx"],["var","hy"]],
+        ["call","arm",["state","pivot"],["*",-1,["var","left"]],["var","hx"],["var","hy"]],
+        ["push",["state","art"],["map","type","line","x",["var","mx"],"y",["var","my"],"x2",["var","hx"],"y2",["var","hy"],"width",0.39,"color","#9A311E"]],
+        ["push",["state","art"],["map","type","line","x",["var","mx"],"y",["var","my"],"x2",["var","hx"],"y2",["var","hy"],"width",0.312,"color","#EF5B30"]],
+        ["push",["state","art"],["map","type","circle","x",["var","mx"],"y",["var","my"],"r",0.204,"color","#23354B"]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["-",["var","mx"],0.194],"y",["-",["var","my"],0.08],"x2",["+",["var","mx"],0.194],"y2",["-",["var","my"],0.08],"width",0.075,"color","#FFBC41"]
+        ],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","mx"],0.133],"y",["+",["var","my"],0.04],"r",0.09,"color","#E4EEE9"]],
+        ["push",["state","art"],["map","type","circle","x",["var","hx"],"y",["-",["var","hy"],0.147],"r",0.246,"color","#23354B"]],
+        ["push",["state","art"],["map","type","circle","x",["var","hx"],"y",["-",["var","hy"],0.192],"r",0.205,"color","#FFF5DB"]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["-",["var","hx"],0.134],"y",["-",["var","hy"],0.226],"x2",["+",["var","hx"],0.134],"y2",["-",["var","hy"],0.226],"width",0.067,"color","#E85430"]
+        ],
+        [
+          "if",
+          ["!",["state","won"]],
+          [["push",["state","art"],["map","type","circle","x",["%",["state","hand"],9],"y",["~/",["state","hand"],9],"r",0.302,"color","#E54920","stroke",true,"width",0.063]]]
+        ]
+      ]
+    },
+    "paint": {
+      "params": [],
+      "body": [
+        ["set","rev",["+",["state","rev"],1]],
+        ["set","art",["list"]],
+        ["set","prices",["list"]],
+        ["call","wall"],
+        ["let","count",0],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["get",["get",["state","tracks"],["state","level"]],"points"]],
+          [["let","t",["get",["get",["get",["state","tracks"],["state","level"]],"points"],["var","i"]]],["let","ledge",["!",["<",["var","i"],["get",["get",["state","tracks"],["state","level"]],"hands"]]]],["let","cost",["call","cost",["var","t"],["var","ledge"]]],["push",["state","prices"],["var","cost"]],["if",[">",["var","cost"],0],[["let","count",["+",["var","count"],1]]]],["call","hold",["var","t"],["var","cost"],["var","ledge"]]]
+        ],
+        ["call","climber"],
+        ["set","starCount",["+",["if",["state","first"],1,0],["if",["state","second"],1,0]]],
+        ["if",["&&",["==",["var","count"],0],[">",["state","power"],0],["!",["state","won"]]],[["set","notice","暂时无落点。试试换手，或撤回一步。"]]],
+        [
+          "if",
+          ["&&",["state","practice"],["!",["state","won"]]],
+          [["let","aim",["get",["get",["get",["state","tracks"],["state","level"]],"lesson"],["state","lessonStep"]]],["push",["state","art"],["map","type","circle","x",["%",["var","aim"],9],"y",["~/",["var","aim"],9],"r",0.454,"color","#B1005F","stroke",true,"width",0.088]],["push",["state","art"],["map","type","circle","x",["%",["var","aim"],9],"y",["~/",["var","aim"],9],"r",0.51,"color","#FFFFFF","stroke",true,"width",0.028]],["set","notice",["if",["==",["var","aim"],["state","pivot"]],["if",["==",["state","pivot"],["get",["get",["state","tracks"],["state","level"]],"goal"]],"再点一次粉环，双手合顶。","点粉环换手，改变下一步支撑。"],"点粉环继续跟练 · 不计奖牌。"]]]
+        ],
+        [
+          "if",
+          ["state","won"],
+          [["push",["state","art"],["map","type","rect","x",1.23,"y",6.37,"w",5.54,"h",1.32,"color","#23354B"]],["push",["state","art"],["map","type","text","x",4,"y",6.83,"text",["get",["list","练习合顶","铜牌  /  登顶","银牌  /  双星","金牌  /  双星速登"],["state","rank"]],"color","#FFBC41","fontSize",0.411]],["push",["state","art"],["map","type","text","x",4,"y",7.31,"text",["+",["str",["state","moves"]]," 步  ·  ",["str",["+",["if",["state","first"],1,0],["if",["state","second"],1,0]]]," 颗星"],"color","#FBF8EC","fontSize",0.3]]]
+        ]
+      ]
+    }
+  }
+}

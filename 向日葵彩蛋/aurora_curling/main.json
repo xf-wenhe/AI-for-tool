@@ -1,0 +1,543 @@
+{
+  "state": {
+    "mode": 0,
+    "serial": 0,
+    "revision": 0,
+    "trial": 0,
+    "stamps": [0,0,0,0,0],
+    "names": ["初雪  ·  友好人机","极夜  ·  进阶人机","双人  ·  同屏轮流","破局  ·  一投挑战"],
+    "ice": ["初霜","暖流","夜凇"],
+    "stages": ["01  绕行","02  出界","03  送壶","04  双响","05  抢两分"],
+    "tasks": ["绕过蓝色门卫，红壶停在圆心 1 格内。","把蓝壶撞出冰场，让红壶留在得分圈。","把前方红壶送到圆心 1 格内。","一次连撞两壶，并把远端蓝壶送出界。","让两枚红壶都比蓝壶更接近圆心。"],
+    "starts": [[[17,18,1]],[[17,11,1]],[[17,19,0],[12,10,1],[22,10,1]],[[17,16,1],[17,11,1]],[[17,17,1],[14,12,0],[17,10,1]]]
+  },
+  "functions": {
+    "curvature": {"params":["y","spin"],"body":[["return",["*",["var","spin"],["state","bend"],["-",31,["var","y"]]]]]},
+    "arc": {
+      "params": ["x","y","c","t"],
+      "body": [["return",["list",["+",17,["*",["-",["var","x"],17],["var","t"]],["*",["var","c"],["var","t"],["-",1,["var","t"]]]],["+",31,["*",["-",["var","y"],31],["var","t"]]]]]]
+    },
+    "line": {
+      "params": ["x","y","dx","dy","b","moving"],
+      "body": [
+        ["let","hit",-1],
+        ["let","t",1],
+        ["let","speed",["+",["*",["var","dx"],["var","dx"]],["*",["var","dy"],["var","dy"]]]],
+        ["if",["<",["var","speed"],1e-9],[["return",["list",-1,1]]]],
+        [
+          "for",
+          "j",
+          0,
+          ["len",["var","b"]],
+          [
+            ["if",["==",["var","j"],["var","moving"]],[["continue"]]],
+            ["let","r",["get",["var","b"],["var","j"]]],
+            ["if",["<",["get",["var","r"],0],0],[["continue"]]],
+            ["let","u",["-",["get",["var","r"],0],["var","x"]]],
+            ["let","w",["-",["get",["var","r"],1],["var","y"]]],
+            [
+              "if",
+              ["||",["<",["var","u"],["-",["min",0,["var","dx"]],2.3]],[">",["var","u"],["+",["max",0,["var","dx"]],2.3]],["<",["var","w"],["-",["min",0,["var","dy"]],2.3]],[">",["var","w"],["+",["max",0,["var","dy"]],2.3]]],
+              [["continue"]]
+            ],
+            ["let","proj",["/",["+",["*",["var","dx"],["var","u"]],["*",["var","dy"],["var","w"]]],["var","speed"]]],
+            ["if",["<=",["var","proj"],0],[["continue"]]],
+            ["let","h",["min",["var","t"],["var","proj"]]],
+            [
+              "if",
+              [">=",["+",["*",["-",["var","u"],["*",["var","dx"],["var","h"]]],["-",["var","u"],["*",["var","dx"],["var","h"]]]],["*",["-",["var","w"],["*",["var","dy"],["var","h"]]],["-",["var","w"],["*",["var","dy"],["var","h"]]]]],5.29],
+              [["continue"]]
+            ],
+            ["let","l",0],
+            [
+              "for",
+              "k",
+              0,
+              13,
+              [["let","m",["*",0.5,["+",["var","l"],["var","h"]]]],["if",["<",["+",["*",["-",["var","u"],["*",["var","dx"],["var","m"]]],["-",["var","u"],["*",["var","dx"],["var","m"]]]],["*",["-",["var","w"],["*",["var","dy"],["var","m"]]],["-",["var","w"],["*",["var","dy"],["var","m"]]]]],5.29],[["let","h",["var","m"]]],[["let","l",["var","m"]]]]]
+            ],
+            ["let","hit",["var","j"]],
+            ["let","t",["var","l"]]
+          ]
+        ],
+        ["return",["list",["var","hit"],["var","t"]]]
+      ]
+    },
+    "play": {
+      "params": ["tx","ty","spin","side"],
+      "body": [
+        ["let","b",["list"]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["state","rocks"]],
+          [["let","r",["get",["state","rocks"],["var","i"]]],["push",["var","b"],["list",["get",["var","r"],0],["get",["var","r"],1],["get",["var","r"],2]]]]
+        ],
+        ["let","moving",["len",["var","b"]]],
+        ["push",["var","b"],["list",17,31,["var","side"]]],
+        ["let","x",17],
+        ["let","y",31],
+        ["let","n",["if",["==",["var","spin"],0],1,8]],
+        ["let","c",["call","curvature",["var","ty"],["var","spin"]]],
+        ["let","path",["list",["list",17,31]]],
+        ["let","hits",0],
+        ["let","lost",-1],
+        [
+          "for",
+          "i",
+          1,
+          15,
+          [
+            ["if",["<=",["var","i"],["var","n"]],[["let","goal",["call","arc",["var","tx"],["var","ty"],["var","c"],["/",["var","i"],["var","n"]]]]]],
+            ["let","dx",["-",["get",["var","goal"],0],["var","x"]]],
+            ["let","dy",["-",["get",["var","goal"],1],["var","y"]]],
+            ["let","p",["call","line",["var","x"],["var","y"],["var","dx"],["var","dy"],["var","b"],["var","moving"]]],
+            ["let","hit",["get",["var","p"],0]],
+            ["let","t",["get",["var","p"],1]],
+            ["let","x",["+",["var","x"],["*",["var","dx"],["var","t"]]]],
+            ["let","y",["+",["var","y"],["*",["var","dy"],["var","t"]]]],
+            ["push",["var","path"],["list",["var","x"],["var","y"]]],
+            ["let","stone",["get",["var","b"],["var","moving"]]],
+            [
+              "if",
+              ["||",["<",["var","x"],6],[">",["var","x"],28],["<",["var","y"],1],["&&",["||",[">=",["var","i"],["var","n"]],[">=",["var","hit"],0]],[">",["var","y"],24]]],
+              [["put",["var","stone"],0,-1],["let","lost",["get",["var","stone"],2]],["break"]]
+            ],
+            ["put",["var","stone"],0,["var","x"]],
+            ["put",["var","stone"],1,["var","y"]],
+            ["if",["<",["var","hit"],0],[["if",[">=",["var","i"],["var","n"]],[["break"]]],["continue"]]],
+            ["let","hits",["+",["var","hits"],1]],
+            ["let","r",["get",["var","b"],["var","hit"]]],
+            ["let","nx",["/",["-",["get",["var","r"],0],["var","x"]],2.3]],
+            ["let","ny",["/",["-",["get",["var","r"],1],["var","y"]],2.3]],
+            ["let","energy",["*",["state","speed"],["-",["+",["max",["var","i"],["var","n"]],1],["+",["var","i"],["var","t"]]],["+",["*",["var","dx"],["var","nx"]],["*",["var","dy"],["var","ny"]]]]],
+            ["if",["<=",["var","energy"],0.01],[["break"]]],
+            ["let","x",["get",["var","r"],0]],
+            ["let","y",["get",["var","r"],1]],
+            ["let","moving",["var","hit"]],
+            ["let","goal",["list",["+",["var","x"],["*",["var","nx"],["var","energy"]]],["+",["var","y"],["*",["var","ny"],["var","energy"]]]]],
+            ["let","n",["var","i"]]
+          ]
+        ],
+        ["return",["list",["var","b"],["var","path"],["var","hits"],["var","lost"]]]
+      ]
+    },
+    "measure": {
+      "params": ["b"],
+      "body": [
+        ["let","best",["list",83.722501,83.722501]],
+        ["let","ds",["list"]],
+        ["let","nearest",-1],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","b"]],
+          [
+            ["let","r",["get",["var","b"],["var","i"]]],
+            ["let","d",["+",["*",["-",["get",["var","r"],0],17],["-",["get",["var","r"],0],17]],["*",["-",["get",["var","r"],1],11],["-",["get",["var","r"],1],11]]]],
+            ["push",["var","ds"],["var","d"]],
+            ["let","k",["get",["var","r"],2]],
+            [
+              "if",
+              ["<",["var","d"],["get",["var","best"],["var","k"]]],
+              [["put",["var","best"],["var","k"],["var","d"]],["if",["==",["var","k"],0],[["let","nearest",["var","i"]]]]]
+            ]
+          ]
+        ],
+        ["let","lead",0],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","b"]],
+          [
+            ["let","k",["get",["var","b"],["var","i"]]],
+            ["let","team",["get",["var","k"],2]],
+            [
+              "if",
+              ["<",["+",["get",["var","ds"],["var","i"]],1e-8],["get",["var","best"],["-",1,["var","team"]]]],
+              [["let","lead",["+",["var","lead"],["if",["==",["var","team"],0],1,-1]]]]
+            ]
+          ]
+        ],
+        ["return",["list",["var","lead"],["get",["var","best"],0],["get",["var","best"],1],["var","nearest"]]]
+      ]
+    },
+    "rng": {"params":["cap"],"body":[["set","seed",["%",["*",["state","seed"],48271],2147483647]],["return",["%",["state","seed"],["var","cap"]]]]},
+    "rival": {
+      "params": [],
+      "body": [
+        ["let","pro",["==",["state","mode"],1]],
+        ["let","red",["get",["state","measurement"],3]],
+        ["let","has",[">=",["var","red"],0]],
+        ["let","a",["if",["var","pro"],["call","rng",2],["call","rng",5]]],
+        ["let","offset",["-",["var","a"],["if",["var","pro"],1,2]]],
+        ["let","x",17],
+        ["let","y",11],
+        ["if",["var","has"],[["let","r",["get",["state","rocks"],["var","red"]]],["let","x",["get",["var","r"],0]],["let","y",["get",["var","r"],1]]]],
+        ["let","strike",["list",["max",6,["min",28,["round",["+",17,["*",["-",["var","x"],17],["/",31,["-",31,["var","y"]]]],["var","offset"]]]]],0,0]],
+        ["let","ideal",["list",["+",17,["var","offset"]],["+",10,["call","rng",3]],0]],
+        ["if",["!",["var","pro"]],[["return",["if",["&&",["var","has"],[">",["state","lead"],0],["<",["call","rng",4],2]],["var","strike"],["var","ideal"]]]]],
+        ["let","pool",["list",["var","ideal"],["var","strike"],["list",17,11,["if",["==",["call","rng",2],0],1,-1]],["list",14,11,-1],["list",20,11,1]]],
+        ["let","best",-10000],
+        ["let","choice",["var","ideal"]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","pool"]],
+          [
+            ["let","s",["get",["var","pool"],["var","i"]]],
+            ["let","p",["call","play",["get",["var","s"],0],["get",["var","s"],1],["get",["var","s"],2],1]],
+            ["let","z",["call","measure",["get",["var","p"],0]]],
+            ["let","value",["+",["*",-150,["get",["var","z"],0]],["*",-1,["get",["var","z"],2]],["*",0.5,["get",["var","z"],1]],["call","rng",4]]],
+            ["if",[">",["var","value"],["var","best"]],[["let","best",["var","value"]],["let","choice",["var","s"]]]]
+          ]
+        ],
+        ["return",["var","choice"]]
+      ]
+    },
+    "begin": {
+      "params": [],
+      "body": [
+        ["set","phase",0],
+        ["set","throws",0],
+        ["set","team",["state","starter"]],
+        ["set","trail",["list"]],
+        ["set","hits",0],
+        ["set","lost",-1],
+        ["set","x",17],
+        ["set","y",11],
+        ["set","spin",0],
+        ["set","rocks",["if",["==",["state","mode"],3],["get",["state","starts"],["state","trial"]],["list"]]],
+        ["set","measurement",["call","measure",["state","rocks"]]],
+        ["set","lead",["get",["state","measurement"],0]],
+        ["set","bend",["get",["list",0.75,0.97,0.59],["state","end"]]],
+        ["set","speed",["get",["list",0.9,0.95,0.85],["state","end"]]],
+        ["set","message",["if",["==",["state","mode"],3],"一掷定局，可无限重试。","点击冰面定落点，试试正中。"]],
+        ["set","result",""]
+      ]
+    },
+    "restart": {
+      "params": ["mode","trial"],
+      "body": [
+        ["set","serial",["+",["state","serial"],1]],
+        ["set","mode",["var","mode"]],
+        ["set","trial",["var","trial"]],
+        ["set","seed",["+",3701,["*",71,["%",["state","serial"],50000]]]],
+        ["set","starter",0],
+        ["set","end",0],
+        ["set","red",0],
+        ["set","blue",0],
+        ["set","rows",["list"]],
+        ["call","begin"]
+      ]
+    },
+    "finish": {
+      "params": [],
+      "body": [
+        ["set","phase",1],
+        [
+          "if",
+          ["==",["state","mode"],3],
+          [
+            ["let","won",["get",["list",["<=",["get",["state","measurement"],1],1.00001],["&&",["==",["state","lost"],1],[">=",["state","lead"],1]],["<=",["+",["*",["-",["get",["get",["state","rocks"],0],0],17],["-",["get",["get",["state","rocks"],0],0],17]],["*",["-",["get",["get",["state","rocks"],0],1],11],["-",["get",["get",["state","rocks"],0],1],11]]],1.00001],["&&",[">=",["state","hits"],2],["==",["state","lost"],1]],["==",["state","lead"],2]],["state","trial"]]],
+            ["if",["var","won"],[["put",["state","stamps"],["state","trial"],1]]],
+            ["set","result",["if",["var","won"],"挑战成功  ·  点亮徽章","还差一点  ·  试试调整落点"]],
+            ["set","phase",["if",["var","won"],3,4]],
+            ["return"]
+          ]
+        ],
+        ["set","red",["+",["state","red"],["max",["state","lead"],0]]],
+        ["set","blue",["+",["state","blue"],["max",["-",0,["state","lead"]],0]]],
+        ["if",["!=",["state","lead"],0],[["set","starter",["if",[">",["state","lead"],0],0,1]]]],
+        ["push",["state","rows"],["+",["str",["max",["state","lead"],0]]," : ",["str",["max",["-",0,["state","lead"]],0]]]],
+        ["set","result",["if",["==",["state","lead"],0],"本局空局  ·  先手不变",["+",["if",[">",["state","lead"],0],"朱红","海蓝"],"本局得 ",["str",["abs",["state","lead"]]]," 分，下局先投"]]],
+        [
+          "if",
+          ["==",["state","end"],2],
+          [
+            ["set","phase",2],
+            ["set","result",["if",["==",["state","red"],["state","blue"]],"三局战平  ·  势均力敌",["+",["if",[">",["state","red"],["state","blue"]],"朱红","海蓝"],"夺得极光杯！"]]]
+          ]
+        ]
+      ]
+    },
+    "deliver": {
+      "params": [],
+      "body": [
+        ["let","q",["if",["state","cpu"],["call","rival"],["list",["state","x"],["state","y"],["state","spin"]]]],
+        ["let","p",["call","play",["get",["var","q"],0],["get",["var","q"],1],["get",["var","q"],2],["state","team"]]],
+        ["set","spinLast",["get",["var","q"],2]],
+        ["set","rocks",["get",["var","p"],0]],
+        ["set","trail",["get",["var","p"],1]],
+        ["set","hits",["get",["var","p"],2]],
+        ["set","lost",["get",["var","p"],3]],
+        ["set","last",["state","team"]],
+        ["set","measurement",["call","measure",["state","rocks"]]],
+        ["set","lead",["get",["state","measurement"],0]],
+        ["set","message",["+",["if",["==",["state","team"],0],"朱红","海蓝"]," · ",["get",["list","左弧","直线","右弧"],["+",1,["state","spinLast"]]]," · ",["if",["==",["state","hits"],0],"无碰撞",["+","碰撞 ",["str",["state","hits"]]," 次"]],["if",["==",["state","lost"],-1],"",["if",["==",["state","lost"],0],"，红壶出界","，蓝壶出界"]]]],
+        ["set","throws",["+",["state","throws"],1]],
+        [
+          "if",
+          ["||",["==",["state","mode"],3],["==",["state","throws"],6]],
+          [["call","finish"]],
+          [["set","team",["-",1,["state","team"]]],["set","x",17],["set","y",11],["set","spin",0]]
+        ]
+      ]
+    },
+    "stone": {
+      "params": ["items","x","y","team"],
+      "body": [
+        ["let","red",["==",["var","team"],0]],
+        ["push",["var","items"],["map","type","circle","x",["var","x"],"y",["+",["var","y"],0.14],"r",1.16,"color","#5C155577"]],
+        ["push",["var","items"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",1.13,"color","#0E3857"]],
+        ["push",["var","items"],["map","type","circle","x",["var","x"],"y",["-",["var","y"],0.08],"r",1.02,"color","#FFFFFF"]],
+        ["push",["var","items"],["map","type","circle","x",["var","x"],"y",["-",["var","y"],0.08],"r",0.88,"color",["if",["var","red"],"#D54835","#1251AC"]]],
+        ["push",["var","items"],["map","type","circle","x",["var","x"],"y",["-",["var","y"],0.08],"r",0.76,"color",["if",["var","red"],"#EF6149","#1883DD"]]],
+        [
+          "if",
+          ["var","red"],
+          [["push",["var","items"],["map","type","line","x",["-",["var","x"],0.55],"y",["var","y"],"x2",["+",["var","x"],0.55],"y2",["var","y"],"color","#FFFFFF","width",0.24]]],
+          [["push",["var","items"],["map","type","line","x",["var","x"],"y",["-",["var","y"],0.62],"x2",["var","x"],"y2",["+",["var","y"],0.46],"color","#FFFFFF","width",0.24]]]
+        ]
+      ]
+    },
+    "render": {
+      "params": [],
+      "body": [
+        ["set","revision",["+",["state","revision"],1]],
+        ["set","cpu",["&&",["<",["state","mode"],2],["==",["state","team"],1],["==",["state","phase"],0]]],
+        ["let","items",["list"]],
+        ["push",["var","items"],["map","type","rect","x",4.7,"y",-0.7,"w",24.6,"h",35.5,"color","#94CDDF"]],
+        ["push",["var","items"],["map","type","rect","x",5,"y",-0.7,"w",24,"h",35.5,"color","#DEF3FA"]],
+        ["push",["var","items"],["map","type","rect","x",5.24,"y",-0.7,"w",23.52,"h",35.5,"color","#F0FBFF"]],
+        ["push",["var","items"],["map","type","rect","x",5.2,"y",24,"w",23.6,"h",10.7,"color","#DDEFF9"]],
+        ["push",["var","items"],["map","type","rect","x",-0.7,"y",-0.7,"w",5.4,"h",35.5,"color","#102F45"]],
+        ["push",["var","items"],["map","type","rect","x",-0.7,"y",17,"w",5.4,"h",18,"color","#133B4A"]],
+        ["push",["var","items"],["map","type","line","x",-0.7,"y",16,"x2",1.3,"y2",2,"color","#195764","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",-0.09999999999999998,"y",15.3,"x2",1.85,"y2",2.45,"color","#186674","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",0.5,"y",14.6,"x2",2.4000000000000004,"y2",2.9,"color","#208985","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",1.0999999999999999,"y",13.9,"x2",2.95,"y2",3.35,"color","#258580","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",1.7,"y",13.2,"x2",3.5,"y2",3.8,"color","#2CA695","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",12.5,"x2",4.05,"y2",4.25,"color","#318D8A","width",0.5]],
+        ["push",["var","items"],["map","type","circle","x",-0.24999999999999994,"y",0.7,"r",0.08,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",0.55,"y",9.2,"r",0.13,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",1.35,"y",4.1,"r",0.08,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",2.1500000000000004,"y",12.6,"r",0.13,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",2.95,"y",7.5,"r",0.08,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",3.75,"y",2.4,"r",0.13,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","line","x",0.8,"y",14.5,"x2",0.8,"y2",18,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",0.8,"y",14.5,"x2",0.25,"y2",15.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.8,"y",14.5,"x2",1.35,"y2",15.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.8,"y",15.15,"x2",0.020000000000000018,"y2",16.35,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.8,"y",15.15,"x2",1.58,"y2",16.35,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.8,"y",15.8,"x2",-0.21000000000000002,"y2",17,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.8,"y",15.8,"x2",1.81,"y2",17,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",18.5,"x2",2.3,"y2",22,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",18.5,"x2",1.7499999999999998,"y2",19.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",18.5,"x2",2.8499999999999996,"y2",19.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",19.15,"x2",1.5199999999999998,"y2",20.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",19.15,"x2",3.08,"y2",20.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",19.8,"x2",1.2899999999999998,"y2",21,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.3,"y",19.8,"x2",3.3099999999999996,"y2",21,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.6000000000000001,"y",22.5,"x2",0.6000000000000001,"y2",26,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",0.6000000000000001,"y",22.5,"x2",0.050000000000000044,"y2",23.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.6000000000000001,"y",22.5,"x2",1.1500000000000001,"y2",23.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.6000000000000001,"y",23.15,"x2",-0.17999999999999994,"y2",24.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.6000000000000001,"y",23.15,"x2",1.3800000000000001,"y2",24.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.6000000000000001,"y",23.8,"x2",-0.41,"y2",25,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",0.6000000000000001,"y",23.8,"x2",1.61,"y2",25,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.2,"y",26.5,"x2",2.2,"y2",30,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",2.2,"y",26.5,"x2",1.6500000000000001,"y2",27.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.2,"y",26.5,"x2",2.75,"y2",27.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.2,"y",27.15,"x2",1.4200000000000002,"y2",28.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.2,"y",27.15,"x2",2.9800000000000004,"y2",28.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.2,"y",27.8,"x2",1.1900000000000002,"y2",29,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",2.2,"y",27.8,"x2",3.21,"y2",29,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","text","x",1.8,"y",31,"text","R","fontSize",1.9,"color","#FF8F75"]],
+        ["push",["var","items"],["map","type","rect","x",29.3,"y",-0.7,"w",5.4,"h",35.5,"color","#102F45"]],
+        ["push",["var","items"],["map","type","rect","x",29.3,"y",17,"w",5.4,"h",18,"color","#133B4A"]],
+        ["push",["var","items"],["map","type","line","x",29.3,"y",16,"x2",31.3,"y2",2,"color","#195764","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",29.900000000000002,"y",15.3,"x2",31.85,"y2",2.45,"color","#186674","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",30.5,"y",14.6,"x2",32.4,"y2",2.9,"color","#208985","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",31.1,"y",13.9,"x2",32.95,"y2",3.35,"color","#258580","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",31.7,"y",13.2,"x2",33.5,"y2",3.8,"color","#2CA695","width",0.5]],
+        ["push",["var","items"],["map","type","line","x",32.3,"y",12.5,"x2",34.05,"y2",4.25,"color","#318D8A","width",0.5]],
+        ["push",["var","items"],["map","type","circle","x",31.35,"y",4.1,"r",0.08,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",32.15,"y",12.6,"r",0.13,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",32.95,"y",7.5,"r",0.08,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",33.75,"y",2.4,"r",0.13,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",29.75,"y",10.899999999999999,"r",0.08,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","circle","x",30.55,"y",5.8,"r",0.13,"color","#F6FFFC"]],
+        ["push",["var","items"],["map","type","line","x",31,"y",14.5,"x2",31,"y2",18,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",31,"y",14.5,"x2",30.45,"y2",15.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",31,"y",14.5,"x2",31.55,"y2",15.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",31,"y",15.15,"x2",30.22,"y2",16.35,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",31,"y",15.15,"x2",31.78,"y2",16.35,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",31,"y",15.8,"x2",29.99,"y2",17,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",31,"y",15.8,"x2",32.01,"y2",17,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.5,"y",18.5,"x2",32.5,"y2",22,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",32.5,"y",18.5,"x2",31.95,"y2",19.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.5,"y",18.5,"x2",33.05,"y2",19.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.5,"y",19.15,"x2",31.720000000000002,"y2",20.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.5,"y",19.15,"x2",33.279999999999994,"y2",20.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.5,"y",19.8,"x2",31.49,"y2",21,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.5,"y",19.8,"x2",33.51,"y2",21,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",30.8,"y",22.5,"x2",30.8,"y2",26,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",30.8,"y",22.5,"x2",30.25,"y2",23.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",30.8,"y",22.5,"x2",31.35,"y2",23.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",30.8,"y",23.15,"x2",30.02,"y2",24.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",30.8,"y",23.15,"x2",31.580000000000002,"y2",24.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",30.8,"y",23.8,"x2",29.79,"y2",25,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",30.8,"y",23.8,"x2",31.810000000000002,"y2",25,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.4,"y",26.5,"x2",32.4,"y2",30,"color","#7DDBCB","width",0.15]],
+        ["push",["var","items"],["map","type","line","x",32.4,"y",26.5,"x2",31.849999999999998,"y2",27.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.4,"y",26.5,"x2",32.949999999999996,"y2",27.7,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.4,"y",27.15,"x2",31.62,"y2",28.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.4,"y",27.15,"x2",33.17999999999999,"y2",28.349999999999998,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.4,"y",27.8,"x2",31.389999999999997,"y2",29,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","line","x",32.4,"y",27.8,"x2",33.41,"y2",29,"color","#74CABC","width",0.18]],
+        ["push",["var","items"],["map","type","text","x",32,"y",31,"text","B","fontSize",1.9,"color","#61CEFF"]],
+        ["push",["var","items"],["map","type","line","x",8,"y",0,"x2",8,"y2",34,"color","#D6E9F4","width",0.065]],
+        ["push",["var","items"],["map","type","line","x",14,"y",0,"x2",14,"y2",34,"color","#D6E9F4","width",0.065]],
+        ["push",["var","items"],["map","type","line","x",20,"y",0,"x2",20,"y2",34,"color","#D6E9F4","width",0.065]],
+        ["push",["var","items"],["map","type","line","x",26,"y",0,"x2",26,"y2",34,"color","#D6E9F4","width",0.065]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",1,"x2",5.7,"y2",1,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",3,"x2",5.7,"y2",3,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",5,"x2",5.7,"y2",5,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",7,"x2",5.7,"y2",7,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",9,"x2",5.7,"y2",9,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",11,"x2",5.7,"y2",11,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",13,"x2",5.7,"y2",13,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",15,"x2",5.7,"y2",15,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",17,"x2",5.7,"y2",17,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",19,"x2",5.7,"y2",19,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5.1,"y",21,"x2",5.7,"y2",21,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",1,"x2",28.3,"y2",1,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",3,"x2",28.3,"y2",3,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",5,"x2",28.3,"y2",5,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",7,"x2",28.3,"y2",7,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",9,"x2",28.3,"y2",9,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",11,"x2",28.3,"y2",11,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",13,"x2",28.3,"y2",13,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",15,"x2",28.3,"y2",15,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",17,"x2",28.3,"y2",17,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",19,"x2",28.3,"y2",19,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",28.9,"y",21,"x2",28.3,"y2",21,"color","#83AFC0","width",0.085]],
+        ["push",["var","items"],["map","type","line","x",5,"y",1,"x2",29,"y2",1,"color","#CB5962","width",0.15]],
+        ["push",["var","items"],["map","type","circle","x",17,"y",11,"r",8,"color","#3385B2"]],
+        ["push",["var","items"],["map","type","circle","x",17,"y",11,"r",6,"color","#F2FBFE"]],
+        ["push",["var","items"],["map","type","circle","x",17,"y",11,"r",4,"color","#E06D5D"]],
+        ["push",["var","items"],["map","type","circle","x",17,"y",11,"r",2,"color","#F9F6EB"]],
+        ["push",["var","items"],["map","type","circle","x",17,"y",11,"r",0.55,"color","#356081"]],
+        ["push",["var","items"],["map","type","line","x",5,"y",11,"x2",29,"y2",11,"color","#7446758B","width",0.09]],
+        ["push",["var","items"],["map","type","line","x",17,"y",1,"x2",17,"y2",31,"color","#A746758B","width",0.09]],
+        ["push",["var","items"],["map","type","line","x",5,"y",24,"x2",29,"y2",24,"color","#D05C63","width",0.18]],
+        ["push",["var","items"],["map","type","text","x",9.4,"y",25.35,"text","HOG  LINE","fontSize",0.95,"color","#487699"]],
+        ["push",["var","items"],["map","type","text","x",24.9,"y",29,"text","68° N","fontSize",1.6,"color","#7FA6B9"]],
+        ["push",["var","items"],["map","type","line","x",15,"y",32.6,"x2",19,"y2",32.6,"color","#507491","width",0.3]],
+        [
+          "for",
+          "i",
+          1,
+          ["len",["state","trail"]],
+          [
+            ["let","p",["get",["state","trail"],["-",["var","i"],1]]],
+            ["let","q",["get",["state","trail"],["var","i"]]],
+            ["push",["var","items"],["map","type","line","x",["get",["var","p"],0],"y",["get",["var","p"],1],"x2",["get",["var","q"],0],"y2",["get",["var","q"],1],"color",["if",["==",["state","last"],0],"#BDE35A35","#BA116DD8"],"width",0.18]]
+          ]
+        ],
+        [
+          "if",
+          ["&&",["==",["state","phase"],0],["!",["state","cpu"]]],
+          [
+            [
+              "for",
+              "i",
+              1,
+              15,
+              [["let","a",["call","arc",["state","x"],["state","y"],["call","curvature",["state","y"],["state","spin"]],["/",["var","i"],15]]],["push",["var","items"],["map","type","circle","x",["get",["var","a"],0],"y",["get",["var","a"],1],"r",0.19,"color","#FFFFFF"]],["push",["var","items"],["map","type","circle","x",["get",["var","a"],0],"y",["get",["var","a"],1],"r",0.135,"color","#0D4658"]]]
+            ],
+            ["call","stone",["var","items"],17,31,["state","team"]]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["state","rocks"]],
+          [
+            ["let","r",["get",["state","rocks"],["var","i"]]],
+            ["if",[">=",["get",["var","r"],0],0],[["call","stone",["var","items"],["get",["var","r"],0],["get",["var","r"],1],["get",["var","r"],2]]]]
+          ]
+        ],
+        [
+          "if",
+          ["&&",["==",["state","phase"],0],["!",["state","cpu"]]],
+          [
+            ["push",["var","items"],["map","type","circle","x",["state","x"],"y",["state","y"],"r",1.38,"color","#FFFFFF","width",0.32,"stroke",true]],
+            ["push",["var","items"],["map","type","circle","x",["state","x"],"y",["state","y"],"r",1.38,"color","#124956","width",0.17,"stroke",true]],
+            ["push",["var","items"],["map","type","circle","x",["state","x"],"y",["state","y"],"r",0.29,"color","#104155"]]
+          ]
+        ],
+        ["set","items",["var","items"]],
+        ["set","badges",["+",["get",["state","stamps"],0],["get",["state","stamps"],1],["get",["state","stamps"],2],["get",["state","stamps"],3],["get",["state","stamps"],4]]]
+      ]
+    }
+  },
+  "handlers": {
+    "init": [["if",["==",["state","revision"],0],[["call","restart",0,0],["call","render"]]]],
+    "aim": [
+      ["if",["!=",["arg","revision"],["state","revision"]],[["return"]]],
+      [
+        "if",
+        ["&&",["&&",["==",["state","phase"],0],["!",["state","cpu"]]],["&&",[">=",["arg","x"],6],["<=",["arg","x"],28],["==",["arg","x"],["round",["arg","x"]]]],["&&",[">=",["arg","y"],0],["<=",["arg","y"],21],["==",["arg","y"],["round",["arg","y"]]]]],
+        [["set","x",["arg","x"]],["set","y",["arg","y"]],["call","render"]]
+      ]
+    ],
+    "spin": [
+      ["if",["!=",["arg","revision"],["state","revision"]],[["return"]]],
+      [
+        "if",
+        ["&&",["&&",["==",["state","phase"],0],["!",["state","cpu"]]],["&&",[">=",["arg","spin"],-1],["<=",["arg","spin"],1],["==",["arg","spin"],["round",["arg","spin"]]]]],
+        [["set","spin",["arg","spin"]],["call","render"]]
+      ]
+    ],
+    "shot": [
+      ["if",["!=",["arg","revision"],["state","revision"]],[["return"]]],
+      [
+        "if",
+        ["&&",["&&",["==",["state","phase"],0],["!",["state","cpu"]]],["||",["==",["arg","y"],11],["==",["arg","y"],19],["==",["arg","y"],0]]],
+        [["set","x",17],["set","y",["arg","y"]],["call","render"]]
+      ]
+    ],
+    "choose": [
+      ["if",["!=",["arg","revision"],["state","revision"]],[["return"]]],
+      [
+        "if",
+        ["&&",["&&",[">=",["arg","mode"],0],["<=",["arg","mode"],3],["==",["arg","mode"],["round",["arg","mode"]]]],["&&",[">=",["arg","trial"],0],["<=",["arg","trial"],4],["==",["arg","trial"],["round",["arg","trial"]]]]],
+        [["call","restart",["arg","mode"],["arg","trial"]],["call","render"]]
+      ]
+    ],
+    "release": [["if",["!=",["arg","revision"],["state","revision"]],[["return"]]],["if",["==",["state","phase"],0],[["call","deliver"],["call","render"]]]],
+    "advance": [
+      ["if",["!=",["arg","revision"],["state","revision"]],[["return"]]],
+      [
+        "if",
+        ["!",["==",["state","phase"],0]],
+        [
+          [
+            "if",
+            ["==",["state","phase"],1],
+            [["set","end",["+",["state","end"],1]],["call","begin"]],
+            [["call","restart",["state","mode"],["if",["==",["state","phase"],3],["%",["+",["state","trial"],1],5],["state","trial"]]]]
+          ],
+          ["call","render"]
+        ]
+      ]
+    ]
+  }
+}

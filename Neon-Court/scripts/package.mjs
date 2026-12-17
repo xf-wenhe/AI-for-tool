@@ -1,0 +1,33 @@
+import { cp, mkdir, rm, rename, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import electron from 'electron';
+
+if (process.platform !== 'win32') throw new Error('Portable packaging currently targets Windows.');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid version');
+const versioned = process.argv.includes('--versioned');
+const output = join(root, 'release', versioned ? `RimRun-${version}-win` : 'RimRun-win');
+if (versioned) {
+  await mkdir(dirname(output), { recursive: true });
+  await mkdir(output);
+} else await rm(output, { recursive: true, force: true });
+await mkdir(dirname(output), { recursive: true });
+await cp(dirname(electron), output, { recursive: true });
+await rename(join(output, 'electron.exe'), join(output, 'RimRun.exe'));
+const appDir = join(output, 'resources', 'app');
+await mkdir(join(appDir, 'electron'), { recursive: true });
+await cp(join(root, 'dist'), join(appDir, 'dist'), { recursive: true });
+await cp(join(root, 'electron', 'main.cjs'), join(appDir, 'electron', 'main.cjs'));
+await cp(join(root, 'electron', 'icon.png'), join(appDir, 'electron', 'icon.png'));
+await cp(join(root, 'electron', 'preload.cjs'), join(appDir, 'electron', 'preload.cjs'));
+await mkdir(join(appDir, 'src'), { recursive: true });
+for (const file of ['game.js','roster.js','venues.js']) await cp(join(root, 'src', file), join(appDir, 'src', file));
+await mkdir(join(appDir, 'network'), { recursive: true });
+await cp(join(root, 'network', 'server.js'), join(appDir, 'network', 'server.js'));
+await mkdir(join(appDir, 'node_modules'), { recursive: true });
+await cp(join(root, 'node_modules', 'ws'), join(appDir, 'node_modules', 'ws'), { recursive: true });
+await writeFile(join(appDir, 'package.json'), JSON.stringify({ name: 'rimrun', version, type: 'module', main: 'electron/main.cjs' }, null, 2));
+await rm(join(output, 'resources', 'default_app.asar'), { force: true });
+console.log(`Portable build: ${output}`);

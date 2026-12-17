@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 3,
+  "id": "starport_dispatch",
+  "title": "星港换班",
+  "script": "main.json",
+  "strings": "strings.json",
+  "maxHeight": 800,
+  "padding": 14,
+  "chrome": "#0E172D",
+  "background": "#0E172D",
+  "accent": "#90EDDA",
+  "start": "main",
+  "pages": {
+    "main": {
+      "type": "column",
+      "props": {"gap":14},
+      "children": [
+        {
+          "type": "row",
+          "props": {"gap":10},
+          "children": [
+            {"type":"label","props":{"text":"星港换班","size":25,"color":"#F1F5FF","bold":true}},
+            {"type":"label","props":{"text":["get",["get",["state","levels"],["state","level"]],"title"],"size":17,"color":"#FFD58A","bold":true}},
+            {"type":"button","props":{"text":"选关","size":13,"bold":true,"radius":10,"background":"#1B2E4B","color":"#B5C9E1","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","dialog":"missions","compact":true},"id":"missions"},
+            {"type":"button","props":{"text":"预报","size":13,"bold":true,"radius":10,"background":"#1B2E4B","color":"#B5C9E1","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","dialog":"weather","compact":true},"id":"weather"},
+            {"type":"button","props":{"text":"航迹","size":13,"bold":true,"radius":10,"background":"#1B2E4B","color":"#B5C9E1","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","dialog":"logs","compact":true},"id":"logs"},
+            {"type":"button","props":{"text":"怎么玩","size":13,"bold":true,"radius":10,"background":"#1B2E4B","color":"#B5C9E1","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","dialog":"help","compact":true},"id":"help"},
+            {"type":"button","props":{"text":["+","来信  ",["str",["state","mailCount"]],"/4"],"size":13,"bold":true,"radius":10,"background":"#1B2E4B","color":"#B5C9E1","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","dialog":"post","compact":true},"id":"post"}
+          ]
+        },
+        {
+          "type": "split",
+          "props": {"breakpoint":704,"sideWidth":292,"gap":16},
+          "children": [
+            {
+              "type": "column",
+              "props": {"gap":9},
+              "children": [
+                {
+                  "type": "panel",
+                  "props": {"background":"#192B4A","borderColor":"#2E4665","padding":14,"radius":15,"highlight":"#223C5E","shadow":true},
+                  "child": {
+                    "type": "column",
+                    "props": {"gap":8},
+                    "children": [
+                      {
+                        "type": "grid",
+                        "props": {"columns":3,"minWidth":103,"gap":7},
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {"gap":2},
+                            "children": [{"type":"label","props":{"text":["if",["state","ended"],"已用班次","当前班次"],"size":12,"color":"#B5C9E1","bold":false}},{"type":"label","props":{"text":["+",["if",["state","ended"],["str",["state","turn"]],["str",["+",["state","turn"],1]]]," / ",["str",["state","limit"]]],"size":20,"color":"#F1F5FF","bold":true}}]
+                          },
+                          {"type":"column","props":{"gap":2},"children":[{"type":"label","props":{"text":"得分 / 目标","size":12,"color":"#B5C9E1","bold":false}},{"type":"label","props":{"text":["+",["str",["state","score"]]," / ",["str",["state","target"]]],"size":20,"color":"#FFD58A","bold":true}}]},
+                          {"type":"column","props":{"gap":2},"children":[{"type":"label","props":{"text":"已送达","size":12,"color":"#B5C9E1","bold":false}},{"type":"label","props":{"text":["+",["str",["state","served"]]," / 3 站"],"size":20,"color":"#90EDDA","bold":true}}]}
+                        ]
+                      },
+                      {"type":"label","props":{"text":["if",["state","ended"],["+","本关最佳 ",["str",["get",["state","best"],["state","level"]]]," 分    ·    满分 ",["str",["state","maximum"]]," 分"],["+","三站各送至少 1 箱并达到目标。满分 ",["str",["state","maximum"]]," 分。"]],"size":14,"color":"#B5C9E1","bold":false}}
+                    ]
+                  }
+                },
+                {
+                  "type": "column",
+                  "props": {"gap":11,"visible":["!",["state","ended"]]},
+                  "children": [
+                    {"type":"row","props":{"gap":20},"children":[{"type":"label","props":{"text":["+","本班  ",["state","forecastNow"]],"size":15,"color":["if",["<",["state","wind"],0],"#FFAE90","#90EDDA"],"bold":true}},{"type":"label","props":{"text":["+","下班  ",["state","forecastNext"]],"size":14,"color":"#B5C9E1","bold":false}}]},
+                    {"type":"label","props":{"text":"01     选一站    /    每站尾箱另加 2 分","size":13,"color":"#B5C9E1","bold":true}},
+                    {
+                      "type": "grid",
+                      "props": {"columns":3,"minWidth":102,"gap":7},
+                      "children": [
+                        {
+                          "type": "button",
+                          "props": {
+                            "text": ["+","A   珊瑚\n","氧气  余 ",["str",["get",["state","remaining"],0]]," 箱\n",["if",["==",["get",["state","remaining"],0],0],"已送完",["if",["==",["get",["state","remaining"],0],1],"尾箱  +7",["if",["<",["get",["state","remaining"],0],["get",["state","quota"],0]],"已达  +5","首送  +5"]]]],
+                            "size": 15,
+                            "bold": true,
+                            "radius": 10,
+                            "background": "#101E36",
+                            "color": "#FFAC87",
+                            "borderColor": "#FFAC87",
+                            "disabledBackground": "#192B42",
+                            "disabledColor": "#93A7BF",
+                            "action": "route",
+                            "args": {"revision":"$revision","route":0},
+                            "enabled": ["!",["==",["get",["state","remaining"],0],0]],
+                            "selected": ["==",["state","route"],0],
+                            "selectedBackground": "#FFAC87",
+                            "selectedColor": "#0E172D",
+                            "selectedBorderColor": "#FFAC87",
+                            "compact": true
+                          },
+                          "id": "route-0"
+                        },
+                        {
+                          "type": "button",
+                          "props": {
+                            "text": ["+","B   薄荷\n","种子  余 ",["str",["get",["state","remaining"],1]]," 箱\n",["if",["==",["get",["state","remaining"],1],0],"已送完",["if",["==",["get",["state","remaining"],1],1],"尾箱  +8",["if",["<",["get",["state","remaining"],1],["get",["state","quota"],1]],"已达  +6","首送  +6"]]]],
+                            "size": 15,
+                            "bold": true,
+                            "radius": 10,
+                            "background": "#101E36",
+                            "color": "#78E2C8",
+                            "borderColor": "#78E2C8",
+                            "disabledBackground": "#192B42",
+                            "disabledColor": "#93A7BF",
+                            "action": "route",
+                            "args": {"revision":"$revision","route":1},
+                            "enabled": ["!",["==",["get",["state","remaining"],1],0]],
+                            "selected": ["==",["state","route"],1],
+                            "selectedBackground": "#78E2C8",
+                            "selectedColor": "#0E172D",
+                            "selectedBorderColor": "#78E2C8",
+                            "compact": true
+                          },
+                          "id": "route-1"
+                        },
+                        {
+                          "type": "button",
+                          "props": {
+                            "text": ["+","C   暮光\n","灯芯  余 ",["str",["get",["state","remaining"],2]]," 箱\n",["if",["==",["get",["state","remaining"],2],0],"已送完",["if",["==",["get",["state","remaining"],2],1],"尾箱  +10",["if",["<",["get",["state","remaining"],2],["get",["state","quota"],2]],"已达  +8","首送  +8"]]]],
+                            "size": 15,
+                            "bold": true,
+                            "radius": 10,
+                            "background": "#101E36",
+                            "color": "#F6D27A",
+                            "borderColor": "#F6D27A",
+                            "disabledBackground": "#192B42",
+                            "disabledColor": "#93A7BF",
+                            "action": "route",
+                            "args": {"revision":"$revision","route":2},
+                            "enabled": ["!",["==",["get",["state","remaining"],2],0]],
+                            "selected": ["==",["state","route"],2],
+                            "selectedBackground": "#F6D27A",
+                            "selectedColor": "#0E172D",
+                            "selectedBorderColor": "#F6D27A",
+                            "compact": true
+                          },
+                          "id": "route-2"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "row",
+                      "props": {"gap":8},
+                      "children": [
+                        {"type":"label","props":{"text":"$alert","size":14,"color":["if",["state","storm"],"#FFAE90","#B5C9E1"],"bold":true}},
+                        {
+                          "type": "button",
+                          "props": {"text":["if",["state","detour"],"恢复直飞","绕航 · 少得 2 分"],"size":14,"bold":true,"radius":10,"background":"#1B2E4B","color":"#FFAE90","borderColor":"#FFAE90","disabledBackground":"#192B42","disabledColor":"#93A7BF","action":"detour","args":{"revision":"$revision"},"compact":true,"visible":["state","storm"]},
+                          "id": "detour"
+                        }
+                      ]
+                    },
+                    {"type":"label","props":{"text":"02     选船派送    /    飞一趟用 1 班","size":13,"color":"#B5C9E1","bold":true}},
+                    {
+                      "type": "grid",
+                      "props": {"columns":2,"minWidth":158,"gap":9},
+                      "children": [
+                        {
+                          "type": "button",
+                          "props": {
+                            "text": ["+","白隼","   ",["str",["get",["state","energy"],0]]," / ",["str",5]," 电\n",["if",["get",["state","ready"],0],["+","派送  -",["str",["get",["state","cost"],0]]," 电  +",["str",["state","award"]]," 分"],["+","需 ",["str",["get",["state","cost"],0]]," 电，差 ",["str",["-",["get",["state","cost"],0],["get",["state","energy"],0]]]]]],
+                            "size": 15,
+                            "bold": true,
+                            "radius": 10,
+                            "background": "#BADEFF",
+                            "color": "#0E172D",
+                            "borderColor": "#00000000",
+                            "disabledBackground": "#192B42",
+                            "disabledColor": "#93A7BF",
+                            "action": "dispatch",
+                            "args": {"revision":"$revision","ship":0},
+                            "enabled": ["get",["state","ready"],0]
+                          },
+                          "id": "send-0"
+                        },
+                        {
+                          "type": "button",
+                          "props": {
+                            "text": ["+","蓝鲸","   ",["str",["get",["state","energy"],1]]," / ",["str",6]," 电\n",["if",["get",["state","ready"],1],["+","派送  -",["str",["get",["state","cost"],1]]," 电  +",["str",["state","award"]]," 分"],["+","需 ",["str",["get",["state","cost"],1]]," 电，差 ",["str",["-",["get",["state","cost"],1],["get",["state","energy"],1]]]]]],
+                            "size": 15,
+                            "bold": true,
+                            "radius": 10,
+                            "background": "#90EDDA",
+                            "color": "#0E172D",
+                            "borderColor": "#00000000",
+                            "disabledBackground": "#192B42",
+                            "disabledColor": "#93A7BF",
+                            "action": "dispatch",
+                            "args": {"revision":"$revision","ship":1},
+                            "enabled": ["get",["state","ready"],1]
+                          },
+                          "id": "send-1"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "grid",
+                      "props": {"columns":2,"minWidth":145,"gap":9},
+                      "children": [
+                        {"type":"button","props":{"text":"双船充满 · 用 1 班","size":14,"bold":true,"radius":10,"background":"#1B2E4B","color":"#F1F5FF","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","action":"charge","args":{"revision":"$revision"},"enabled":"$canCharge"},"id":"charge"},
+                        {"type":"button","props":{"text":"撤回一班","size":14,"bold":true,"radius":10,"background":"#1B2E4B","color":"#F1F5FF","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","action":"undo","args":{"revision":"$revision"},"enabled":[">",["state","turn"],0]},"id":"undo"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "panel",
+                  "props": {"background":"#1B2E4B","borderColor":"#2E4665","padding":18,"radius":15,"visible":["state","ended"]},
+                  "child": {
+                    "type": "column",
+                    "props": {"gap":13},
+                    "children": [
+                      {"type":"label","props":{"text":["if",["state","success"],["if",["==",["state","score"],["state","maximum"]],"全港满分","交班成功"],"未达目标"],"size":26,"color":["if",["state","success"],"#90EDDA","#FFAE90"],"bold":true}},
+                      {"type":"label","props":{"text":"$alert","size":16,"color":"#F1F5FF","bold":false}},
+                      {"type":"label","props":{"text":["+","最终得分  ",["str",["state","score"]],"     已送  ",["str",["state","served"]]," 站"],"size":15,"color":"#FFD58A","bold":true}},
+                      {"type":"button","props":{"text":"下一关  →","size":14,"bold":true,"radius":10,"background":"#90EDDA","color":"#0E172D","borderColor":"#90EDDA","disabledBackground":"#192B42","disabledColor":"#93A7BF","action":"next","args":{"revision":"$revision"},"visible":["&&",["state","success"],["<",["state","level"],3]]},"id":"next"},
+                      {
+                        "type": "grid",
+                        "props": {"columns":2,"minWidth":120,"gap":10},
+                        "children": [
+                          {"type":"button","props":{"text":"重玩本关","size":14,"bold":true,"radius":10,"background":"#1B2E4B","color":"#F1F5FF","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","action":"retry","args":{"revision":"$revision"}},"id":"retry"},
+                          {"type":"button","props":{"text":"撤回一班","size":14,"bold":true,"radius":10,"background":"#1B2E4B","color":"#F1F5FF","borderColor":"#2E4665","disabledBackground":"#192B42","disabledColor":"#93A7BF","action":"undo","args":{"revision":"$revision"},"enabled":[">",["state","turn"],0]},"id":"restore"}
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {"type":"panel","props":{"background":"#101E36","borderColor":"#2E4665","padding":12,"radius":15},"child":{"type":"column","props":{"gap":5},"children":[{"type":"label","props":{"text":"塔台回电","size":12,"color":"#FFD58A","bold":true}},{"type":"label","props":{"text":"$memo","size":14,"color":"#F1F5FF","bold":false}}]}}
+              ]
+            },
+            {
+              "type": "column",
+              "props": {"gap":13},
+              "children": [
+                {
+                  "type": "panel",
+                  "props": {"background":"#0B152B","borderColor":"#2E4665","padding":13,"radius":15},
+                  "child": {
+                    "type": "column",
+                    "props": {"gap":9},
+                    "children": [
+                      {"type":"row","props":{"gap":16},"children":[{"type":"label","props":{"text":"近轨星图","size":15,"color":"#F1F5FF","bold":true}},{"type":"label","props":{"text":"ORBIT   /   07","size":12,"color":"#819BB8","bold":true}}]},
+                      {"type":"canvas","props":{"size":24,"maxSize":328,"label":"星港航线图，点星球选站。也可用左侧货单。","background":"#0B152B","items":"$art","action":"navigate","args":{"revision":"$revision"},"enabled":["!",["state","ended"]],"highlight":"#90EDDA"},"id":"chart"},
+                      {"type":"label","props":{"text":["if",["state","ended"],"星图已封存   ·   亮灯代表已送达","点击星球选站   ·   亮灯代表已送达"],"size":13,"color":"#B5C9E1","bold":false}}
+                    ]
+                  }
+                },
+                {
+                  "type": "panel",
+                  "props": {"background":"#101E36","borderColor":"#2E4665","padding":14,"radius":15},
+                  "child": {
+                    "type": "column",
+                    "props": {"gap":7},
+                    "children": [
+                      {"type":"label","props":{"text":["+","星港来信    ",["str",["state","mailCount"]]," / 4"],"size":13,"color":"#90EDDA","bold":true}},
+                      {
+                        "type": "label",
+                        "props": {
+                          "text": ["if",["<",["state","mailCount"],4],["+","下一封：",["if",["!",["get",["state","letters"],0]],"送完珊瑚站的全部氧气。",["if",["!",["get",["state","letters"],1]],"趁薄荷顺风，让蓝鲸用 1 电送达。",["if",["!",["get",["state","letters"],2]],"风暴时选择绕航并完成派送。",["if",["!",["get",["state","letters"],3]],"任意一关满分交班。",""]]]]],"四封信都到了。打开来信，看看你送出的货物改变了什么。"],
+                          "size": 14,
+                          "color": "#F1F5FF",
+                          "bold": false
+                        }
+                      },
+                      {"type":"label","props":{"text":["+","本关最佳  ",["str",["get",["state","best"],["state","level"]]],"  /  ",["str",["state","maximum"]]," 分"],"size":13,"color":"#B5C9E1","bold":false}}
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "missions": {
+      "type": "panel",
+      "props": {"background":"#101E36","borderColor":"#2E4665","padding":15,"radius":15},
+      "child": {
+        "type": "column",
+        "props": {"gap":13},
+        "children": [
+          {"type":"label","props":{"text":"选择关卡","size":21,"color":"#F1F5FF","bold":true}},
+          {"type":"label","props":{"text":"@missionsTip","size":14,"color":"#B5C9E1","bold":false}},
+          {
+            "type": "button",
+            "props": {
+              "text": ["+","01   晨雾首航","   ·   ",["str",7]," 班\n",["str",33]," 分交班     最佳 ",["str",["get",["state","best"],0]]],
+              "size": 14,
+              "bold": true,
+              "radius": 10,
+              "background": "#1B2E4B",
+              "color": "#F1F5FF",
+              "borderColor": "#2E4665",
+              "disabledBackground": "#192B42",
+              "disabledColor": "#93A7BF",
+              "action": "mission",
+              "args": {"revision":"$revision","level":0},
+              "dismiss": true,
+              "selected": ["==",["state","level"],0],
+              "selectedBackground": "#20445A",
+              "selectedColor": "#90EDDA",
+              "selectedBorderColor": "#90EDDA"
+            },
+            "id": "choose-0"
+          },
+          {
+            "type": "button",
+            "props": {
+              "text": ["+","02   长夜温室","   ·   ",["str",8]," 班\n",["str",42]," 分交班     最佳 ",["str",["get",["state","best"],1]]],
+              "size": 14,
+              "bold": true,
+              "radius": 10,
+              "background": "#1B2E4B",
+              "color": "#F1F5FF",
+              "borderColor": "#2E4665",
+              "disabledBackground": "#192B42",
+              "disabledColor": "#93A7BF",
+              "action": "mission",
+              "args": {"revision":"$revision","level":1},
+              "dismiss": true,
+              "selected": ["==",["state","level"],1],
+              "selectedBackground": "#20445A",
+              "selectedColor": "#90EDDA",
+              "selectedBorderColor": "#90EDDA"
+            },
+            "id": "choose-1"
+          },
+          {
+            "type": "button",
+            "props": {
+              "text": ["+","03   离子潮汐","   ·   ",["str",9]," 班\n",["str",48]," 分交班     最佳 ",["str",["get",["state","best"],2]]],
+              "size": 14,
+              "bold": true,
+              "radius": 10,
+              "background": "#1B2E4B",
+              "color": "#F1F5FF",
+              "borderColor": "#2E4665",
+              "disabledBackground": "#192B42",
+              "disabledColor": "#93A7BF",
+              "action": "mission",
+              "args": {"revision":"$revision","level":2},
+              "dismiss": true,
+              "selected": ["==",["state","level"],2],
+              "selectedBackground": "#20445A",
+              "selectedColor": "#90EDDA",
+              "selectedBorderColor": "#90EDDA"
+            },
+            "id": "choose-2"
+          },
+          {
+            "type": "button",
+            "props": {
+              "text": ["+","04   最后灯塔","   ·   ",["str",10]," 班\n",["str",58]," 分交班     最佳 ",["str",["get",["state","best"],3]]],
+              "size": 14,
+              "bold": true,
+              "radius": 10,
+              "background": "#1B2E4B",
+              "color": "#F1F5FF",
+              "borderColor": "#2E4665",
+              "disabledBackground": "#192B42",
+              "disabledColor": "#93A7BF",
+              "action": "mission",
+              "args": {"revision":"$revision","level":3},
+              "dismiss": true,
+              "selected": ["==",["state","level"],3],
+              "selectedBackground": "#20445A",
+              "selectedColor": "#90EDDA",
+              "selectedBorderColor": "#90EDDA"
+            },
+            "id": "choose-3"
+          },
+          {"type":"button","props":{"text":"返回调度台","size":14,"bold":true,"radius":10,"background":"#90EDDA","color":"#0E172D","borderColor":"#90EDDA","disabledBackground":"#192B42","disabledColor":"#93A7BF","dismiss":true},"id":"close-missions"}
+        ]
+      }
+    },
+    "post": {
+      "type": "panel",
+      "props": {"background":"#101E36","borderColor":"#2E4665","padding":15,"radius":15},
+      "child": {
+        "type": "column",
+        "props": {"gap":13},
+        "children": [
+          {"type":"label","props":{"text":["+","星港来信    ",["str",["state","mailCount"]]," / 4"],"size":21,"color":"#F1F5FF","bold":true}},
+          {"type":"label","props":{"text":"首次达成即可读信。关闭模块后收藏清空。","size":13,"color":"#B5C9E1","bold":false}},
+          {
+            "type": "panel",
+            "props": {"background":"#1B2E4B","borderColor":"#2E4665","padding":10,"radius":15},
+            "child": {
+              "type": "column",
+              "props": {"gap":5},
+              "children": [{"type":"label","props":{"text":["if",["get",["state","letters"],0],"蓝色气泡","未收到   /   蓝色气泡"],"size":15,"color":["if",["get",["state","letters"],0],"#FFD58A","#B5C9E1"],"bold":true}},{"type":"label","props":{"text":["if",["get",["state","letters"],0],"上浮时，我们把最后一口氧气吹成了一个圆。太阳刚好从里面升起来。","送完珊瑚站的全部氧气。"],"size":14,"color":"#F1F5FF","bold":false}}]
+            }
+          },
+          {
+            "type": "panel",
+            "props": {"background":"#1B2E4B","borderColor":"#2E4665","padding":10,"radius":15},
+            "child": {
+              "type": "column",
+              "props": {"gap":5},
+              "children": [
+                {"type":"label","props":{"text":["if",["get",["state","letters"],1],"温室的春天","未收到   /   温室的春天"],"size":15,"color":["if",["get",["state","letters"],1],"#FFD58A","#B5C9E1"],"bold":true}},
+                {"type":"label","props":{"text":["if",["get",["state","letters"],1],"你比晨光早到五分钟。等你下一次靠港，窗台上会有一盆写着你名字的薄荷。","趁薄荷顺风，让蓝鲸用 1 电送达。"],"size":14,"color":"#F1F5FF","bold":false}}
+              ]
+            }
+          },
+          {
+            "type": "panel",
+            "props": {"background":"#1B2E4B","borderColor":"#2E4665","padding":10,"radius":15},
+            "child": {
+              "type": "column",
+              "props": {"gap":5},
+              "children": [{"type":"label","props":{"text":["if",["get",["state","letters"],2],"风暴背面","未收到   /   风暴背面"],"size":15,"color":["if",["get",["state","letters"],2],"#FFD58A","#B5C9E1"],"bold":true}},{"type":"label","props":{"text":["if",["get",["state","letters"],2],"绕远的三万公里里，我们看见了极光的背面。那边的星星是橙色的。","风暴时选择绕航并完成派送。"],"size":14,"color":"#F1F5FF","bold":false}}]
+            }
+          },
+          {
+            "type": "panel",
+            "props": {"background":"#1B2E4B","borderColor":"#2E4665","padding":10,"radius":15},
+            "child": {
+              "type": "column",
+              "props": {"gap":5},
+              "children": [{"type":"label","props":{"text":["if",["get",["state","letters"],3],"交给早班的钥匙","未收到   /   交给早班的钥匙"],"size":15,"color":["if",["get",["state","letters"],3],"#FFD58A","#B5C9E1"],"bold":true}},{"type":"label","props":{"text":["if",["get",["state","letters"],3],"早班问我怎么一箱都没剩。我说，昨晚有人把风向读得像一封家书。","任意一关满分交班。"],"size":14,"color":"#F1F5FF","bold":false}}]
+            }
+          },
+          {"type":"button","props":{"text":"返回调度台","size":14,"bold":true,"radius":10,"background":"#90EDDA","color":"#0E172D","borderColor":"#90EDDA","disabledBackground":"#192B42","disabledColor":"#93A7BF","dismiss":true},"id":"close-post"}
+        ]
+      }
+    },
+    "weather": {
+      "type": "panel",
+      "props": {"background":"#101E36","borderColor":"#2E4665","padding":15,"radius":15},
+      "child": {
+        "type": "column",
+        "props": {"gap":13},
+        "children": [
+          {"type":"label","props":{"text":"全程预报","size":21,"color":"#F1F5FF","bold":true}},
+          {"type":"label","props":{"text":"@forecastTip","size":14,"color":"#B5C9E1","bold":false}},
+          {"type":"label","props":{"text":"$outlook","size":15,"color":"#F1F5FF","bold":false}},
+          {"type":"button","props":{"text":"返回调度台","size":14,"bold":true,"radius":10,"background":"#90EDDA","color":"#0E172D","borderColor":"#90EDDA","disabledBackground":"#192B42","disabledColor":"#93A7BF","dismiss":true},"id":"close-weather"}
+        ]
+      }
+    },
+    "help": {
+      "type": "panel",
+      "props": {"background":"#101E36","borderColor":"#2E4665","padding":15,"radius":15},
+      "child": {
+        "type": "column",
+        "props": {"gap":13},
+        "children": [
+          {"type":"label","props":{"text":"领航员手册","size":21,"color":"#F1F5FF","bold":true}},
+          {"type":"label","props":{"text":"@rules","size":15,"color":"#F1F5FF","bold":false}},
+          {"type":"label","props":{"text":"@costs","size":14,"color":"#90EDDA","bold":false}},
+          {"type":"button","props":{"text":"返回调度台","size":14,"bold":true,"radius":10,"background":"#90EDDA","color":"#0E172D","borderColor":"#90EDDA","disabledBackground":"#192B42","disabledColor":"#93A7BF","dismiss":true},"id":"close-help"}
+        ]
+      }
+    },
+    "logs": {
+      "type": "panel",
+      "props": {"background":"#101E36","borderColor":"#2E4665","padding":15,"radius":15},
+      "child": {
+        "type": "column",
+        "props": {"gap":13},
+        "children": [
+          {"type":"label","props":{"text":"本次航迹","size":21,"color":"#F1F5FF","bold":true}},
+          {"type":"label","props":{"text":["get",["get",["state","levels"],["state","level"]],"title"],"size":15,"color":"#FFD58A","bold":true}},
+          {"type":"label","props":{"text":["if",["==",["state","turn"],0],"尚未出航。选择货单，再点一艘船。",["state","log"]],"size":15,"color":"#F1F5FF","bold":false}},
+          {"type":"button","props":{"text":"返回调度台","size":14,"bold":true,"radius":10,"background":"#90EDDA","color":"#0E172D","borderColor":"#90EDDA","disabledBackground":"#192B42","disabledColor":"#93A7BF","dismiss":true},"id":"close-logs"}
+        ]
+      }
+    }
+  }
+}

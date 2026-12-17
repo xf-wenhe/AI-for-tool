@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "state": {
+    "levels": [
+      {
+        "title": "01   晨雾首航",
+        "goal": 33,
+        "quota": [2,2,2],
+        "wind": [1,2,-3,1,3,-2,2],
+        "note": "雾还没散。珊瑚站的潜水员在等氧气，先让白隼送一箱。",
+        "end": "潜水队浮出云海，三长两短的灯语传回了塔台。"
+      },
+      {
+        "title": "02   长夜温室",
+        "goal": 42,
+        "quota": [2,3,2],
+        "wind": [3,-1,1,-2,-3,2,3,1],
+        "note": "薄荷环的种子要赶在极夜前种下。今晚的顺风先经过暮光。",
+        "end": "冰层下的温室亮起了第一排绿色的灯。"
+      },
+      {
+        "title": "03   离子潮汐",
+        "goal": 48,
+        "quota": [3,3,2],
+        "wind": [-1,-3,2,-2,-1,1,-2,3,-3],
+        "note": "风暴沿着轨道扫来。给蓝鲸留点电，别把绕航当作唯一选择。",
+        "end": "暴风眼中出现了三盏信标。迷航的船队有路回家了。"
+      },
+      {
+        "title": "04   最后灯塔",
+        "goal": 58,
+        "quota": [3,2,4],
+        "wind": [2,-3,3,-3,1,3,-1,-3,3,-2],
+        "note": "日出前最后一次交班。要拿满分，你只有一次补给机会。",
+        "end": "太阳升起时，整片星海都在回闪。交班吧，领航员。"
+      }
+    ],
+    "routes": ["珊瑚","薄荷","暮光"],
+    "goods": ["氧气","种子","灯芯"],
+    "colors": ["#FFAC87","#78E2C8","#F6D27A"],
+    "prices": [5,6,8],
+    "ships": ["白隼","蓝鲸"],
+    "capacity": [5,6],
+    "costs": [[2,3,4],[3,2,3]],
+    "pins": [[4.1,5.6],[18.3,6.7],[14.8,18.2]],
+    "art": [
+      {"type":"circle","x":9.55,"y":12.45,"color":"#192F4D","r":4.5,"stroke":true,"width":0.05},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#192F4D","r":7.9,"stroke":true,"width":0.05},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#192F4D","r":11.4,"stroke":true,"width":0.05},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#192F4D","r":15.4,"stroke":true,"width":0.05},
+      {"type":"circle","x":0.4,"y":1.4,"color":"#7892B3","r":0.034},
+      {"type":"circle","x":14.1,"y":14.5,"color":"#4E6488","r":0.05},
+      {"type":"circle","x":4.9,"y":4.9,"color":"#7B86A8","r":0.072},
+      {"type":"circle","x":18.6,"y":18,"color":"#425579","r":0.04},
+      {"type":"circle","x":9.4,"y":8.4,"color":"#C2CDE0","r":0.034},
+      {"type":"circle","x":0.2,"y":21.5,"color":"#7892B3","r":0.05},
+      {"type":"circle","x":13.9,"y":11.9,"color":"#4E6488","r":0.072},
+      {"type":"circle","x":4.7,"y":2.3,"color":"#7B86A8","r":0.04},
+      {"type":"circle","x":18.4,"y":15.4,"color":"#425579","r":0.034},
+      {"type":"circle","x":9.2,"y":5.8,"color":"#C2CDE0","r":0.05},
+      {"type":"circle","x":0,"y":18.9,"color":"#7892B3","r":0.072},
+      {"type":"circle","x":13.7,"y":9.3,"color":"#4E6488","r":0.04},
+      {"type":"circle","x":4.5,"y":22.4,"color":"#7B86A8","r":0.034},
+      {"type":"circle","x":18.2,"y":12.8,"color":"#425579","r":0.05},
+      {"type":"circle","x":9,"y":3.2,"color":"#C2CDE0","r":0.072},
+      {"type":"circle","x":22.7,"y":16.3,"color":"#7892B3","r":0.04},
+      {"type":"circle","x":13.5,"y":6.7,"color":"#4E6488","r":0.034},
+      {"type":"circle","x":4.3,"y":19.8,"color":"#7B86A8","r":0.05},
+      {"type":"circle","x":18,"y":10.2,"color":"#425579","r":0.072},
+      {"type":"circle","x":8.8,"y":0.6,"color":"#C2CDE0","r":0.04},
+      {"type":"circle","x":22.5,"y":13.7,"color":"#7892B3","r":0.034},
+      {"type":"circle","x":13.3,"y":4.1,"color":"#4E6488","r":0.05},
+      {"type":"circle","x":4.1,"y":17.2,"color":"#7B86A8","r":0.072},
+      {"type":"circle","x":17.8,"y":7.6,"color":"#425579","r":0.04},
+      {"type":"circle","x":8.6,"y":20.7,"color":"#C2CDE0","r":0.034},
+      {"type":"circle","x":22.3,"y":11.1,"color":"#7892B3","r":0.05},
+      {"type":"circle","x":13.1,"y":1.5,"color":"#4E6488","r":0.072},
+      {"type":"circle","x":3.9,"y":14.6,"color":"#7B86A8","r":0.04},
+      {"type":"circle","x":17.6,"y":5,"color":"#425579","r":0.034},
+      {"type":"circle","x":8.4,"y":18.1,"color":"#C2CDE0","r":0.05},
+      {"type":"circle","x":22.1,"y":8.5,"color":"#7892B3","r":0.072},
+      {"type":"circle","x":12.9,"y":21.6,"color":"#4E6488","r":0.04},
+      {"type":"circle","x":3.7,"y":12,"color":"#7B86A8","r":0.034},
+      {"type":"circle","x":17.4,"y":2.4,"color":"#425579","r":0.05},
+      {"type":"circle","x":8.2,"y":15.5,"color":"#C2CDE0","r":0.072},
+      {"type":"circle","x":21.9,"y":5.9,"color":"#7892B3","r":0.04},
+      {"type":"circle","x":12.7,"y":19,"color":"#4E6488","r":0.034},
+      {"type":"circle","x":3.5,"y":9.4,"color":"#7B86A8","r":0.05},
+      {"type":"circle","x":17.2,"y":22.5,"color":"#425579","r":0.072},
+      {"type":"line","x":0.76,"y":9.3,"color":"#C7D8FF","x2":1.4400000000000002,"y2":9.3,"width":0.06},
+      {"type":"line","x":1.1,"y":8.96,"color":"#C7D8FF","x2":1.1,"y2":9.64,"width":0.06},
+      {"type":"circle","x":1.1,"y":9.3,"color":"#C7D8FF","r":0.0918},
+      {"type":"line","x":10.96,"y":3.15,"color":"#C7D8FF","x2":11.64,"y2":3.15,"width":0.06},
+      {"type":"line","x":11.3,"y":2.81,"color":"#C7D8FF","x2":11.3,"y2":3.4899999999999998,"width":0.06},
+      {"type":"circle","x":11.3,"y":3.15,"color":"#C7D8FF","r":0.0918},
+      {"type":"line","x":6.36,"y":18.3,"color":"#C7D8FF","x2":7.04,"y2":18.3,"width":0.06},
+      {"type":"line","x":6.7,"y":17.96,"color":"#C7D8FF","x2":6.7,"y2":18.64,"width":0.06},
+      {"type":"circle","x":6.7,"y":18.3,"color":"#C7D8FF","r":0.0918},
+      {"type":"line","x":21.2,"y":13.7,"color":"#C7D8FF","x2":21.88,"y2":13.7,"width":0.06},
+      {"type":"line","x":21.54,"y":13.36,"color":"#C7D8FF","x2":21.54,"y2":14.04,"width":0.06},
+      {"type":"circle","x":21.54,"y":13.7,"color":"#C7D8FF","r":0.0918},
+      {"type":"line","x":11.1,"y":1.4,"color":"#7985A2","x2":13.4,"y2":0.2,"width":0.052},
+      {"type":"line","x":11.1,"y":1.4,"color":"#F2F0D1","x2":11.67,"y2":1.1,"width":0.096},
+      {"type":"text","x":3.13,"y":21.6,"color":"#758BAC","text":"PORT   07","fontSize":0.94},
+      {"type":"line","x":9.55,"y":12.45,"color":"#344E6B","x2":4.1,"y2":5.6,"width":0.15},
+      {"type":"circle","x":7.86,"y":10.33,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":6.61,"y":8.75,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":5.57,"y":7.45,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":4.1,"y":5.6,"color":"#1B2E4B","r":2.78,"stroke":true,"width":0.13},
+      {"type":"circle","x":4.1,"y":5.6,"color":"#10FFAC87","r":3.02},
+      {"type":"circle","x":4.1,"y":5.6,"color":"#19FFAC87","r":2.62},
+      {"type":"circle","x":4.1,"y":5.6,"color":"#FFAC87","r":2.12},
+      {"type":"circle","x":4.31,"y":5.83,"color":"#F27766","r":1.91},
+      {"type":"circle","x":4.56,"y":6.02,"color":"#C95459","r":1.6},
+      {"type":"circle","x":4.89,"y":6.239999999999999,"color":"#B34355","r":1.1},
+      {"type":"circle","x":3.3,"y":4.63,"color":"#FFAC91","r":0.32},
+      {"type":"circle","x":3.8499999999999996,"y":4.39,"color":"#FFB893","r":0.135},
+      {"type":"circle","x":6.609999999999999,"y":4.789999999999999,"color":"#F2C4A0","r":0.32},
+      {"type":"circle","x":1.7299999999999995,"y":1.77,"color":"#4A627D","r":0.22},
+      {"type":"text","x":4.68,"y":1.77,"color":"#FFAC87","text":"A 珊瑚","fontSize":1.16},
+      {"type":"line","x":9.55,"y":12.45,"color":"#344E6B","x2":18.3,"y2":6.7,"width":0.15},
+      {"type":"circle","x":12.26,"y":10.67,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":14.28,"y":9.34,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":15.94,"y":8.25,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":18.3,"y":6.7,"color":"#1B2E4B","r":2.78,"stroke":true,"width":0.13},
+      {"type":"circle","x":18.3,"y":6.7,"color":"#1078E2C8","r":3.02},
+      {"type":"circle","x":18.3,"y":6.7,"color":"#1978E2C8","r":2.62},
+      {"type":"circle","x":18.3,"y":6.7,"color":"#78E2C8","r":2.12},
+      {"type":"circle","x":18.51,"y":6.87,"color":"#4BA5A0","r":1.93},
+      {"type":"circle","x":18.87,"y":7.03,"color":"#317894","r":1.54},
+      {"type":"line","x":15.32,"y":7.86,"color":"#8EF6CE","x2":21.25,"y2":5.5600000000000005,"width":0.28},
+      {"type":"line","x":15.610000000000001,"y":8.17,"color":"#B3EADD","x2":20.98,"y2":6.08,"width":0.075},
+      {"type":"circle","x":15.700000000000001,"y":5.45,"color":"#9BE6C2","r":0.25},
+      {"type":"circle","x":15.93,"y":2.87,"color":"#4A627D","r":0.22},
+      {"type":"text","x":18.88,"y":2.87,"color":"#78E2C8","text":"B 薄荷","fontSize":1.16},
+      {"type":"line","x":9.55,"y":12.45,"color":"#344E6B","x2":14.8,"y2":18.2,"width":0.15},
+      {"type":"circle","x":11.18,"y":14.23,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":12.39,"y":15.55,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":13.38,"y":16.65,"color":"#B2D6E6","r":0.09},
+      {"type":"circle","x":14.8,"y":18.2,"color":"#1B2E4B","r":2.78,"stroke":true,"width":0.13},
+      {"type":"circle","x":14.8,"y":18.2,"color":"#10F6D27A","r":3.02},
+      {"type":"circle","x":14.8,"y":18.2,"color":"#19F6D27A","r":2.62},
+      {"type":"circle","x":14.8,"y":18.2,"color":"#F6D27A","r":2.12},
+      {"type":"circle","x":14.99,"y":18.41,"color":"#E79B4D","r":1.91},
+      {"type":"circle","x":15.13,"y":18.54,"color":"#CB6D42","r":1.7},
+      {"type":"line","x":12.96,"y":17.99,"color":"#F1B45D","x2":15.870000000000001,"y2":17.099999999999998,"width":0.29},
+      {"type":"line","x":13.290000000000001,"y":19.04,"color":"#FFE08D","x2":16.59,"y2":18.009999999999998,"width":0.39},
+      {"type":"line","x":13.860000000000001,"y":19.72,"color":"#EB9954","x2":16.48,"y2":18.89,"width":0.24},
+      {"type":"circle","x":17.5,"y":17.37,"color":"#FFE28B","r":0.38},
+      {"type":"circle","x":12.43,"y":22.15,"color":"#4A627D","r":0.22},
+      {"type":"text","x":15.38,"y":22.15,"color":"#F6D27A","text":"C 暮光","fontSize":1.16},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#527EA5","r":1.95,"stroke":true,"width":0.08},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#152843","r":1.58},
+      {"type":"line","x":7.5600000000000005,"y":12.45,"color":"#C6D8F3","x2":11.540000000000001,"y2":12.45,"width":0.31},
+      {"type":"rect","x":7.530000000000001,"y":11.87,"color":"#98C8DF","w":1.28,"h":1.16},
+      {"type":"rect","x":7.610000000000001,"y":11.95,"color":"#396193","w":1.12,"h":1},
+      {"type":"line","x":7.630000000000001,"y":12.45,"color":"#84AEE4","x2":8.71,"y2":12.45,"width":0.06},
+      {"type":"line","x":8.170000000000002,"y":11.87,"color":"#85A5CC","x2":8.170000000000002,"y2":13.03,"width":0.06},
+      {"type":"rect","x":10.290000000000001,"y":11.87,"color":"#98C8DF","w":1.28,"h":1.16},
+      {"type":"rect","x":10.370000000000001,"y":11.95,"color":"#396193","w":1.12,"h":1},
+      {"type":"line","x":10.39,"y":12.45,"color":"#84AEE4","x2":11.47,"y2":12.45,"width":0.06},
+      {"type":"line","x":10.930000000000001,"y":11.87,"color":"#85A5CC","x2":10.930000000000001,"y2":13.03,"width":0.06},
+      {"type":"rect","x":9.23,"y":11.07,"color":"#E3E8EC","w":0.64,"h":2.84},
+      {"type":"rect","x":9.030000000000001,"y":11.75,"color":"#FADE9B","w":1.04,"h":1.46},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#D8F3FF","r":0.53},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#224361","r":0.31},
+      {"type":"circle","x":9.55,"y":12.45,"color":"#78E8DB","r":0.15},
+      {"type":"text","x":9.55,"y":15.29,"color":"#BACFE4","text":"母港","fontSize":0.95}
+    ],
+    "highlights": [58,74,89],
+    "halos": [62,78,93],
+    "lamps": [72,87,103],
+    "received": ["氧气阀接通了，潜水队准备出发。","种子落进育苗盘。城里有了新绿。","最后一盏灯重新照亮航道。"],
+    "best": [0,0,0,0],
+    "letters": [false,false,false,false],
+    "mailCount": 0,
+    "revision": 0
+  },
+  "handlers": {
+    "init": [["if",["!",["==",["state","revision"],0]],[["return"]]],["call","begin",0]],
+    "mission": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["||",["==",["arg","level"],0],["==",["arg","level"],1],["==",["arg","level"],2],["==",["arg","level"],3]]],[["return"]]],
+      ["call","begin",["arg","level"]]
+    ],
+    "retry": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["state","ended"]],[["return"]]],
+      ["call","begin",["state","level"]]
+    ],
+    "next": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["&&",["state","success"],["<",["state","level"],3]]],[["return"]]],
+      ["call","begin",["+",["state","level"],1]]
+    ],
+    "route": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["!",["state","ended"]]],[["return"]]],
+      ["if",["!",["||",["==",["arg","route"],0],["==",["arg","route"],1],["==",["arg","route"],2]]],[["return"]]],
+      ["call","selectRoute",["arg","route"]]
+    ],
+    "navigate": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["!",["state","ended"]]],[["return"]]],
+      ["let","x",-1],
+      ["let","y",-1],
+      [
+        "for",
+        "j",
+        0,
+        24,
+        [["if",["==",["arg","x"],["var","j"]],[["let","x",["var","j"]]]],["if",["==",["arg","y"],["var","j"]],[["let","y",["var","j"]]]]]
+      ],
+      ["if",["!",["&&",[">=",["var","x"],0],[">=",["var","y"],0]]],[["return"]]],
+      [
+        "for",
+        "i",
+        0,
+        3,
+        [
+          ["let","dx",["-",["var","x"],["get",["get",["state","pins"],["var","i"]],0]]],
+          ["let","dy",["-",["var","y"],["get",["get",["state","pins"],["var","i"]],1]]],
+          [
+            "if",
+            ["<=",["+",["*",["var","dx"],["var","dx"]],["*",["var","dy"],["var","dy"]]],10],
+            [["call","selectRoute",["var","i"]],["return"]]
+          ]
+        ]
+      ]
+    ],
+    "detour": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["!",["state","ended"]]],[["return"]]],
+      ["if",["!",["state","storm"]],[["return"]]],
+      ["set","detour",["!",["state","detour"]]],
+      ["call","refresh"]
+    ],
+    "charge": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["state","canCharge"]],[["return"]]],
+      ["call","save"],
+      ["let","boost",["-",11,["+",["get",["state","energy"],0],["get",["state","energy"],1]]]],
+      ["set","energy",["list",5,6]],
+      ["call","settle",["+","双船回港充满，共补 ",["str",["var","boost"]]," 电。"]]
+    ],
+    "dispatch": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",["!",["state","ended"]]],[["return"]]],
+      ["let","ship",["arg","ship"]],
+      ["if",["!",["&&",["||",["==",["var","ship"],0],["==",["var","ship"],1]],["get",["state","ready"],["var","ship"]]]],[["return"]]],
+      ["call","save"],
+      ["let","fuel",["get",["state","cost"],["var","ship"]]],
+      ["put",["state","energy"],["var","ship"],["-",["get",["state","energy"],["var","ship"]],["var","fuel"]]],
+      ["put",["state","remaining"],["state","route"],["-",["get",["state","remaining"],["state","route"]],1]],
+      ["set","score",["+",["state","score"],["state","award"]]],
+      ["if",["&&",["==",["state","route"],0],["==",["get",["state","remaining"],0],0]],[["call","collect",0]]],
+      ["if",["&&",["==",["state","route"],1],["==",["var","fuel"],1]],[["call","collect",1]]],
+      ["if",["state","detour"],[["call","collect",2]]],
+      [
+        "call",
+        "settle",
+        [
+          "+",
+          ["get",["state","ships"],["var","ship"]],
+          ["if",["state","detour"],"绕航至","飞往"],
+          ["get",["state","routes"],["state","route"]],
+          "，耗 ",
+          ["str",["var","fuel"]],
+          " 电，+",
+          ["str",["state","award"]],
+          " 分。",
+          ["if",["==",["get",["state","remaining"],["state","route"]],0],["get",["state","received"],["state","route"]],""]
+        ]
+      ]
+    ],
+    "undo": [
+      ["if",["!",["==",["arg","revision"],["state","revision"]]],[["return"]]],
+      ["if",["!",[">",["len",["state","history"]],0]],[["return"]]],
+      ["let","prev",["pop",["state","history"]]],
+      ["set","score",["get",["var","prev"],"score"]],
+      ["set","remaining",["get",["var","prev"],"remaining"]],
+      ["set","energy",["get",["var","prev"],"energy"]],
+      ["set","memo",["get",["var","prev"],"memo"]],
+      ["set","log",["get",["var","prev"],"log"]],
+      ["set","route",["get",["var","prev"],"route"]],
+      ["set","detour",["get",["var","prev"],"detour"]],
+      ["call","refresh"]
+    ]
+  },
+  "functions": {
+    "collect": {
+      "params": ["id"],
+      "body": [
+        [
+          "if",
+          ["!",["get",["state","letters"],["var","id"]]],
+          [["put",["state","letters"],["var","id"],true],["set","mailCount",["+",["state","mailCount"],1]]]
+        ]
+      ]
+    },
+    "begin": {
+      "params": ["index"],
+      "body": [
+        ["set","level",["var","index"]],
+        ["set","quota",["get",["get",["state","levels"],["state","level"]],"quota"]],
+        ["set","remaining",["list",["get",["state","quota"],0],["get",["state","quota"],1],["get",["state","quota"],2]]],
+        ["set","energy",["list",5,6]],
+        ["set","score",0],
+        ["set","target",["get",["get",["state","levels"],["state","level"]],"goal"]],
+        ["set","maximum",["+",["*",5,["get",["state","quota"],0]],["*",6,["get",["state","quota"],1]],["*",8,["get",["state","quota"],2]],6]],
+        ["set","forecast",["get",["get",["state","levels"],["state","level"]],"wind"]],
+        ["set","limit",["len",["state","forecast"]]],
+        ["set","history",["list"]],
+        ["set","memo",["get",["get",["state","levels"],["state","level"]],"note"]],
+        ["set","log",""],
+        ["set","route",0],
+        ["set","detour",false],
+        ["call","refresh"]
+      ]
+    },
+    "save": {
+      "params": [],
+      "body": [
+        [
+          "push",
+          ["state","history"],
+          [
+            "map",
+            "score",
+            ["state","score"],
+            "remaining",
+            ["list",["get",["state","remaining"],0],["get",["state","remaining"],1],["get",["state","remaining"],2]],
+            "energy",
+            ["list",["get",["state","energy"],0],["get",["state","energy"],1]],
+            "memo",
+            ["state","memo"],
+            "log",
+            ["state","log"],
+            "route",
+            ["state","route"],
+            "detour",
+            ["state","detour"]
+          ]
+        ]
+      ]
+    },
+    "settle": {
+      "params": ["message"],
+      "body": [
+        ["set","memo",["var","message"]],
+        ["set","log",["+",["state","log"],["if",["==",["state","turn"],0],"","\n"],["str",["+",["state","turn"],1]],"   ",["state","memo"]]],
+        ["set","detour",false],
+        ["call","refresh"]
+      ]
+    },
+    "selectRoute": {
+      "params": ["id"],
+      "body": [
+        ["if",["!",["&&",[">",["get",["state","remaining"],["var","id"]],0],["!=",["state","route"],["var","id"]]]],[["return"]]],
+        ["set","route",["var","id"]],
+        ["set","detour",false],
+        ["call","refresh"]
+      ]
+    },
+    "weatherText": {
+      "params": ["index"],
+      "body": [
+        ["if",[">=",["var","index"],["state","limit"]],[["return","日出"]]],
+        ["let","weather",["get",["state","forecast"],["var","index"]]],
+        ["return",["+",["get",["state","routes"],["-",["abs",["var","weather"]],1]],["if",[">",["var","weather"],0],"顺风","风暴"]]]
+      ]
+    },
+    "refresh": {
+      "params": [],
+      "body": [
+        ["set","revision",["+",["state","revision"],1]],
+        ["set","turn",["len",["state","history"]]],
+        ["set","served",0],
+        [
+          "set",
+          "ended",
+          [
+            "||",
+            [">=",["state","turn"],["state","limit"]],
+            ["==",["+",["get",["state","remaining"],0],["get",["state","remaining"],1],["get",["state","remaining"],2]],0]
+          ]
+        ],
+        ["set","wind",["if",["state","ended"],0,["get",["state","forecast"],["state","turn"]]]],
+        [
+          "if",
+          ["&&",["!",["state","ended"]],["==",["get",["state","remaining"],["state","route"]],0]],
+          [
+            ["let","priority",-1],
+            [
+              "for",
+              "i",
+              0,
+              3,
+              [
+                [
+                  "if",
+                  [">",["get",["state","remaining"],["var","i"]],0],
+                  [
+                    [
+                      "let",
+                      "rank",
+                      [
+                        "+",
+                        ["if",["==",["get",["state","remaining"],["var","i"]],["get",["state","quota"],["var","i"]]],4,0],
+                        ["if",["==",["state","wind"],["+",["var","i"],1]],2,0]
+                      ]
+                    ],
+                    ["if",[">",["var","rank"],["var","priority"]],[["set","route",["var","i"]],["let","priority",["var","rank"]]]]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          3,
+          [
+            ["let","arrived",["<",["get",["state","remaining"],["var","i"]],["get",["state","quota"],["var","i"]]]],
+            ["if",["var","arrived"],[["set","served",["+",["state","served"],1]]]],
+            [
+              "let",
+              "glow",
+              [
+                "if",
+                ["&&",["!",["state","ended"]],["==",["var","i"],["state","route"]]],
+                ["get",["state","colors"],["var","i"]],
+                ["if",["var","arrived"],"#486783","#223857"]
+              ]
+            ],
+            ["put",["get",["state","art"],["get",["state","halos"],["var","i"]]],"color",["var","glow"]],
+            ["put",["get",["state","art"],["get",["state","highlights"],["var","i"]]],"color",["var","glow"]],
+            ["put",["get",["state","art"],["get",["state","lamps"],["var","i"]]],"color",["if",["var","arrived"],"#90EDDA","#4A627D"]]
+          ]
+        ],
+        ["set","success",["&&",["state","ended"],["==",["state","served"],3],[">=",["state","score"],["state","target"]]]],
+        [
+          "if",
+          ["state","success"],
+          [
+            ["put",["state","best"],["state","level"],["max",["get",["state","best"],["state","level"]],["state","score"]]],
+            ["if",["==",["state","score"],["state","maximum"]],[["call","collect",3]]]
+          ]
+        ],
+        ["set","forecastNow",["call","weatherText",["state","turn"]]],
+        ["set","forecastNext",["call","weatherText",["+",["state","turn"],1]]],
+        ["set","storm",["==",["state","wind"],["-",["+",["state","route"],1]]]],
+        ["set","draft",["==",["state","wind"],["+",["state","route"],1]]],
+        ["set","canCharge",["&&",["!",["state","ended"]],["||",["<",["get",["state","energy"],0],5],["<",["get",["state","energy"],1],6]]]],
+        [
+          "set",
+          "award",
+          [
+            "+",
+            ["get",["state","prices"],["state","route"]],
+            ["if",["==",["get",["state","remaining"],["state","route"]],1],2,0],
+            ["if",["state","detour"],-2,0]
+          ]
+        ],
+        ["set","cost",["list"]],
+        ["set","ready",["list"]],
+        [
+          "for",
+          "j",
+          0,
+          2,
+          [
+            [
+              "push",
+              ["state","cost"],
+              [
+                "+",
+                ["get",["get",["state","costs"],["var","j"]],["state","route"]],
+                ["if",["state","draft"],-1,["if",["&&",["state","storm"],["!",["state","detour"]]],2,0]]
+              ]
+            ],
+            [
+              "push",
+              ["state","ready"],
+              ["&&",["!",["state","ended"]],[">=",["get",["state","energy"],["var","j"]],["get",["state","cost"],["var","j"]]]]
+            ]
+          ]
+        ],
+        [
+          "set",
+          "alert",
+          [
+            "if",
+            ["state","ended"],
+            [
+              "if",
+              ["state","success"],
+              ["get",["get",["state","levels"],["state","level"]],"end"],
+              [
+                "+",
+                ["if",["<",["state","served"],3],["+","还有 ",["str",["-",3,["state","served"]]]," 站没送到。"],""],
+                ["if",["<",["state","score"],["state","target"]],["+","距目标差 ",["str",["-",["state","target"],["state","score"]]]," 分。"],""],
+                "可撤回或重试。"
+              ]
+            ],
+            [
+              "if",
+              ["&&",["!",["get",["state","ready"],0]],["!",["get",["state","ready"],1]]],
+              ["if",["&&",["state","storm"],["!",["state","detour"]]],"电量不足，试试绕航或改送其他站。","电量不足，可换站或给双船充电。"],
+              [
+                "+",
+                ["get",["state","routes"],["state","route"]],
+                " · ",
+                ["get",["state","goods"],["state","route"]],
+                "  +",
+                ["str",["get",["state","prices"],["state","route"]]],
+                ["if",["==",["get",["state","remaining"],["state","route"]],1],"  尾箱 +2",""],
+                ["if",["state","detour"],"  绕航 -2",["if",["state","storm"],"  风暴多耗 2 电",["if",["state","draft"],"  顺风省 1 电","  正常航耗"]]]
+              ]
+            ]
+          ]
+        ],
+        ["set","outlook",""],
+        [
+          "for",
+          "i",
+          0,
+          ["state","limit"],
+          [
+            [
+              "set",
+              "outlook",
+              [
+                "+",
+                ["state","outlook"],
+                ["if",["==",["var","i"],0],"","\n"],
+                ["if",["<",["var","i"],["state","turn"]],"已过  ",["if",["==",["var","i"],["state","turn"]],"本班  ","待飞  "]],
+                ["str",["+",["var","i"],1]],
+                "   ",
+                ["call","weatherText",["var","i"]],
+                ["if",[">",["get",["state","forecast"],["var","i"]],0],"   -1 电","   +2 电，可绕航"]
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}

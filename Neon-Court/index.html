@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#141b20" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>RIM//RUN · 街头篮球联赛</title>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 40 40"><path fill="currentColor" d="M3 5h23l-5 9H13l-3 6h10l-8 15H2l7-13H0zM29 5h9L22 35h-9z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M10 3h4l.7 2.2 2 .9 2.1-1 2.2 3.8-1.7 1.6.2 2.3 1.6 1.7-2.2 3.8-2.3-.7-2 .9L14 21h-4l-.7-2.5-2-.9-2.3.7-2.2-3.8 1.6-1.7.2-2.3L3 8.9l2.2-3.8 2.1 1 2-.9Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+  </svg>
+  <main id="app">
+    <div id="world" aria-label="三维街头篮球场"></div>
+    <div id="menu" class="menu-layer">
+      <header class="topbar">
+        <div class="brand"><svg class="brand-mark"><use href="#i-mark"/></svg><span>RIM//RUN</span><i></i><small>STREET LEAGUE</small></div>
+        <div class="top-actions">
+          <button id="help-top" class="icon-button" title="操作指南"><svg><use href="#i-book"/></svg><span>操作指南</span></button>
+          <button id="career-top" class="icon-button" title="球员生涯"><span>生涯</span></button>
+          <button id="online-top" class="icon-button" title="联机对战"><span>联机</span></button>
+          <button id="settings-top" class="icon-button" title="游戏设置"><svg><use href="#i-settings"/></svg><span>设置</span></button>
+        </div>
+      </header>
+      <section class="hero">
+        <div class="eyebrow"><span class="slash-bars">///</span> 街头篮球联赛 <span class="eyebrow-line"></span> 赛季 01</div>
+        <h1>RIM<span>//</span><br>RUN</h1>
+        <div class="hero-sub">街头篮球</div>
+        <p>穿过防线，踩准时机。<br>在街头球场打出你的节奏。</p>
+        <div class="hero-actions">
+          <button id="quick" class="primary"><span>对战大厅</span><svg><use href="#i-arrow"/></svg></button>
+          <button id="practice" class="secondary"><svg><use href="#i-target"/></svg><span>自由训练</span></button>
+        </div>
+      </section>
+      <div class="venue"><span id="venue-index" class="venue-index">01</span><div><small>当前球场 / COURT</small><strong id="venue-name">DUSK YARD</strong></div></div>
+      <footer class="menu-footer"><span><b class="live-dot"></b> 本地游戏</span><span class="footer-mid">STREET <i></i> BASKETBALL</span><span>V 2.5.0</span></footer>
+    </div>
+    <section id="lobby" class="lobby-layer hidden" aria-label="对战大厅">
+      <header class="topbar">
+        <div class="brand"><svg class="brand-mark"><use href="#i-mark"/></svg><span>RIM//RUN</span><i></i><small>STREET LEAGUE</small></div>
+        <button id="lobby-back" class="icon-button">返回主菜单</button>
+      </header>
+      <div class="lobby-panel">
+        <div class="eyebrow"><span class="slash-bars">///</span> MATCH LOBBY</div>
+        <h2>对战大厅</h2>
+        <div class="lobby-fields">
+        <div class="lobby-field"><label>比赛人数</label><div id="sizes" class="segmented"></div></div>
+        <div class="lobby-field"><label>场地规则</label><div id="courts" class="segmented"></div></div>
+        <div class="lobby-field"><label>球场</label><div id="venues" class="segmented"></div></div>
+        <div class="lobby-field"><label>对手</label><div id="opponents" class="segmented"></div></div>
+        <div class="lobby-field"><label>球员位置</label><div id="roles" class="role-list"></div></div>
+        <div id="opponent-role-field" class="lobby-field"><label>对手位置</label><div id="roles2" class="segmented"></div></div>
+        <div class="lobby-field"><label>球衣颜色</label><div id="colors" class="color-list"></div></div>
+        <div class="number-field"><label for="jersey-number">球衣号码</label><input id="jersey-number" type="number" min="0" max="99" value="7" /></div>
+        </div>
+        <div id="lobby-scroll-hint" class="lobby-scroll-hint hidden" aria-hidden="true">↓ 继续滚动查看球衣设置</div>
+        <button id="lobby-start" class="primary"><span>进入比赛</span><svg><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="lobby-preview"><small>球员预览 / PLAYER</small><strong id="preview-role">控球后卫</strong></div>
+    </section>
+    <section id="hud" class="hud hidden" aria-label="比赛信息">
+      <div class="scoreboard">
+        <div class="team-score home"><small>我方</small><strong id="home-score">0</strong></div>
+        <div class="clock"><small id="mode-label">3 VS 3</small><strong id="clock">03:00</strong></div>
+        <div class="team-score away"><strong id="away-score">0</strong><small>对手</small></div>
+      </div>
+      <button id="pause" class="pause-button" title="暂停（Esc）"><svg><use href="#i-pause"/></svg></button>
+      <div class="player-hud"><div class="hud-kicker">CONTROLLED PLAYER</div><strong id="player-name">07 / 后卫</strong><div class="stamina"><span id="stamina-fill"></span></div><small>体力</small></div>
+      <div class="controls-hud">
+        <button id="act-pass"><kbd>J</kbd><span>传球 / 抢断</span></button>
+        <button id="act-shoot"><kbd>K</kbd><span>按住投篮 / 封盖</span></button>
+        <button id="act-skill"><kbd>L</kbd><span>变向</span></button>
+        <button id="act-switch"><kbd>Q</kbd><span>切换</span></button>
+        <button id="act-fake"><kbd>E</kbd><span>假投</span></button>
+        <button id="act-stepback"><kbd>U</kbd><span>后撤</span></button>
+        <button id="act-finish"><kbd>F</kbd><span>上篮 / 扣篮</span></button>
+        <button id="act-post"><kbd>R</kbd><span>按住背身 / 防守</span></button>
+        <button id="act-screen"><kbd>G</kbd><span>掩护</span></button>
+        <button id="act-alley"><kbd>T</kbd><span>空接</span></button>
+        <div class="move-hint"><kbd>W A S D</kbd> 移动 <kbd>SHIFT</kbd> 冲刺</div>
+      </div>
+      <div id="shot-meter" class="shot-meter hidden"><span>出手时机</span><div class="meter-track"><i></i><b id="meter-cursor"></b></div><small>绿色区域松开</small></div>
+      <div id="shot-meter2" class="shot-meter second-meter hidden"><span>玩家 2 · 出手时机</span><div class="meter-track"><i></i><b id="meter-cursor2"></b></div><small>绿色区域松开</small></div>
+      <div id="shot-feedback" class="shot-feedback hidden" role="status"></div>
+      <div id="toast" class="toast" role="status"></div>
+      <div id="shot-clock" class="shot-clock">24</div>
+      <div id="network-status" class="network-status hidden" role="status">LAN · 连接中</div>
+      <aside id="training-panel" class="training-panel hidden" aria-label="训练统计">
+        <div class="training-kicker">PRACTICE LOG <span>训练记录</span></div>
+        <div class="training-metrics"><strong id="training-rate">—</strong><span id="training-count">0 / 0</span></div>
+        <div id="training-history" class="training-history" aria-label="最近五次出手"></div>
+        <small id="training-detail">等待第一次出手</small>
+      </aside>
+      <div id="second-hint" class="second-hint hidden">玩家 2 · 方向键移动 · Z 投篮 · X 抢断 · C 变向 · V 假投 · B 后撤 · N 终结</div>
+      <div id="clear-hint" class="clear-hint hidden">换权后先运出三分线</div>
+    </section>
+    <section id="replay-ui" class="replay-ui hidden" aria-label="比赛回放">
+      <div class="replay-title"><span>● REPLAY</span><strong>比赛回放</strong></div>
+      <div class="replay-controls">
+        <button id="replay-play">暂停</button><input id="replay-seek" type="range" min="0" max="1000" value="0" aria-label="回放进度" />
+        <button id="replay-speed">0.75×</button><button id="replay-camera">切换镜头</button><button id="replay-exit">退出回放</button>
+      </div>
+    </section>
+    <div id="modal" class="modal-wrap hidden"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><small id="modal-kicker">RIM//RUN</small><h2 id="modal-title"></h2></div><button id="modal-close" class="close-button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div id="modal-body"></div></section></div>
+    <div id="error" class="fatal hidden"><strong>无法启动 3D 球场</strong><p>请启用图形加速后重试。</p><button id="graphics-retry" class="modal-action">重试</button></div>
+    <div id="graphics-status" class="fatal hidden" role="alertdialog" aria-modal="true" aria-labelledby="graphics-title"><strong id="graphics-title">图形设备暂时不可用</strong><p>正在恢复画面。若长时间未恢复，请重新加载。</p><button id="graphics-reload" class="modal-action">重新加载</button></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

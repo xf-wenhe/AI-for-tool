@@ -1,0 +1,1407 @@
+{
+  "version": 1,
+  "state": {
+    "phase": "bid",
+    "mode": "normal",
+    "turn": 0,
+    "score": 0,
+    "delta": 0,
+    "round": 0,
+    "bid": 0,
+    "landlord": -1,
+    "multiplier": 1,
+    "winner": -1,
+    "win": false,
+    "canPass": false,
+    "seed": 1,
+    "passCount": 0,
+    "bids": 0,
+    "lead": -1,
+    "last": [],
+    "target": [0,-1,0],
+    "hand": [],
+    "selected": [],
+    "bottom": [],
+    "bottomLabel": "◆ ◆ ◆",
+    "counts": [17,17,17],
+    "hands": [[],[],[]],
+    "hidden": [],
+    "plays": [0,0,0],
+    "played": [],
+    "actions": ["待叫分","待叫分","待叫分"],
+    "labels": ["","","","","","","","","","","","","","","","","","","",""],
+    "red": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "flags": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "history": "",
+    "lines": [],
+    "status": "请选择叫分",
+    "names": ["你","右家","左家"],
+    "ranks": ["3","4","5","6","7","8","9","10","J","Q","K","A","2","小王","大王"],
+    "types": ["无效","单张","对子","三张","三带一","三带对","顺子","连对","飞机","飞机带单","飞机带对","四带二","四带两对","炸弹","火箭"],
+    "cards": [
+      "♠3",
+      "♥3",
+      "♣3",
+      "♦3",
+      "♠4",
+      "♥4",
+      "♣4",
+      "♦4",
+      "♠5",
+      "♥5",
+      "♣5",
+      "♦5",
+      "♠6",
+      "♥6",
+      "♣6",
+      "♦6",
+      "♠7",
+      "♥7",
+      "♣7",
+      "♦7",
+      "♠8",
+      "♥8",
+      "♣8",
+      "♦8",
+      "♠9",
+      "♥9",
+      "♣9",
+      "♦9",
+      "♠10",
+      "♥10",
+      "♣10",
+      "♦10",
+      "♠J",
+      "♥J",
+      "♣J",
+      "♦J",
+      "♠Q",
+      "♥Q",
+      "♣Q",
+      "♦Q",
+      "♠K",
+      "♥K",
+      "♣K",
+      "♦K",
+      "♠A",
+      "♥A",
+      "♣A",
+      "♦A",
+      "♠2",
+      "♥2",
+      "♣2",
+      "♦2",
+      "小王",
+      "大王"
+    ],
+    "tiles": [
+      "3\n♠",
+      "3\n♥",
+      "3\n♣",
+      "3\n♦",
+      "4\n♠",
+      "4\n♥",
+      "4\n♣",
+      "4\n♦",
+      "5\n♠",
+      "5\n♥",
+      "5\n♣",
+      "5\n♦",
+      "6\n♠",
+      "6\n♥",
+      "6\n♣",
+      "6\n♦",
+      "7\n♠",
+      "7\n♥",
+      "7\n♣",
+      "7\n♦",
+      "8\n♠",
+      "8\n♥",
+      "8\n♣",
+      "8\n♦",
+      "9\n♠",
+      "9\n♥",
+      "9\n♣",
+      "9\n♦",
+      "10\n♠",
+      "10\n♥",
+      "10\n♣",
+      "10\n♦",
+      "J\n♠",
+      "J\n♥",
+      "J\n♣",
+      "J\n♦",
+      "Q\n♠",
+      "Q\n♥",
+      "Q\n♣",
+      "Q\n♦",
+      "K\n♠",
+      "K\n♥",
+      "K\n♣",
+      "K\n♦",
+      "A\n♠",
+      "A\n♥",
+      "A\n♣",
+      "A\n♦",
+      "2\n♠",
+      "2\n♥",
+      "2\n♣",
+      "2\n♦",
+      "小\n王",
+      "大\n王"
+    ],
+    "bidder": -1
+  },
+  "handlers": {
+    "init": [
+      ["let","seed",["arg","seed"]],
+      [
+        "set",
+        "seed",
+        [
+          "if",
+          ["||",["==",["var","seed"],null],["<=",["var","seed"],0],[">",["var","seed"],2147483646]],
+          3418733,
+          ["max",1,["floor",["var","seed"]]]
+        ]
+      ],
+      ["set","score",0],
+      ["set","round",0],
+      [
+        "set",
+        "mode",
+        [
+          "if",
+          ["||",["==",["arg","mode"],"easy"],["==",["arg","mode"],"normal"],["==",["arg","mode"],"hard"]],
+          ["arg","mode"],
+          "normal"
+        ]
+      ],
+      ["call","newDeal"]
+    ],
+    "deal": [
+      [
+        "if",
+        ["||",["==",["arg","mode"],"easy"],["==",["arg","mode"],"normal"],["==",["arg","mode"],"hard"]],
+        [["set","mode",["arg","mode"]]]
+      ],
+      ["call","newDeal"]
+    ],
+    "bid": [
+      ["let","value",["arg","value"]],
+      [
+        "if",
+        [
+          "&&",
+          ["==",["state","phase"],"bid"],
+          ["==",["state","turn"],0],
+          [
+            "||",
+            ["==",["var","value"],0],
+            [
+              "&&",
+              ["||",["==",["var","value"],1],["==",["var","value"],2],["==",["var","value"],3]],
+              [">",["var","value"],["state","bid"]]
+            ]
+          ]
+        ],
+        [["call","takeBid",0,["floor",["var","value"]]],["call","advance"]]
+      ]
+    ],
+    "toggle": [
+      ["let","index",["arg","index"]],
+      [
+        "if",
+        [
+          "&&",
+          ["&&",["==",["state","phase"],"play"],["==",["state","turn"],0]],
+          ["!=",["var","index"],null],
+          [">=",["var","index"],0],
+          ["<",["var","index"],["len",["state","hand"]]],
+          ["==",["var","index"],["floor",["var","index"]]]
+        ],
+        [
+          ["let","out",["list"]],
+          [
+            "for",
+            "i",
+            0,
+            ["len",["state","hand"]],
+            [
+              [
+                "if",
+                ["!=",["get",["state","flags"],["var","i"]],["==",["var","i"],["var","index"]]],
+                [["push",["var","out"],["get",["state","hand"],["var","i"]]]]
+              ]
+            ]
+          ],
+          ["set","selected",["var","out"]],
+          ["call","sync"],
+          ["call","prompt"]
+        ]
+      ]
+    ],
+    "clear": [
+      [
+        "if",
+        ["&&",["==",["state","phase"],"play"],["==",["state","turn"],0]],
+        [["set","selected",["list"]],["call","sync"],["call","prompt"]]
+      ]
+    ],
+    "hint": [
+      [
+        "if",
+        ["&&",["==",["state","phase"],"play"],["==",["state","turn"],0]],
+        [
+          [
+            "set",
+            "selected",
+            [
+              "call",
+              "bestMove",
+              ["state","hand"],
+              ["state","target"],
+              ["state","mode"],
+              0,
+              ["state","landlord"],
+              ["state","lead"],
+              ["state","counts"],
+              true
+            ]
+          ],
+          ["call","sync"],
+          [
+            "set",
+            "status",
+            [
+              "if",
+              ["==",["len",["state","selected"]],0],
+              "没有更大的牌，可选「不出」",
+              ["+","提示 · ",["call","formatMove",["state","selected"],["call","classify",["state","selected"]]]]
+            ]
+          ]
+        ]
+      ]
+    ],
+    "play": [
+      [
+        "if",
+        [
+          "&&",
+          ["&&",["==",["state","phase"],"play"],["==",["state","turn"],0]],
+          ["call","applyPlay",0,["state","selected"]]
+        ],
+        [["call","advance"]]
+      ]
+    ],
+    "pass": [
+      [
+        "if",
+        ["&&",["&&",["==",["state","phase"],"play"],["==",["state","turn"],0]],["call","passTurn",0]],
+        [["call","advance"]]
+      ]
+    ]
+  },
+  "functions": {
+    "drawIndex": {
+      "params": ["n"],
+      "body": [
+        ["let","limit",["-",2147483646,["%",2147483646,["var","n"]]]],
+        [
+          "for",
+          "i",
+          0,
+          32,
+          [
+            ["set","seed",["%",["*",["state","seed"],48271],2147483647]],
+            ["if",["<=",["state","seed"],["var","limit"]],[["return",["%",["-",["state","seed"],1],["var","n"]]]]]
+          ]
+        ],
+        ["return",0]
+      ]
+    },
+    "getShuffleCards": {
+      "params": [],
+      "body": [
+        ["let","deck",["fill",54,0]],
+        [
+          "for",
+          "i",
+          1,
+          54,
+          [
+            ["let","j",["call","drawIndex",["+",["var","i"],1]]],
+            ["put",["var","deck"],["var","i"],["get",["var","deck"],["var","j"]]],
+            ["put",["var","deck"],["var","j"],["var","i"]]
+          ]
+        ],
+        ["return",["var","deck"]]
+      ]
+    },
+    "sortCards": {
+      "params": ["cards"],
+      "body": [
+        ["let","seen",["fill",54,false]],
+        ["let","sorted",["list"]],
+        ["for","i",0,["len",["var","cards"]],[["put",["var","seen"],["get",["var","cards"],["var","i"]],true]]],
+        [
+          "for",
+          "i",
+          0,
+          54,
+          [
+            ["let","c",["-",53,["var","i"]]],
+            ["if",["get",["var","seen"],["var","c"]],[["push",["var","sorted"],["var","c"]]]]
+          ]
+        ],
+        ["return",["var","sorted"]]
+      ]
+    },
+    "dealCards": {
+      "params": ["deck"],
+      "body": [
+        ["let","hands",["list",["list"],["list"],["list"]]],
+        ["let","reserve",["list"]],
+        ["for","i",0,51,[["push",["get",["var","hands"],["%",["var","i"],3]],["get",["var","deck"],["var","i"]]]]],
+        ["for","i",51,54,[["push",["var","reserve"],["get",["var","deck"],["var","i"]]]]],
+        ["for","i",0,3,[["put",["var","hands"],["var","i"],["call","sortCards",["get",["var","hands"],["var","i"]]]]]],
+        ["return",["list",["var","hands"],["var","reserve"]]]
+      ]
+    },
+    "histogram": {
+      "params": ["cards"],
+      "body": [
+        ["let","h",["fill",15,0]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","cards"]],
+          [
+            [
+              "let",
+              "r",
+              [
+                "if",
+                ["<",["get",["var","cards"],["var","i"]],52],
+                ["~/",["get",["var","cards"],["var","i"]],4],
+                ["-",["get",["var","cards"],["var","i"]],39]
+              ]
+            ],
+            ["put",["var","h"],["var","r"],["+",["get",["var","h"],["var","r"]],1]]
+          ]
+        ],
+        ["return",["var","h"]]
+      ]
+    },
+    "classify": {
+      "params": ["cards"],
+      "body": [
+        ["let","n",["len",["var","cards"]]],
+        ["if",["||",["<",["var","n"],1],[">",["var","n"],20]],[["return",["list",0,-1,["var","n"]]]]],
+        ["let","seen",["fill",54,false]],
+        [
+          "for",
+          "i",
+          0,
+          ["var","n"],
+          [
+            ["let","c",["get",["var","cards"],["var","i"]]],
+            [
+              "if",
+              [
+                "||",
+                ["<",["var","c"],0],
+                [">",["var","c"],53],
+                ["!=",["var","c"],["floor",["var","c"]]],
+                ["get",["var","seen"],["var","c"]]
+              ],
+              [["return",["list",0,-1,["var","n"]]]]
+            ],
+            ["put",["var","seen"],["var","c"],true]
+          ]
+        ],
+        ["let","h",["call","histogram",["var","cards"]]],
+        ["let","lo",15],
+        ["let","hi",-1],
+        ["let","copies",0],
+        ["let","core",-1],
+        ["let","pairs",0],
+        ["let","triples",0],
+        ["let","quads",0],
+        ["let","firstTriple",15],
+        ["let","lastTriple",-1],
+        [
+          "for",
+          "r",
+          0,
+          15,
+          [
+            ["let","k",["get",["var","h"],["var","r"]]],
+            ["if",["==",["var","k"],0],[["continue"]]],
+            ["let","lo",["min",["var","lo"],["var","r"]]],
+            ["let","hi",["var","r"]],
+            ["if",[">",["var","k"],["var","copies"]],[["let","copies",["var","k"]],["let","core",["var","r"]]]],
+            ["if",["==",["var","k"],2],[["let","pairs",["+",["var","pairs"],1]]]],
+            [
+              "if",
+              ["==",["var","k"],3],
+              [
+                ["let","triples",["+",["var","triples"],1]],
+                ["let","firstTriple",["min",["var","firstTriple"],["var","r"]]],
+                ["let","lastTriple",["var","r"]]
+              ]
+            ],
+            ["if",["==",["var","k"],4],[["let","quads",["+",["var","quads"],1]]]]
+          ]
+        ],
+        [
+          "if",
+          ["==",["var","lo"],["var","hi"]],
+          [["return",["list",["if",["==",["var","n"],4],13,["var","n"]],["var","hi"],["var","n"]]]]
+        ],
+        [
+          "if",
+          ["&&",["==",["var","n"],2],["==",["var","lo"],13],["==",["var","hi"],14]],
+          [["return",["list",14,14,["var","n"]]]]
+        ],
+        [
+          "if",
+          ["==",["var","quads"],1],
+          [
+            ["if",["==",["var","n"],6],[["return",["list",11,["var","core"],["var","n"]]]]],
+            [
+              "if",
+              ["&&",["==",["var","n"],8],["==",["var","pairs"],2]],
+              [["return",["list",12,["var","core"],["var","n"]]]]
+            ]
+          ]
+        ],
+        ["if",[">",["var","quads"],0],[["return",["list",0,-1,["var","n"]]]]],
+        [
+          "if",
+          ["==",["var","triples"],1],
+          [
+            ["if",["==",["var","n"],4],[["return",["list",4,["var","core"],["var","n"]]]]],
+            [
+              "if",
+              ["&&",["==",["var","n"],5],["==",["var","pairs"],1]],
+              [["return",["list",5,["var","core"],["var","n"]]]]
+            ]
+          ]
+        ],
+        ["let","span",["+",["-",["var","hi"],["var","lo"]],1]],
+        [
+          "if",
+          ["&&",["==",["var","copies"],1],[">=",["var","n"],5],["<",["var","hi"],12],["==",["var","span"],["var","n"]]],
+          [["return",["list",6,["var","hi"],["var","n"]]]]
+        ],
+        [
+          "if",
+          [
+            "&&",
+            ["==",["var","copies"],2],
+            [">=",["var","pairs"],3],
+            ["==",["*",["var","pairs"],2],["var","n"]],
+            ["<",["var","hi"],12],
+            ["==",["var","span"],["var","pairs"]]
+          ],
+          [["return",["list",7,["var","hi"],["var","n"]]]]
+        ],
+        ["let","z",["var","triples"]],
+        [
+          "if",
+          [
+            "&&",
+            [">=",["var","z"],2],
+            ["<",["var","lastTriple"],12],
+            ["==",["+",["-",["var","lastTriple"],["var","firstTriple"]],1],["var","z"]]
+          ],
+          [
+            ["if",["==",["var","n"],["*",["var","z"],3]],[["return",["list",8,["var","lastTriple"],["var","n"]]]]],
+            ["if",["==",["var","n"],["*",["var","z"],4]],[["return",["list",9,["var","lastTriple"],["var","n"]]]]],
+            [
+              "if",
+              ["&&",["==",["var","n"],["*",["var","z"],5]],["==",["var","pairs"],["var","z"]]],
+              [["return",["list",10,["var","lastTriple"],["var","n"]]]]
+            ]
+          ]
+        ],
+        ["return",["list",0,-1,["var","n"]]]
+      ]
+    },
+    "beat": {
+      "params": ["a","b"],
+      "body": [
+        ["let","x",["get",["var","a"],0]],
+        ["let","y",["get",["var","b"],0]],
+        ["if",["||",["==",["var","x"],0],["==",["var","y"],14]],[["return",false]]],
+        [
+          "if",
+          ["||",["==",["var","x"],14],["==",["var","y"],0],["&&",["==",["var","x"],13],["!=",["var","y"],13]]],
+          [["return",true]]
+        ],
+        [
+          "return",
+          [
+            "&&",
+            ["==",["var","x"],["var","y"]],
+            ["==",["get",["var","a"],2],["get",["var","b"],2]],
+            [">",["get",["var","a"],1],["get",["var","b"],1]]
+          ]
+        ]
+      ]
+    },
+    "contains": {
+      "params": ["cards","c"],
+      "body": [
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","cards"]],
+          [["if",["==",["var","c"],["get",["var","cards"],["var","i"]]],[["return",true]]]]
+        ],
+        ["return",false]
+      ]
+    },
+    "ranksText": {
+      "params": ["cards"],
+      "body": [
+        ["let","txt",""],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","cards"]],
+          [
+            [
+              "let",
+              "txt",
+              [
+                "+",
+                ["var","txt"],
+                ["if",["==",["var","i"],0],""," "],
+                [
+                  "get",
+                  ["state","ranks"],
+                  [
+                    "if",
+                    ["<",["get",["var","cards"],["var","i"]],52],
+                    ["~/",["get",["var","cards"],["var","i"]],4],
+                    ["-",["get",["var","cards"],["var","i"]],39]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        ["return",["var","txt"]]
+      ]
+    },
+    "formatMove": {
+      "params": ["cards","result"],
+      "body": [["return",["+",["get",["state","types"],["get",["var","result"],0]]," · ",["call","ranksText",["var","cards"]]]]]
+    },
+    "attachWings": {
+      "params": ["h","need","lo","hi","groups","width"],
+      "body": [
+        [
+          "for",
+          "i",
+          0,
+          ["var","groups"],
+          [
+            ["let","best",-1],
+            ["let","minCost",100000],
+            [
+              "for",
+              "r",
+              0,
+              15,
+              [
+                ["if",["&&",[">=",["var","r"],["var","lo"]],["<=",["var","r"],["var","hi"]]],[["continue"]]],
+                ["let","used",["get",["var","need"],["var","r"]]],
+                ["let","available",["-",["get",["var","h"],["var","r"]],["var","used"]]],
+                [
+                  "if",
+                  ["||",["<",["var","available"],["var","width"]],[">",["+",["var","used"],["var","width"]],2]],
+                  [["continue"]]
+                ],
+                [
+                  "let",
+                  "cost",
+                  [
+                    "+",
+                    ["var","r"],
+                    ["if",["==",["var","available"],["var","width"]],0,["*",["get",["var","h"],["var","r"]],12]],
+                    ["if",["==",["get",["var","h"],["var","r"]],4],100,0]
+                  ]
+                ],
+                [
+                  "if",
+                  ["<",["var","cost"],["var","minCost"]],
+                  [["let","best",["var","r"]],["let","minCost",["var","cost"]]]
+                ]
+              ]
+            ],
+            ["if",["<",["var","best"],0],[["return",false]]],
+            ["put",["var","need"],["var","best"],["+",["get",["var","need"],["var","best"]],["var","width"]]]
+          ]
+        ],
+        ["return",true]
+      ]
+    },
+    "tryShape": {
+      "params": ["ai","h","kind","lo","hi","take","wings","width"],
+      "body": [
+        [
+          "let",
+          "n",
+          ["+",["*",["+",["-",["var","hi"],["var","lo"]],1],["var","take"]],["*",["var","wings"],["var","width"]]]
+        ],
+        [
+          "if",
+          [
+            "||",
+            [">",["var","n"],["get",["var","ai"],"count"]],
+            ["!",["call","beat",["list",["var","kind"],["var","hi"],["var","n"]],["get",["var","ai"],"target"]]]
+          ],
+          [["return",null]]
+        ],
+        ["let","need",["fill",15,0]],
+        ["for","r",["var","lo"],["+",["var","hi"],1],[["put",["var","need"],["var","r"],["var","take"]]]],
+        [
+          "if",
+          [
+            "&&",
+            [">",["var","wings"],0],
+            [
+              "!",
+              [
+                "call",
+                "attachWings",
+                ["var","h"],
+                ["var","need"],
+                ["var","lo"],
+                ["var","hi"],
+                ["var","wings"],
+                ["var","width"]
+              ]
+            ]
+          ],
+          [["return",null]]
+        ],
+        ["let","split",0],
+        ["let","control",0],
+        ["let","singleRest",0],
+        ["let","partial",0],
+        [
+          "for",
+          "r",
+          0,
+          15,
+          [
+            ["let","before",["get",["var","h"],["var","r"]]],
+            ["let","use",["get",["var","need"],["var","r"]]],
+            ["let","rest",["-",["var","before"],["var","use"]]],
+            ["if",["==",["var","rest"],1],[["let","singleRest",["+",["var","singleRest"],1]]]],
+            ["if",[">",["var","rest"],0],[["let","partial",["+",["var","partial"],1]]]],
+            ["if",["==",["var","use"],0],[["continue"]]],
+            [
+              "if",
+              [">",["var","rest"],0],
+              [
+                [
+                  "let",
+                  "split",
+                  ["+",["var","split"],["if",["==",["var","before"],4],18,["if",["==",["var","before"],3],4,2]]]
+                ]
+              ]
+            ],
+            [
+              "if",
+              [">=",["var","r"],12],
+              [["let","control",["+",["var","control"],["*",["-",["var","r"],11],["var","use"]]]]]
+            ]
+          ]
+        ],
+        ["let","free",["==",["get",["get",["var","ai"],"target"],0],0]],
+        ["let","value",["-",["*",["var","n"],6],["*",["var","hi"],2]]],
+        [
+          "if",
+          ["==",["get",["var","ai"],"mode"],"easy"],
+          [
+            ["let","value",["-",["*",["var","n"],2],["*",["var","hi"],8]]],
+            ["if",[">",["var","kind"],12],[["let","value",["+",["var","value"],-75]]]]
+          ],
+          [
+            ["let","value",["-",["*",["var","n"],12],["*",["var","hi"],3]]],
+            ["let","value",["+",["var","value"],["*",-6,["var","split"]]]],
+            ["let","value",["+",["var","value"],["*",-4,["var","control"]]]],
+            [
+              "if",
+              [">",["var","kind"],12],
+              [["let","value",["+",["var","value"],["if",["get",["var","ai"],"danger"],-65,-310]]]]
+            ]
+          ]
+        ],
+        [
+          "if",
+          ["==",["get",["var","ai"],"mode"],"hard"],
+          [
+            ["let","value",["+",["var","value"],["*",-6,["var","singleRest"]]]],
+            ["let","value",["+",["var","value"],["*",-8,["var","partial"]]]],
+            [
+              "if",
+              [
+                "&&",
+                ["var","free"],
+                ["==",["get",["var","ai"],"next"],["var","n"]],
+                ["<=",["var","n"],2],
+                ["<",["var","hi"],12]
+              ],
+              [["let","value",["+",["var","value"],-300]]]
+            ],
+            [
+              "if",
+              ["&&",["!",["var","free"]],["get",["var","ai"],"danger"],["<=",["var","n"],2]],
+              [["let","value",["+",["var","value"],["*",["var","hi"],11]]]]
+            ],
+            [
+              "if",
+              [
+                "&&",
+                ["==",["var","kind"],1],
+                [">=",["var","lo"],13],
+                ["==",["get",["var","h"],13],1],
+                ["==",["get",["var","h"],14],1]
+              ],
+              [["let","value",["+",["var","value"],-90]]]
+            ],
+            [
+              "if",
+              ["&&",["var","free"],["==",["get",["var","ai"],"ally"],1],["==",["var","n"],1]],
+              [["let","value",["+",["var","value"],["*",18,["-",12,["var","hi"]]]]]]
+            ],
+            [
+              "if",
+              ["&&",["var","free"],["==",["get",["var","ai"],"ally"],2],["==",["var","n"],2]],
+              [["let","value",["+",["var","value"],["*",18,["-",12,["var","hi"]]]]]]
+            ]
+          ]
+        ],
+        ["if",["==",["get",["var","ai"],"count"],["var","n"]],[["let","value",["+",["var","value"],10000]]]],
+        [
+          "if",
+          [">",["var","value"],["get",["var","ai"],"weight"]],
+          [
+            ["put",["var","ai"],"take",["var","need"]],
+            ["put",["var","ai"],"weight",["var","value"]],
+            ["put",["var","ai"],"kind",["var","kind"]]
+          ]
+        ],
+        ["return",null]
+      ]
+    },
+    "bestMove": {
+      "params": ["cards","goal","style","seat","landlord","lead","counts","hint"],
+      "body": [
+        ["let","n",["len",["var","cards"]]],
+        ["let","goalType",["get",["var","goal"],0]],
+        ["let","h",["call","histogram",["var","cards"]]],
+        ["if",["call","beat",["call","classify",["var","cards"]],["var","goal"]],[["return",["var","cards"]]]],
+        ["let","next",["%",["+",["var","seat"],1],3]],
+        ["let","enemy",["==",["var","seat"],["var","landlord"]]],
+        [
+          "let",
+          "danger",
+          [
+            "if",
+            ["var","enemy"],
+            [
+              "<=",
+              ["min",["get",["var","counts"],["var","next"]],["get",["var","counts"],["%",["+",["var","seat"],2],3]]],
+              2
+            ],
+            ["<=",["get",["var","counts"],["var","landlord"]],2]
+          ]
+        ],
+        [
+          "let",
+          "ally",
+          [
+            "if",
+            ["||",["var","enemy"],["==",["var","next"],["var","landlord"]]],
+            -1,
+            ["get",["var","counts"],["var","next"]]
+          ]
+        ],
+        [
+          "let",
+          "leaderAlly",
+          ["&&",["!",["var","enemy"]],[">=",["var","lead"],0],["!=",["var","lead"],["var","landlord"]]]
+        ],
+        [
+          "if",
+          [
+            "&&",
+            ["!",["var","hint"]],
+            ["var","leaderAlly"],
+            ["!=",["var","style"],"easy"],
+            [
+              "||",
+              ["!",["var","danger"]],
+              ["<",["get",["var","counts"],["var","lead"]],3],
+              [">=",["get",["var","goal"],1],10]
+            ]
+          ],
+          [["return",["list"]]]
+        ],
+        [
+          "let",
+          "ai",
+          [
+            "map",
+            "target",
+            ["var","goal"],
+            "count",
+            ["var","n"],
+            "mode",
+            ["var","style"],
+            "danger",
+            ["var","danger"],
+            "next",
+            ["get",["var","counts"],["var","next"]],
+            "ally",
+            ["var","ally"],
+            "take",
+            ["fill",15,0],
+            "weight",
+            -1000000,
+            "kind",
+            0
+          ]
+        ],
+        [
+          "for",
+          "r",
+          0,
+          15,
+          [
+            ["let","k",["get",["var","h"],["var","r"]]],
+            ["if",["==",["var","k"],0],[["continue"]]],
+            ["call","tryShape",["var","ai"],["var","h"],1,["var","r"],["var","r"],1,0,0],
+            ["if",[">=",["var","k"],2],[["call","tryShape",["var","ai"],["var","h"],2,["var","r"],["var","r"],2,0,0]]],
+            [
+              "if",
+              [">=",["var","k"],3],
+              [
+                ["call","tryShape",["var","ai"],["var","h"],3,["var","r"],["var","r"],3,0,0],
+                ["call","tryShape",["var","ai"],["var","h"],4,["var","r"],["var","r"],3,1,1],
+                ["call","tryShape",["var","ai"],["var","h"],5,["var","r"],["var","r"],3,1,2]
+              ]
+            ],
+            [
+              "if",
+              [">=",["var","k"],4],
+              [
+                ["call","tryShape",["var","ai"],["var","h"],13,["var","r"],["var","r"],4,0,0],
+                ["call","tryShape",["var","ai"],["var","h"],11,["var","r"],["var","r"],4,2,1],
+                ["call","tryShape",["var","ai"],["var","h"],12,["var","r"],["var","r"],4,2,2]
+              ]
+            ],
+            [
+              "for",
+              "take",
+              1,
+              4,
+              [
+                ["if",["||",["<",["var","k"],["var","take"]],[">=",["var","r"],11]],[["break"]]],
+                ["let","minimum",["if",["==",["var","take"],1],5,["if",["==",["var","take"],2],3,2]]],
+                [
+                  "for",
+                  "hi",
+                  ["+",["var","r"],1],
+                  12,
+                  [
+                    ["if",["<",["get",["var","h"],["var","hi"]],["var","take"]],[["break"]]],
+                    ["let","z",["+",["-",["var","hi"],["var","r"]],1]],
+                    ["if",["<",["var","z"],["var","minimum"]],[["continue"]]],
+                    [
+                      "call",
+                      "tryShape",
+                      ["var","ai"],
+                      ["var","h"],
+                      ["+",5,["var","take"]],
+                      ["var","r"],
+                      ["var","hi"],
+                      ["var","take"],
+                      0,
+                      0
+                    ],
+                    [
+                      "if",
+                      ["==",["var","take"],3],
+                      [
+                        ["call","tryShape",["var","ai"],["var","h"],9,["var","r"],["var","hi"],3,["var","z"],1],
+                        ["call","tryShape",["var","ai"],["var","h"],10,["var","r"],["var","hi"],3,["var","z"],2]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "if",
+          ["&&",["==",["get",["var","h"],13],1],["==",["get",["var","h"],14],1]],
+          [["call","tryShape",["var","ai"],["var","h"],14,13,14,1,0,0]]
+        ],
+        [
+          "if",
+          [
+            "&&",
+            ["!",["var","hint"]],
+            [">",["get",["var","ai"],"kind"],12],
+            [">",["var","goalType"],0],
+            ["<",["var","goalType"],13],
+            ["||",["var","leaderAlly"],["&&",["!",["var","danger"]],[">",["var","n"],7],["!=",["var","style"],"easy"]]]
+          ],
+          [["return",["list"]]]
+        ],
+        ["let","out",["list"]],
+        ["let","need",["get",["var","ai"],"take"]],
+        [
+          "for",
+          "i",
+          0,
+          ["var","n"],
+          [
+            ["let","c",["get",["var","cards"],["var","i"]]],
+            ["let","r",["if",["<",["var","c"],52],["~/",["var","c"],4],["-",["var","c"],39]]],
+            [
+              "if",
+              [">",["get",["var","need"],["var","r"]],0],
+              [
+                ["push",["var","out"],["var","c"]],
+                ["put",["var","need"],["var","r"],["+",["get",["var","need"],["var","r"]],-1]]
+              ]
+            ]
+          ]
+        ],
+        ["return",["var","out"]]
+      ]
+    },
+    "aiBid": {
+      "params": ["cards","style","bid"],
+      "body": [
+        ["let","h",["call","histogram",["var","cards"]]],
+        [
+          "let",
+          "score",
+          [
+            "+",
+            ["*",["get",["var","h"],14],4],
+            ["*",["get",["var","h"],13],3],
+            ["*",["get",["var","h"],12],2],
+            ["get",["var","h"],11]
+          ]
+        ],
+        [
+          "for",
+          "r",
+          0,
+          13,
+          [
+            ["if",["==",["get",["var","h"],["var","r"]],4],[["let","score",["+",["var","score"],5]]]],
+            [
+              "if",
+              ["&&",["!=",["var","style"],"easy"],["==",["get",["var","h"],["var","r"]],3]],
+              [["let","score",["+",["var","score"],1]]]
+            ]
+          ]
+        ],
+        [
+          "if",
+          ["&&",["==",["var","style"],"hard"],["==",["get",["var","h"],13],1],["==",["get",["var","h"],14],1]],
+          [["let","score",["+",["var","score"],2]]]
+        ],
+        [
+          "let",
+          "value",
+          ["if",[">=",["var","score"],14],3,["if",[">=",["var","score"],10],2,["if",[">=",["var","score"],6],1,0]]]
+        ],
+        ["return",["if",[">",["var","value"],["var","bid"]],["var","value"],0]]
+      ]
+    },
+    "log": {
+      "params": ["entry"],
+      "body": [
+        ["let","prev",["state","lines"]],
+        ["set","lines",["list"]],
+        ["set","history",""],
+        [
+          "for",
+          "i",
+          ["max",0,["-",["len",["var","prev"]],9]],
+          ["len",["var","prev"]],
+          [
+            ["push",["state","lines"],["get",["var","prev"],["var","i"]]],
+            ["set","history",["+",["state","history"],["get",["var","prev"],["var","i"]],"\n"]]
+          ]
+        ],
+        ["push",["state","lines"],["var","entry"]],
+        ["set","history",["+",["state","history"],["var","entry"]]]
+      ]
+    },
+    "act": {
+      "params": ["seat","text"],
+      "body": [
+        ["put",["state","actions"],["var","seat"],["var","text"]],
+        ["call","log",["+",["get",["state","names"],["var","seat"]]," · ",["var","text"]]]
+      ]
+    },
+    "sync": {
+      "params": [],
+      "body": [
+        ["set","hand",["get",["state","hands"],0]],
+        [
+          "set",
+          "canPass",
+          ["&&",["&&",["==",["state","phase"],"play"],["==",["state","turn"],0]],[">=",["state","lead"],0]]
+        ],
+        ["set","labels",["fill",20,""]],
+        ["set","red",["fill",20,false]],
+        ["set","flags",["fill",20,false]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["state","hand"]],
+          [
+            ["let","c",["get",["state","hand"],["var","i"]]],
+            ["put",["state","labels"],["var","i"],["get",["state","tiles"],["var","c"]]],
+            ["put",["state","red"],["var","i"],["==",["%",["var","c"],2],1]],
+            ["put",["state","flags"],["var","i"],["call","contains",["state","selected"],["var","c"]]]
+          ]
+        ]
+      ]
+    },
+    "newDeal": {
+      "params": [],
+      "body": [
+        ["let","deal",["call","dealCards",["call","getShuffleCards"]]],
+        ["set","hands",["get",["var","deal"],0]],
+        ["set","hidden",["get",["var","deal"],1]],
+        ["set","round",["+",["state","round"],1]],
+        ["set","phase","bid"],
+        ["set","turn",0],
+        ["set","landlord",-1],
+        ["set","bid",0],
+        ["set","bids",0],
+        ["set","bidder",-1],
+        ["set","lead",-1],
+        ["set","winner",-1],
+        ["set","win",false],
+        ["set","target",["list",0,-1,0]],
+        ["set","last",["list"]],
+        ["set","bottom",["list"]],
+        ["set","bottomLabel","◆ ◆ ◆"],
+        ["set","passCount",0],
+        ["set","selected",["list"]],
+        ["set","actions",["fill",3,"待叫分"]],
+        ["set","counts",["fill",3,17]],
+        ["set","plays",["fill",3,0]],
+        ["set","played",["list"]],
+        ["set","delta",0],
+        ["set","multiplier",1],
+        ["set","lines",["list"]],
+        ["set","history",""],
+        ["set","status","请叫分，3 分直接成为地主"],
+        ["call","log",["+","第 ",["str",["state","round"]]," 局 · 你先叫分"]],
+        ["call","sync"]
+      ]
+    },
+    "takeBid": {
+      "params": ["seat","value"],
+      "body": [
+        ["set","bids",["+",["state","bids"],1]],
+        ["if",[">",["var","value"],["state","bid"]],[["set","bid",["var","value"]],["set","bidder",["var","seat"]]]],
+        ["call","act",["var","seat"],["if",["==",["var","value"],0],"不叫",["+","叫 ",["str",["var","value"]]," 分"]]],
+        [
+          "if",
+          ["&&",["<",["state","bid"],3],["<",["state","bids"],3]],
+          [["set","turn",["%",["+",["var","seat"],1],3]],["return",null]]
+        ],
+        ["if",["==",["state","bid"],0],[["call","newDeal"],["set","status","全员不叫，已重新发牌，请叫分"],["return",null]]],
+        ["set","landlord",["state","bidder"]],
+        ["set","turn",["state","landlord"]],
+        ["set","multiplier",["state","bid"]],
+        ["set","phase","play"],
+        ["set","actions",["fill",3,"待出牌"]],
+        ["set","bottom",["state","hidden"]],
+        ["set","bottomLabel",""],
+        [
+          "for",
+          "i",
+          0,
+          3,
+          [
+            ["let","c",["get",["state","hidden"],["var","i"]]],
+            ["push",["get",["state","hands"],["state","landlord"]],["var","c"]],
+            [
+              "set",
+              "bottomLabel",
+              ["+",["state","bottomLabel"],["if",[">",["var","i"],0],"  ",""],["get",["state","cards"],["var","c"]]]
+            ]
+          ]
+        ],
+        [
+          "put",
+          ["state","hands"],
+          ["state","landlord"],
+          ["call","sortCards",["get",["state","hands"],["state","landlord"]]]
+        ],
+        ["put",["state","counts"],["state","landlord"],20],
+        ["call","log",["+",["get",["state","names"],["state","landlord"]],"当地主 · 底牌 ",["state","bottomLabel"]]]
+      ]
+    },
+    "finish": {
+      "params": ["seat"],
+      "body": [
+        ["set","phase","end"],
+        ["set","winner",["var","seat"]],
+        ["set","turn",["var","seat"]],
+        ["let","solo",["==",["var","seat"],["state","landlord"]]],
+        ["set","win",["==",["var","solo"],["==",["state","landlord"],0]]],
+        [
+          "let",
+          "spring",
+          [
+            "if",
+            ["var","solo"],
+            [
+              "&&",
+              ["==",["get",["state","plays"],["%",["+",["state","landlord"],1],3]],0],
+              ["==",["get",["state","plays"],["%",["+",["%",["+",["state","landlord"],1],3],1],3]],0]
+            ],
+            ["==",["get",["state","plays"],["state","landlord"]],1]
+          ]
+        ],
+        [
+          "if",
+          ["var","spring"],
+          [
+            ["set","multiplier",["*",["state","multiplier"],2]],
+            ["call","log",["if",["var","solo"],"春天 · 倍数翻倍","反春天 · 倍数翻倍"]]
+          ]
+        ],
+        [
+          "set",
+          "delta",
+          ["*",["state","multiplier"],["if",["==",["state","landlord"],0],2,1],["if",["state","win"],1,-1]]
+        ],
+        ["set","score",["+",["state","score"],["state","delta"]]],
+        [
+          "set",
+          "status",
+          [
+            "+",
+            ["if",["var","solo"],"地主","农民"],
+            "获胜 · ",
+            ["get",["state","names"],["var","seat"]],
+            "出完牌 · ",
+            ["if",["state","win"],"+",""],
+            ["str",["state","delta"]],
+            " 分"
+          ]
+        ],
+        ["call","log",["state","status"]]
+      ]
+    },
+    "passTurn": {
+      "params": ["seat"],
+      "body": [
+        ["if",["<",["state","lead"],0],[["set","status","本轮由你领出，不能不出"],["return",false]]],
+        ["call","act",["var","seat"],"不出"],
+        ["set","turn",["%",["+",["var","seat"],1],3]],
+        ["set","passCount",["+",["state","passCount"],1]],
+        [
+          "if",
+          ["==",["state","passCount"],2],
+          [
+            ["set","turn",["state","lead"]],
+            ["set","passCount",0],
+            ["set","last",["list"]],
+            ["set","target",["list",0,-1,0]],
+            ["set","lead",-1]
+          ]
+        ],
+        ["return",true]
+      ]
+    },
+    "applyPlay": {
+      "params": ["seat","cards"],
+      "body": [
+        ["let","result",["call","classify",["var","cards"]]],
+        [
+          "if",
+          ["==",["get",["var","result"],0],0],
+          [["set","status",["if",["==",["len",["var","cards"]],0],"请先选择手牌","牌型不成立，请重新选牌"]],["return",false]]
+        ],
+        [
+          "if",
+          ["!",["call","beat",["var","result"],["state","target"]]],
+          [["set","status","请出相同牌型且更大的牌，或用炸弹、火箭"],["return",false]]
+        ],
+        ["let","rest",["list"]],
+        ["let","mine",["get",["state","hands"],["var","seat"]]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","mine"]],
+          [
+            ["let","c",["get",["var","mine"],["var","i"]]],
+            ["if",["!",["call","contains",["var","cards"],["var","c"]]],[["push",["var","rest"],["var","c"]]]]
+          ]
+        ],
+        [
+          "if",
+          ["!=",["+",["len",["var","rest"]],["len",["var","cards"]]],["len",["var","mine"]]],
+          [["set","status","请重选手牌"],["return",false]]
+        ],
+        ["put",["state","hands"],["var","seat"],["var","rest"]],
+        ["put",["state","counts"],["var","seat"],["len",["var","rest"]]],
+        ["put",["state","plays"],["var","seat"],["+",["get",["state","plays"],["var","seat"]],1]],
+        ["for","i",0,["len",["var","cards"]],[["push",["state","played"],["get",["var","cards"],["var","i"]]]]],
+        ["set","last",["var","cards"]],
+        ["set","target",["var","result"]],
+        ["set","lead",["var","seat"]],
+        ["set","passCount",0],
+        ["call","act",["var","seat"],["call","formatMove",["var","cards"],["var","result"]]],
+        ["if",[">",["get",["var","result"],0],12],[["set","multiplier",["*",["state","multiplier"],2]]]],
+        [
+          "if",
+          ["==",["len",["var","rest"]],0],
+          [["call","finish",["var","seat"]]],
+          [["set","turn",["%",["+",["var","seat"],1],3]]]
+        ],
+        ["return",true]
+      ]
+    },
+    "prompt": {
+      "params": [],
+      "body": [
+        [
+          "if",
+          ["&&",["==",["state","phase"],"play"],["==",["state","turn"],0]],
+          [
+            [
+              "set",
+              "status",
+              [
+                "if",
+                ["<",["state","lead"],0],
+                "轮到你领出 · 任选合法牌型",
+                ["+","请压过",["get",["state","names"],["state","lead"]],"的",["get",["state","actions"],["state","lead"]]]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "advance": {
+      "params": [],
+      "body": [
+        ["set","selected",["list"]],
+        [
+          "for",
+          "i",
+          0,
+          4,
+          [
+            ["if",["||",["==",["state","phase"],"end"],["==",["state","turn"],0]],[["break"]]],
+            ["let","seat",["state","turn"]],
+            ["let","mine",["get",["state","hands"],["var","seat"]]],
+            [
+              "if",
+              ["==",["state","phase"],"bid"],
+              [["call","takeBid",["var","seat"],["call","aiBid",["var","mine"],["state","mode"],["state","bid"]]]],
+              [
+                [
+                  "let",
+                  "cards",
+                  [
+                    "call",
+                    "bestMove",
+                    ["var","mine"],
+                    ["state","target"],
+                    ["state","mode"],
+                    ["var","seat"],
+                    ["state","landlord"],
+                    ["state","lead"],
+                    ["state","counts"],
+                    false
+                  ]
+                ],
+                [
+                  "if",
+                  ["==",["len",["var","cards"]],0],
+                  [["call","passTurn",["var","seat"]]],
+                  [["call","applyPlay",["var","seat"],["var","cards"]]]
+                ]
+              ]
+            ]
+          ]
+        ],
+        ["call","prompt"],
+        ["call","sync"]
+      ]
+    }
+  }
+}

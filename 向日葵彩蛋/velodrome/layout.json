@@ -1,0 +1,684 @@
+{
+  "schemaVersion": 3,
+  "id": "velodrome",
+  "title": "风洞竞轮  /  VELO 07",
+  "script": "main.json",
+  "start": "main",
+  "maxHeight": 830,
+  "padding": 12,
+  "chrome": "#F4F2E8",
+  "background": "#F4F2E8",
+  "accent": "#0E4F46",
+  "pages": {
+    "main": {
+      "type": "split",
+      "breakpoint": 685,
+      "sideWidth": 255,
+      "gap": 12,
+      "children": [
+        {
+          "type": "column",
+          "gap": 3,
+          "children": [
+            {"type":"canvas","id":"race","size":40,"maxSize":560,"background":"#0B312F","items":"$art","label":"风洞竞轮四人分屏。每行左边显示车手和所在赛道，右边显示相对你的距离。"},
+            {
+              "type": "column",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "label",
+                  "text": ["+",["if",["state","shadow"],"跟轮 +2 m · 回 2 体","单骑"],["if",["==",["state","lane"],["get",["get",["state","riders"],0],"l"]],"","    变道 −1 m"],"    /    ",["state","tip"]],
+                  "size": 13,
+                  "color": "#0E4F46",
+                  "bold": true
+                },
+                {
+                  "type": "grid",
+                  "gap": 6,
+                  "columns": 3,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "lane0",
+                      "text": ["get",["state","laneLabels"],0],
+                      "action": "lane",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#B9CEC4",
+                      "background": "#F7F4E8",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "args": {"lane":0},
+                      "selected": ["==",0,["state","lane"]],
+                      "enabled": ["<=",["abs",["-",["get",["get",["state","riders"],0],"l"],0]],1],
+                      "disabledColor": "#8C9D96"
+                    },
+                    {
+                      "type": "button",
+                      "id": "lane1",
+                      "text": ["get",["state","laneLabels"],1],
+                      "action": "lane",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#B9CEC4",
+                      "background": "#F7F4E8",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "args": {"lane":1},
+                      "selected": ["==",1,["state","lane"]],
+                      "enabled": ["<=",["abs",["-",["get",["get",["state","riders"],0],"l"],1]],1],
+                      "disabledColor": "#8C9D96"
+                    },
+                    {
+                      "type": "button",
+                      "id": "lane2",
+                      "text": ["get",["state","laneLabels"],2],
+                      "action": "lane",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#B9CEC4",
+                      "background": "#F7F4E8",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "args": {"lane":2},
+                      "selected": ["==",2,["state","lane"]],
+                      "enabled": ["<=",["abs",["-",["get",["get",["state","riders"],0],"l"],2]],1],
+                      "disabledColor": "#8C9D96"
+                    }
+                  ],
+                  "minWidth": 66
+                },
+                {
+                  "type": "grid",
+                  "gap": 6,
+                  "columns": 2,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "gear0",
+                      "text": ["get",["state","gearLabels"],0],
+                      "action": "ride",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#B9CEC4",
+                      "background": "#F7F4E8",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "args": {"g":0},
+                      "enabled": ["get",["state","allowed"],0],
+                      "disabledColor": "#72877D",
+                      "disabledBackground": "#E2E7DC"
+                    },
+                    {
+                      "type": "button",
+                      "id": "gear1",
+                      "text": ["get",["state","gearLabels"],1],
+                      "action": "ride",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#B9CEC4",
+                      "background": "#F7F4E8",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "args": {"g":1},
+                      "enabled": ["get",["state","allowed"],1],
+                      "disabledColor": "#72877D",
+                      "disabledBackground": "#E2E7DC"
+                    },
+                    {
+                      "type": "button",
+                      "id": "gear2",
+                      "text": ["get",["state","gearLabels"],2],
+                      "action": "ride",
+                      "color": "#FFFFEF",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#0E4F46",
+                      "background": "#0E4F46",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "args": {"g":2},
+                      "enabled": ["get",["state","allowed"],2],
+                      "disabledColor": "#72877D",
+                      "disabledBackground": "#E2E7DC"
+                    },
+                    {
+                      "type": "button",
+                      "id": "gear3",
+                      "text": ["get",["state","gearLabels"],3],
+                      "action": "ride",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#ECB23D",
+                      "background": "#FFC450",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "args": {"g":3},
+                      "enabled": ["get",["state","allowed"],3],
+                      "disabledColor": "#72877D",
+                      "disabledBackground": "#E2E7DC"
+                    }
+                  ],
+                  "minWidth": 119
+                },
+                {
+                  "type": "wrap",
+                  "gap": 6,
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "routes",
+                      "text": "换赛场",
+                      "color": "#FFFFEF",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#0E4F46",
+                      "background": "#0E4F46",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "dialog": "events"
+                    },
+                    {
+                      "type": "button",
+                      "id": "undo",
+                      "text": "撤一段",
+                      "action": "undo",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#B9CEC4",
+                      "background": "#F7F4E8",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "enabled": ["&&",[">",["state","turn"],0],["!",["state","done"]]],
+                      "disabledColor": "#8F9D96"
+                    },
+                    {
+                      "type": "button",
+                      "id": "guide",
+                      "text": "骑行手册",
+                      "color": "#0B312F",
+                      "size": 13,
+                      "bold": true,
+                      "compact": true,
+                      "borderColor": "#B9CEC4",
+                      "background": "#F7F4E8",
+                      "selectedColor": "#FFFAE8",
+                      "selectedBackground": "#0E4F46",
+                      "selectedBorderColor": "#0E4F46",
+                      "radius": 9,
+                      "dialog": "guide"
+                    }
+                  ]
+                }
+              ],
+              "visible": ["!",["state","done"]]
+            },
+            {
+              "type": "panel",
+              "background": "#F9EAC2",
+              "borderColor": "#D4B96B",
+              "radius": 13,
+              "padding": 14,
+              "child": {
+                "type": "column",
+                "gap": 7,
+                "children": [
+                  {
+                    "type": "label",
+                    "text": ["if",["==",["get",["get",["state","riders"],0],"live"],0],["+","第 ",["str",["state","turn"]]," 段被淘汰"],["if",["state","won"],"冠军！这条赛道属于你。",["+","第 ",["str",["state","rank"]]," 名冲线"]]],
+                    "size": 19,
+                    "color": "#0B312F",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": [
+                      "+",
+                      ["str",["get",["get",["state","riders"],0],"d"]],
+                      " m   /   体力余量 ",
+                      ["str",["get",["get",["state","riders"],0],"e"]],
+                      ["if",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["+","   /   积分 ",["str",["get",["get",["state","riders"],0],"p"]]],""]
+                    ],
+                    "size": 14,
+                    "color": "#3A6257"
+                  },
+                  {
+                    "type": "grid",
+                    "gap": 6,
+                    "columns": 2,
+                    "children": [
+                      {
+                        "type": "button",
+                        "id": "restart",
+                        "text": "再赛一场",
+                        "action": "restart",
+                        "color": "#FFFFEF",
+                        "size": 13,
+                        "bold": true,
+                        "compact": true,
+                        "borderColor": "#0E4F46",
+                        "background": "#0E4F46",
+                        "selectedColor": "#FFFAE8",
+                        "selectedBackground": "#0E4F46",
+                        "selectedBorderColor": "#0E4F46",
+                        "radius": 9
+                      },
+                      {
+                        "type": "button",
+                        "id": "more",
+                        "text": "赛程与勋章",
+                        "color": "#0B312F",
+                        "size": 13,
+                        "bold": true,
+                        "compact": true,
+                        "borderColor": "#ECB23D",
+                        "background": "#FFC450",
+                        "selectedColor": "#FFFAE8",
+                        "selectedBackground": "#0E4F46",
+                        "selectedBorderColor": "#0E4F46",
+                        "radius": 9,
+                        "dialog": "events"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "id": "recap",
+                    "text": "回看每段档位",
+                    "color": "#0B312F",
+                    "size": 13,
+                    "bold": true,
+                    "compact": true,
+                    "borderColor": "#B9CEC4",
+                    "background": "#F7F4E8",
+                    "selectedColor": "#FFFAE8",
+                    "selectedBackground": "#0E4F46",
+                    "selectedBorderColor": "#0E4F46",
+                    "radius": 9,
+                    "dialog": "tape"
+                  }
+                ]
+              },
+              "visible": ["state","done"]
+            }
+          ]
+        },
+        {
+          "type": "column",
+          "gap": 9,
+          "children": [
+            {
+              "type": "panel",
+              "background": "#0B312F",
+              "borderColor": "#0B312F",
+              "radius": 13,
+              "padding": 16,
+              "child": {
+                "type": "column",
+                "gap": 7,
+                "children": [
+                  {"type":"label","text":"VELO    /    渔港巡回赛","size":13,"color":"#ADD4C4","bold":true},
+                  {"type":"label","text":["+","0",["str",["+",["state","course"],1]],"   ",["get",["get",["state","courses"],["state","course"]],"name"]],"size":22,"color":"#FFF7D9","bold":true},
+                  {
+                    "type": "label",
+                    "text": ["get",["list","九段比距离。每次只升一档，多骑 2 m。","每 4 段前 3 名得 4 / 2 / 1 分，积分决胜。","追上先发的三位对手，最远者夺冠。","第 5、10 段淘汰末位，最后两人决胜。","每 4 段争分。对手不再让速，别错过铃点。"],["state","course"]],
+                    "size": 14,
+                    "color": "#F3F4DA"
+                  },
+                  {"type":"label","text":["if",["state","done"],["+","现有冠军    ",["str",["state","golds"]]," / 5"],["state","after"]],"size":13,"color":"#FFCA59","bold":true}
+                ]
+              },
+              "highlight": "#176255"
+            },
+            {
+              "type": "panel",
+              "background": "#FFFDF6",
+              "borderColor": "#DAE2D8",
+              "radius": 13,
+              "padding": 14,
+              "child": {
+                "type": "column",
+                "gap": 7,
+                "children": [
+                  {
+                    "type": "label",
+                    "text": ["+",["if",["state","done"],"最终","当前"],"第 ",["str",["state","rank"]]," 名",["if",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],"  /  积分榜","  /  距离榜"]],
+                    "size": 17,
+                    "color": "#0B312F",
+                    "bold": true
+                  },
+                  {"type":"label","text":["get",["state","riderLines"],0],"size":14,"color":"#A64422","bold":true},
+                  {"type":"label","text":["get",["state","riderLines"],1],"size":14,"color":"#0B312F","bold":false},
+                  {"type":"label","text":["get",["state","riderLines"],2],"size":14,"color":"#0B312F","bold":false},
+                  {"type":"label","text":["get",["state","riderLines"],3],"size":14,"color":"#0B312F","bold":false},
+                  {"type":"label","text":["state","last"],"size":13,"color":"#3A6257"}
+                ]
+              }
+            },
+            {
+              "type": "panel",
+              "background": "#FFFDF6",
+              "borderColor": "#DAE2D8",
+              "radius": 13,
+              "padding": 14,
+              "child": {
+                "type": "column",
+                "gap": 7,
+                "children": [
+                  {"type":"label","text":"车队电台","size":13,"color":"#0E4F46","bold":true},
+                  {"type":"label","text":["state","coach"],"size":15,"color":"#0B312F","bold":true},
+                  {"type":"label","text":["+","升一档 +2 m，跨档 −3 m。上段：",["get",["list","蓄力","巡航","强踩","冲刺"],["get",["get",["state","riders"],0],"g"]]],"size":13,"color":"#3A6257"},
+                  {
+                    "type": "button",
+                    "id": "rewind",
+                    "text": "重新发车",
+                    "color": "#0B312F",
+                    "size": 13,
+                    "bold": true,
+                    "compact": true,
+                    "borderColor": "#B9CEC4",
+                    "background": "#F7F4E8",
+                    "selectedColor": "#FFFAE8",
+                    "selectedBackground": "#0E4F46",
+                    "selectedBorderColor": "#0E4F46",
+                    "radius": 9,
+                    "dialog": "reset"
+                  }
+                ]
+              },
+              "visible": ["!",["state","done"]]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "events": {
+      "type": "panel",
+      "background": "#FFFDF6",
+      "borderColor": "#DAE2D8",
+      "radius": 13,
+      "padding": 14,
+      "child": {
+        "type": "column",
+        "gap": 7,
+        "children": [
+          {"type":"label","text":"渔港巡回赛","size":19,"color":"#0B312F","bold":true},
+          {"type":"label","text":"选中即重新发车。本次打开保留各站最佳名次。","size":13,"color":"#3A6257"},
+          {
+            "type": "button",
+            "id": "event0",
+            "text": ["+","01   临港序曲    远骑   ",["get",["list","未赛","第 4","第 3","亚军","冠军"],["get",["state","record"],0]]],
+            "action": "choose",
+            "color": "#0B312F",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#B9CEC4",
+            "background": "#F7F4E8",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "selected": ["==",["state","course"],0],
+            "args": {"index":0},
+            "dismiss": true
+          },
+          {
+            "type": "button",
+            "id": "event1",
+            "text": ["+","02   风向倒影    争分   ",["get",["list","未赛","第 4","第 3","亚军","冠军"],["get",["state","record"],1]]],
+            "action": "choose",
+            "color": "#0B312F",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#B9CEC4",
+            "background": "#F7F4E8",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "selected": ["==",["state","course"],1],
+            "args": {"index":1},
+            "dismiss": true
+          },
+          {
+            "type": "button",
+            "id": "event2",
+            "text": ["+","03   赤道追逐    追逐   ",["get",["list","未赛","第 4","第 3","亚军","冠军"],["get",["state","record"],2]]],
+            "action": "choose",
+            "color": "#0B312F",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#B9CEC4",
+            "background": "#F7F4E8",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "selected": ["==",["state","course"],2],
+            "args": {"index":2},
+            "dismiss": true
+          },
+          {
+            "type": "button",
+            "id": "event3",
+            "text": ["+","04   末位铃声    淘汰   ",["get",["list","未赛","第 4","第 3","亚军","冠军"],["get",["state","record"],3]]],
+            "action": "choose",
+            "color": "#0B312F",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#B9CEC4",
+            "background": "#F7F4E8",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "selected": ["==",["state","course"],3],
+            "args": {"index":3},
+            "dismiss": true
+          },
+          {
+            "type": "button",
+            "id": "event4",
+            "text": ["+","05   蓝调大师    争分   ",["get",["list","未赛","第 4","第 3","亚军","冠军"],["get",["state","record"],4]]],
+            "action": "choose",
+            "color": "#0B312F",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#B9CEC4",
+            "background": "#F7F4E8",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "selected": ["==",["state","course"],4],
+            "args": {"index":4},
+            "dismiss": true
+          },
+          {
+            "type": "button",
+            "id": "eventsBack",
+            "text": "回到车场",
+            "color": "#0B312F",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#B9CEC4",
+            "background": "#F7F4E8",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "dismiss": true
+          }
+        ]
+      }
+    },
+    "reset": {
+      "type": "panel",
+      "background": "#FFFDF6",
+      "borderColor": "#DAE2D8",
+      "radius": 13,
+      "padding": 14,
+      "child": {
+        "type": "column",
+        "gap": 7,
+        "children": [
+          {"type":"label","text":"从第 1 段重新发车？","size":18,"color":"#0B312F","bold":true},
+          {"type":"label","text":"本场的分段记录会清空，已获得的名次保留。","size":14,"color":"#3A6257"},
+          {
+            "type": "grid",
+            "gap": 6,
+            "columns": 2,
+            "children": [
+              {
+                "type": "button",
+                "id": "return",
+                "text": "继续比赛",
+                "color": "#0B312F",
+                "size": 13,
+                "bold": true,
+                "compact": true,
+                "borderColor": "#B9CEC4",
+                "background": "#F7F4E8",
+                "selectedColor": "#FFFAE8",
+                "selectedBackground": "#0E4F46",
+                "selectedBorderColor": "#0E4F46",
+                "radius": 9,
+                "dismiss": true
+              },
+              {
+                "type": "button",
+                "id": "confirm",
+                "text": "重新发车",
+                "action": "restart",
+                "color": "#0B312F",
+                "size": 13,
+                "bold": true,
+                "compact": true,
+                "borderColor": "#ECB23D",
+                "background": "#FFC450",
+                "selectedColor": "#FFFAE8",
+                "selectedBackground": "#0E4F46",
+                "selectedBorderColor": "#0E4F46",
+                "radius": 9,
+                "dismiss": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "guide": {
+      "type": "panel",
+      "background": "#FFFDF6",
+      "borderColor": "#DAE2D8",
+      "radius": 13,
+      "padding": 14,
+      "child": {
+        "type": "column",
+        "gap": 7,
+        "children": [
+          {"type":"label","text":"骑行手册   /   读风","size":20,"color":"#0B312F","bold":true},
+          {"type":"label","text":"每段先选道，再点一个档位出发。没有倒计时；用 Tab 和 Enter 也能骑完全程。","size":14,"color":"#0B312F"},
+          {"type":"label","text":"01    看风影","size":14,"color":"#0E4F46","bold":true},
+          {"type":"label","text":"你是黄衣。三排对手的 + 号表示在你前面。落后 1–8 m，进其所在道可跟轮；内、外风会把风影挪一道。弯道内 +2 m、外 −1 m；逆风 −2 m，跟轮免受。","size":13,"color":"#3A6257"},
+          {"type":"label","text":"02    找踏频","size":14,"color":"#0E4F46","bold":true},
+          {"type":"label","text":"四档基本推进 13 / 16 / 19 / 23 m，体力变化 +3 / −1 / −4 / −8。连冲减 2 m。每段最多换一道，耗 1 m；体力上限 32。按钮已合算所有加减。","size":13,"color":"#3A6257"},
+          {"type":"label","text":"03    卡铃点","size":14,"color":"#0E4F46","bold":true},
+          {"type":"label","text":"橙线是争分或淘汰段。积分相同时先看距离；距离一样依次看剩余体力、内道、低档、号码先后。岚爱走内道，鹭擅长突袭，烈会卡节奏起身冲刺。","size":13,"color":"#3A6257"},
+          {"type":"label","text":["+","本站对手每段让速 ",["str",["get",["get",["state","courses"],["state","course"]],"handicap"]]," m。"],"size":13,"color":"#0E4F46","bold":true},
+          {
+            "type": "button",
+            "id": "guideBack",
+            "text": "明白，回到比赛",
+            "color": "#FFFFEF",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#0E4F46",
+            "background": "#0E4F46",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "dismiss": true
+          }
+        ]
+      }
+    },
+    "tape": {
+      "type": "panel",
+      "background": "#FFFDF6",
+      "borderColor": "#DAE2D8",
+      "radius": 13,
+      "padding": 14,
+      "child": {
+        "type": "column",
+        "gap": 7,
+        "children": [
+          {"type":"label","text":"分段计时板","size":19,"color":"#0B312F","bold":true},
+          {"type":"label","text":"赛段     选道     档位      分段距离","size":13,"color":"#3A6257"},
+          {"type":"column","children":"$splits","gap":5},
+          {
+            "type": "button",
+            "id": "closeTape",
+            "text": "返回成绩",
+            "color": "#FFFFEF",
+            "size": 13,
+            "bold": true,
+            "compact": true,
+            "borderColor": "#0E4F46",
+            "background": "#0E4F46",
+            "selectedColor": "#FFFAE8",
+            "selectedBackground": "#0E4F46",
+            "selectedBorderColor": "#0E4F46",
+            "radius": 9,
+            "dismiss": true
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+.training-panel{position:absolute;top:24px;left:25px;width:164px;padding:10px 12px;background:#172027ed;border:1px solid #526259;border-top:3px solid var(--lime);pointer-events:none}
+.training-kicker{display:flex;justify-content:space-between;gap:6px;align-items:center;color:var(--lime);font:700 9px Consolas,monospace;letter-spacing:.03em}
+.training-kicker span{font:700 10px "Microsoft YaHei UI",sans-serif;color:#c0cbbe;letter-spacing:0}
+.training-metrics{display:flex;align-items:baseline;justify-content:space-between;margin:3px 0}
+.training-metrics strong{font:italic 900 29px var(--display);color:#f1f3df}
+.training-metrics span,.training-panel small{font:700 11px Consolas,"Microsoft YaHei UI",monospace;color:#b9c5b8}
+.training-history{display:flex;gap:4px;min-height:19px;margin:5px 0}
+.training-history span{display:grid;place-items:center;width:19px;height:19px;border:1px solid #69766c;font:bold 13px Consolas,monospace}
+.training-history .made{color:var(--lime);border-color:var(--lime)}
+.training-history .missed{color:#ff9970;border-color:#b9694e}
+.training-history .pending{color:#bdc9b9}
+.network-status{position:absolute;top:60px;left:25px;padding:5px 8px;background:#172027df;color:var(--lime);font:700 11px Consolas,monospace}
+.network-status.slow{color:#ffb275}
+@media(max-width:1250px){
+  .controls-hud{max-width:48vw;right:12px;bottom:12px}
+  .player-hud{left:12px;bottom:12px;width:150px}
+  .shot-meter{bottom:125px}.second-meter{bottom:205px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

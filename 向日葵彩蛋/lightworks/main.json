@@ -1,0 +1,1581 @@
+{
+  "version": 1,
+  "state": {
+    "levels": [
+      {
+        "num": "01",
+        "name": "初灯",
+        "tip": "试着转动正中央那面镜子。",
+        "verse": "海面亮起了第一枚浮标。",
+        "sources": [[36,0]],
+        "lamps": [[38,0],[13,0]],
+        "mirrors": [[40,1,0]],
+        "start": 1,
+        "solution": 0,
+        "par": 1
+      },
+      {
+        "num": "02",
+        "name": "折返",
+        "tip": "一束光可以穿过两盏灯。先从上方的光源出发。",
+        "verse": "港口传来两声短笛。",
+        "sources": [[2,1]],
+        "lamps": [[49,0],[15,0]],
+        "mirrors": [[47,1,0],[51,2,0]],
+        "start": 2,
+        "solution": 1,
+        "par": 2
+      },
+      {
+        "num": "03",
+        "name": "回声",
+        "tip": "从没亮的灯倒推，有些镜子本就朝向正确。",
+        "verse": "灯塔把回信折成一只白鸟。",
+        "sources": [[4,1]],
+        "lamps": [[12,0],[60,0]],
+        "mirrors": [[40,1,0],[37,2,0],[10,4,0],[15,8,0]],
+        "start": 4,
+        "solution": 10,
+        "par": 3
+      },
+      {
+        "num": "04",
+        "name": "旋涡",
+        "tip": "光路可以穿过自己。找找能让光绕回来的镜片。",
+        "verse": "潮水绕了个结，系住归船。",
+        "sources": [[27,0]],
+        "lamps": [[29,0],[57,0],[49,0]],
+        "mirrors": [[32,1,0],[59,2,0],[56,4,0],[20,8,0],[22,16,0]],
+        "start": 11,
+        "solution": 21,
+        "par": 4
+      },
+      {
+        "num": "05",
+        "name": "对岸",
+        "tip": "新光源 B 来自右边，它要找自己的 B 灯。",
+        "verse": "隔着整片海，对岸也亮了。",
+        "sources": [[6,1],[62,2]],
+        "lamps": [[70,0],[16,1]],
+        "mirrors": [[55,1,0],[69,2,0],[10,4,0]],
+        "start": 5,
+        "solution": 3,
+        "par": 2
+      },
+      {
+        "num": "06",
+        "name": "换轨",
+        "tip": "A 和 B 可以交叉。先选一条较短的路。",
+        "verse": "两班夜车在海面交错。",
+        "sources": [[53,2],[2,1]],
+        "lamps": [[16,0],[19,1],[41,1]],
+        "mirrors": [[51,1,0],[15,2,0],[56,4,0],[59,8,0],[23,16,0]],
+        "start": 15,
+        "solution": 21,
+        "par": 3
+      },
+      {
+        "num": "07",
+        "name": "远眺",
+        "tip": "别被远处的镜子骗了。试着沿着灯的行列找转角。",
+        "verse": "远方的岛屿又有了名字。",
+        "sources": [[5,1],[44,2]],
+        "lamps": [[25,0],[30,0],[11,1],[67,1]],
+        "mirrors": [[43,1,0],[41,2,0],[70,4,0],[39,8,0],[65,16,0],[21,32,0]],
+        "start": 51,
+        "solution": 24,
+        "par": 4
+      },
+      {
+        "num": "08",
+        "name": "星港",
+        "tip": "五盏灯必须同时点亮，照过就离开可不算。",
+        "verse": "一串星子泊进了港湾。",
+        "sources": [[78,3],[2,1]],
+        "lamps": [[30,0],[19,0],[59,0],[13,1],[32,1]],
+        "mirrors": [[33,1,0],[31,2,0],[60,4,0],[47,8,0],[57,16,0],[51,32,0],[21,64,0]],
+        "start": 56,
+        "solution": 95,
+        "par": 5
+      },
+      {
+        "num": "09",
+        "name": "双生",
+        "tip": "试着转动 1 号紫镜，看看它的伙伴怎么动。",
+        "verse": "两只钟，在同一秒报时。",
+        "sources": [[45,0],[5,1]],
+        "lamps": [[64,0],[10,1]],
+        "mirrors": [[50,1,1],[32,2,0],[34,4,0],[16,8,0],[28,1,1]],
+        "start": 13,
+        "solution": 10,
+        "par": 3
+      },
+      {
+        "num": "10",
+        "name": "潮汛",
+        "tip": "现在有两对紫镜，每一对都能帮你省下一步。",
+        "verse": "两种潮声合成了和弦。",
+        "sources": [[27,0],[5,1]],
+        "lamps": [[66,0],[12,0],[46,1],[39,1]],
+        "mirrors": [[29,1,1],[50,2,2],[23,4,0],[11,8,0],[16,16,0],[25,32,0],[48,1,1],[21,2,2]],
+        "start": 46,
+        "solution": 16,
+        "par": 5
+      },
+      {
+        "num": "11",
+        "name": "晚霞",
+        "tip": "第三束光 C 加入了。找找它与 B 交会的地方。",
+        "verse": "暮色里最后一道霞光没有散。",
+        "sources": [[2,1],[26,2],[45,0]],
+        "lamps": [[43,0],[65,1],[33,2],[30,2]],
+        "mirrors": [[29,1,1],[22,2,0],[51,4,0],[15,8,0],[47,16,0],[28,32,0],[37,64,0],[13,1,1]],
+        "start": 5,
+        "solution": 74,
+        "par": 5
+      },
+      {
+        "num": "12",
+        "name": "归航",
+        "tip": "三束光，六盏灯。先找哪对紫镜不必转动。",
+        "verse": "最后一盏灯亮起。欢迎回家，领航员。",
+        "sources": [[27,0],[76,3],[53,2]],
+        "lamps": [[39,0],[15,0],[59,1],[10,1],[69,2],[60,2]],
+        "mirrors": [[34,1,1],[51,2,2],[70,4,0],[68,8,0],[41,16,0],[13,32,0],[38,64,0],[47,128,0],[31,1,1],[40,2,2]],
+        "start": 71,
+        "solution": 185,
+        "par": 7
+      }
+    ],
+    "templates": [
+      [[20,1],[23,2],[24,2],[29,1],[51,1],[56,2],[57,2],[60,1]],
+      [[10,1],[14,2],[16,2],[28,1],[31,1],[39,2],[41,2],[49,1],[52,1],[64,2],[66,2],[70,1]],
+      [[11,1],[14,1],[22,1],[25,2],[28,2],[38,2],[42,2],[52,2],[55,2],[58,1],[66,1],[69,1]]
+    ],
+    "colors": [
+      ["62F4D3","FFC369","CE9DFF","FA899F"],
+      ["93CCFF","FF9984","FC93DF","FFE0A1"],
+      ["F9E7AD","FBC468","FF8B68","FA698D"]
+    ],
+    "workshop": [[27,0],[5,1],[53,2],[75,3]],
+    "arrows": ["A","B","C","D"],
+    "dx": [1,0,-1,0],
+    "dy": [0,1,0,-1],
+    "delta": [1,9,-1,-9],
+    "reverse": [3,2,1,0],
+    "bend": [1,0,3,2],
+    "level": 0,
+    "free": false,
+    "preview": false,
+    "brush": 2,
+    "kept": null,
+    "maxLit": 0,
+    "records": [],
+    "best": [0,0,0,0,0,0,0,0,0,0,0,0],
+    "stars": 0,
+    "cleared": 0,
+    "grade": ["☆☆☆","★☆☆","★★☆","★★★"],
+    "hint": -1,
+    "drawing": {
+      "past": [],
+      "future": [],
+      "position": []
+    },
+    "note": "",
+    "constellation": [[1,2],[3,1],[6,1],[7,3],[5,3],[3,3],[1,5],[2,7],[4,6],[5,7],[7,6],[6,5]]
+  },
+  "handlers": {
+    "init": [
+      ["set","records",["list"]],
+      ["for","i",0,["len",["state","levels"]],[["push",["state","records"],["call","fresh",["var","i"]]]]],
+      ["put",["state","drawing"],"position",["call","draft",0]],
+      ["call","render"]
+    ],
+    "touch": [
+      ["let","p",["arg","index"]],
+      [
+        "if",
+        ["||",["<",["var","p"],9],[">=",["var","p"],72],["==",["%",["var","p"],9],0],["==",["%",["var","p"],9],8]],
+        [["set","note",["if",["state","free"],"在内圈的 7 × 7 个点上布镜。","光源固定不动，试着点斜镜。"]],["return"]]
+      ],
+      ["if",["state","free"],[["if",["state","preview"],[["return"]]],["call","stamp",["var","p"]],["return"]]],
+      ["if",["state","solved"],[["return"]]],
+      [
+        "for",
+        "i",
+        0,
+        ["len",["get",["get",["state","levels"],["state","level"]],"mirrors"]],
+        [
+          ["let","m",["get",["get",["get",["state","levels"],["state","level"]],"mirrors"],["var","i"]]],
+          [
+            "if",
+            ["==",["var","p"],["get",["var","m"],0]],
+            [
+              ["let","b",["get",["var","m"],1]],
+              [
+                "call",
+                "commit",
+                [
+                  "if",
+                  ["==",["%",["~/",["get",["get",["state","records"],["state","level"]],"position"],["var","b"]],2],0],
+                  ["+",["get",["get",["state","records"],["state","level"]],"position"],["var","b"]],
+                  ["-",["get",["get",["state","records"],["state","level"]],"position"],["var","b"]]
+                ]
+              ],
+              ["return"]
+            ]
+          ]
+        ]
+      ],
+      ["set","note","灯和光线不能移动。点圆盘上的斜镜。"]
+    ],
+    "undo": [
+      [
+        "if",
+        [
+          "!",
+          [
+            ">",
+            [
+              "len",
+              ["get",["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],"past"]
+            ],
+            0
+          ]
+        ],
+        [["return"]]
+      ],
+      [
+        "call",
+        "save",
+        "future",
+        ["get",["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],"position"]
+      ],
+      [
+        "put",
+        ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+        "position",
+        [
+          "pop",
+          ["get",["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],"past"]
+        ]
+      ],
+      [
+        "if",
+        ["state","free"],
+        [["set","preview",false]],
+        [
+          [
+            "put",
+            ["get",["state","records"],["state","level"]],
+            "moves",
+            ["+",["get",["get",["state","records"],["state","level"]],"moves"],-1]
+          ]
+        ]
+      ],
+      ["call","render"]
+    ],
+    "redo": [
+      [
+        "if",
+        [
+          "!",
+          [
+            ">",
+            [
+              "len",
+              [
+                "get",
+                ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                "future"
+              ]
+            ],
+            0
+          ]
+        ],
+        [["return"]]
+      ],
+      [
+        "call",
+        "save",
+        "past",
+        ["get",["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],"position"]
+      ],
+      [
+        "put",
+        ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+        "position",
+        [
+          "pop",
+          ["get",["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],"future"]
+        ]
+      ],
+      [
+        "if",
+        ["state","free"],
+        [["set","preview",false]],
+        [
+          [
+            "put",
+            ["get",["state","records"],["state","level"]],
+            "moves",
+            ["+",["get",["get",["state","records"],["state","level"]],"moves"],1]
+          ]
+        ]
+      ],
+      ["call","render"]
+    ],
+    "restart": [
+      [
+        "if",
+        ["state","free"],
+        [
+          [
+            "call",
+            "commit",
+            [
+              "list",
+              ["fill",81,0],
+              [
+                "get",
+                [
+                  "get",
+                  ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                  "position"
+                ],
+                1
+              ]
+            ]
+          ],
+          ["return"]
+        ]
+      ],
+      ["put",["state","records"],["state","level"],["call","fresh",["state","level"]]],
+      ["call","render"]
+    ],
+    "go": [
+      ["if",["||",["<",["arg","level"],0],[">=",["arg","level"],["len",["state","levels"]]]],[["return"]]],
+      ["set","free",false],
+      ["set","level",["arg","level"]],
+      ["call","render"]
+    ],
+    "studio": [["set","free",true],["call","render"]],
+    "challenge": [["set","free",false],["call","render"]],
+    "hide": [["if",["state","free"],[["set","preview",["!",["state","preview"]]],["call","render"]]]],
+    "hint": [
+      ["if",["||",["state","free"],["state","solved"]],[["return"]]],
+      ["put",["get",["state","records"],["state","level"]],"assisted",true],
+      [
+        "for",
+        "i",
+        0,
+        ["len",["get",["get",["state","levels"],["state","level"]],"mirrors"]],
+        [
+          ["let","m",["get",["get",["get",["state","levels"],["state","level"]],"mirrors"],["var","i"]]],
+          ["let","b",["get",["var","m"],1]],
+          [
+            "if",
+            [
+              "!=",
+              ["%",["~/",["get",["get",["state","records"],["state","level"]],"position"],["var","b"]],2],
+              ["%",["~/",["get",["get",["state","levels"],["state","level"]],"solution"],["var","b"]],2]
+            ],
+            [
+              ["set","hint",["get",["var","m"],0]],
+              [
+                "set",
+                "note",
+                [
+                  "+",
+                  "点金圈镜片：第 ",
+                  ["str",["+",["~/",["state","hint"],9],1]],
+                  " 行，第 ",
+                  ["str",["+",["%",["state","hint"],9],1]],
+                  " 列。"
+                ]
+              ],
+              ["break"]
+            ]
+          ]
+        ]
+      ]
+    ],
+    "brush": [
+      ["if",["||",["!",["state","free"]],["<",["arg","n"],0],[">",["arg","n"],2]],[["return"]]],
+      ["set","brush",["arg","n"]],
+      ["set","preview",false],
+      ["call","render"]
+    ],
+    "tone": [
+      ["if",["||",["!",["state","free"]],["<",["arg","n"],0],[">",["arg","n"],2]],[["return"]]],
+      [
+        "call",
+        "commit",
+        [
+          "list",
+          [
+            "get",
+            [
+              "get",
+              ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+              "position"
+            ],
+            0
+          ],
+          ["arg","n"]
+        ]
+      ]
+    ],
+    "template": [
+      ["if",["||",["!",["state","free"]],["<",["arg","n"],0],[">",["arg","n"],2]],[["return"]]],
+      ["call","commit",["call","draft",["arg","n"]]]
+    ],
+    "keep": [
+      [
+        "if",
+        ["state","free"],
+        [
+          [
+            "set",
+            "kept",
+            [
+              "get",
+              ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+              "position"
+            ]
+          ],
+          ["set","note","已留样，切换底稿后也能取回。本次打开有效。"]
+        ]
+      ]
+    ],
+    "recall": [
+      [
+        "if",
+        ["&&",["state","free"],["!=",["state","kept"],null]],
+        [["call","commit",["state","kept"]],["set","note","上次留样已回到画台。"]]
+      ]
+    ]
+  },
+  "functions": {
+    "fresh": {
+      "params": ["n"],
+      "body": [
+        [
+          "return",
+          [
+            "map",
+            "position",
+            ["get",["get",["state","levels"],["var","n"]],"start"],
+            "past",
+            ["list"],
+            "future",
+            ["list"],
+            "moves",
+            0,
+            "assisted",
+            false
+          ]
+        ]
+      ]
+    },
+    "draft": {
+      "params": ["n"],
+      "body": [
+        ["let","board",["fill",81,0]],
+        ["let","pairs",["get",["state","templates"],["var","n"]]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","pairs"]],
+          [
+            ["let","m",["get",["var","pairs"],["var","i"]]],
+            ["put",["var","board"],["get",["var","m"],0],["get",["var","m"],1]]
+          ]
+        ],
+        ["return",["list",["var","board"],["var","n"]]]
+      ]
+    },
+    "save": {
+      "params": ["stack","value"],
+      "body": [
+        [
+          "let",
+          "h",
+          [
+            "get",
+            ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+            ["var","stack"]
+          ]
+        ],
+        [
+          "if",
+          [">=",["len",["var","h"]],24],
+          [
+            ["let","new",["list"]],
+            ["for","j",1,["len",["var","h"]],[["push",["var","new"],["get",["var","h"],["var","j"]]]]],
+            ["let","h",["var","new"]],
+            [
+              "put",
+              ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+              ["var","stack"],
+              ["var","h"]
+            ]
+          ]
+        ],
+        ["push",["var","h"],["var","value"]]
+      ]
+    },
+    "commit": {
+      "params": ["value"],
+      "body": [
+        [
+          "call",
+          "save",
+          "past",
+          ["get",["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],"position"]
+        ],
+        [
+          "put",
+          ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+          "future",
+          ["list"]
+        ],
+        [
+          "put",
+          ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+          "position",
+          ["var","value"]
+        ],
+        [
+          "if",
+          ["state","free"],
+          [["set","preview",false]],
+          [
+            [
+              "put",
+              ["get",["state","records"],["state","level"]],
+              "moves",
+              ["+",1,["get",["get",["state","records"],["state","level"]],"moves"]]
+            ]
+          ]
+        ],
+        ["call","render"]
+      ]
+    },
+    "stamp": {
+      "params": ["p"],
+      "body": [
+        ["let","board",["fill",81,0]],
+        [
+          "for",
+          "i",
+          0,
+          81,
+          [
+            [
+              "put",
+              ["var","board"],
+              ["var","i"],
+              [
+                "get",
+                [
+                  "get",
+                  [
+                    "get",
+                    ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                    "position"
+                  ],
+                  0
+                ],
+                ["var","i"]
+              ]
+            ]
+          ]
+        ],
+        ["let","m",["%",["+",["get",["var","board"],["var","p"]],1],3]],
+        ["let","x",["%",["var","p"],9]],
+        ["let","y",["~/",["var","p"],9]],
+        [
+          "for",
+          "i",
+          0,
+          ["get",["list",1,2,4],["state","brush"]],
+          [
+            ["put",["var","board"],["+",["var","x"],["*",9,["var","y"]]],["var","m"]],
+            ["if",["&&",["==",["var","x"],4],["||",["==",["state","brush"],1],["==",["var","y"],4]]],[["break"]]],
+            ["let","z",["var","x"]],
+            ["let","x",["-",8,["if",["==",["state","brush"],1],["var","x"],["var","y"]]]],
+            ["if",["==",["state","brush"],2],[["let","y",["var","z"]]]],
+            ["if",["!=",["var","m"],0],[["let","m",["-",3,["var","m"]]]]]
+          ]
+        ],
+        [
+          "call",
+          "commit",
+          [
+            "list",
+            ["var","board"],
+            [
+              "get",
+              [
+                "get",
+                ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                "position"
+              ],
+              1
+            ]
+          ]
+        ]
+      ]
+    },
+    "sky": {
+      "params": [],
+      "body": [
+        ["set","items",["list"]],
+        ["set","cells",["fill",81,0]],
+        [
+          "for",
+          "i",
+          0,
+          3,
+          [
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "circle",
+                "x",
+                4,
+                "y",
+                4,
+                "r",
+                ["get",["list",1.45,2.75,3.9],["var","i"]],
+                "color",
+                "#182E47",
+                "stroke",
+                true,
+                "width",
+                0.016
+              ]
+            ]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          4,
+          [
+            ["let","x",["if",["==",["%",["var","i"],2],0],-0.23,8.23]],
+            ["let","y",["if",["<",["var","i"],2],-0.23,8.23]],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "line",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "x2",
+                ["+",["var","x"],["*",0.18,["-",4,["var","x"]]]],
+                "y2",
+                ["var","y"],
+                "color",
+                "#537189",
+                "width",
+                0.025
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "line",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "x2",
+                ["var","x"],
+                "y2",
+                ["+",["var","y"],["*",0.18,["-",4,["var","y"]]]],
+                "color",
+                "#537189",
+                "width",
+                0.025
+              ]
+            ]
+          ]
+        ],
+        [
+          "if",
+          ["!",["&&",["state","free"],["state","preview"]]],
+          [
+            [
+              "for",
+              "p",
+              10,
+              71,
+              [
+                [
+                  "if",
+                  [
+                    "||",
+                    ["<",["var","p"],9],
+                    [">=",["var","p"],72],
+                    ["==",["%",["var","p"],9],0],
+                    ["==",["%",["var","p"],9],8]
+                  ],
+                  [["continue"]]
+                ],
+                [
+                  "push",
+                  ["state","items"],
+                  [
+                    "map",
+                    "type",
+                    "circle",
+                    "x",
+                    ["%",["var","p"],9],
+                    "y",
+                    ["~/",["var","p"],9],
+                    "r",
+                    ["if",["state","free"],0.065,0.043],
+                    "color",
+                    "#426483"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "segment": {
+      "params": ["a","b","d","rgb","dupe"],
+      "body": [
+        ["let","ox",["*",-0.035,["get",["state","dy"],["var","d"]]]],
+        ["let","oy",["*",0.035,["get",["state","dx"],["var","d"]]]],
+        ["let","x",["+",["%",["var","a"],9],["var","ox"]]],
+        ["let","y",["+",["~/",["var","a"],9],["var","oy"]]],
+        ["let","x2",["+",["%",["var","b"],9],["var","ox"]]],
+        ["let","y2",["+",["~/",["var","b"],9],["var","oy"]]],
+        [
+          "if",
+          ["!",["var","dupe"]],
+          [
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "line",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "x2",
+                ["var","x2"],
+                "y2",
+                ["var","y2"],
+                "color",
+                ["+","#28",["var","rgb"]],
+                "width",
+                0.22
+              ]
+            ]
+          ]
+        ],
+        [
+          "push",
+          ["state","items"],
+          [
+            "map",
+            "type",
+            "line",
+            "x",
+            ["var","x"],
+            "y",
+            ["var","y"],
+            "x2",
+            ["var","x2"],
+            "y2",
+            ["var","y2"],
+            "color",
+            ["+","#",["var","rgb"]],
+            "width",
+            0.074
+          ]
+        ]
+      ]
+    },
+    "trace": {
+      "params": ["board","src","palette"],
+      "body": [
+        ["let","seen",["fill",81,false]],
+        ["let","edges",["fill",81,false]],
+        ["let","lit",["fill",["len",["get",["get",["state","levels"],["state","level"]],"lamps"]],false]],
+        ["set","coverage",0],
+        ["set","lit",0],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","src"]],
+          [
+            ["let","a",["get",["get",["var","src"],["var","i"]],0]],
+            ["let","d",["get",["get",["var","src"],["var","i"]],1]],
+            ["let","p",["var","a"]],
+            ["let","dupe",["get",["var","edges"],["var","a"]]],
+            ["let","rgb",["get",["var","palette"],["var","i"]]],
+            [
+              "for",
+              "j",
+              0,
+              99,
+              [
+                ["let","p",["+",["var","p"],["get",["state","delta"],["var","d"]]]],
+                [
+                  "if",
+                  [
+                    "||",
+                    ["<",["var","p"],9],
+                    [">=",["var","p"],72],
+                    ["==",["%",["var","p"],9],0],
+                    ["==",["%",["var","p"],9],8]
+                  ],
+                  [
+                    ["call","segment",["var","a"],["var","p"],["var","d"],["var","rgb"],["var","dupe"]],
+                    ["put",["var","edges"],["var","p"],true],
+                    ["break"]
+                  ]
+                ],
+                [
+                  "if",
+                  ["!",["get",["var","seen"],["var","p"]]],
+                  [["put",["var","seen"],["var","p"],true],["set","coverage",["+",["state","coverage"],1]]]
+                ],
+                ["let","m",["get",["var","board"],["var","p"]]],
+                [
+                  "if",
+                  [">",["var","m"],0],
+                  [
+                    ["call","segment",["var","a"],["var","p"],["var","d"],["var","rgb"],["var","dupe"]],
+                    ["let","a",["var","p"]],
+                    [
+                      "let",
+                      "d",
+                      [
+                        "if",
+                        ["==",["var","m"],1],
+                        ["get",["state","reverse"],["var","d"]],
+                        ["get",["state","bend"],["var","d"]]
+                      ]
+                    ]
+                  ],
+                  [
+                    [
+                      "if",
+                      ["!",["state","free"]],
+                      [
+                        [
+                          "for",
+                          "k",
+                          0,
+                          ["len",["get",["get",["state","levels"],["state","level"]],"lamps"]],
+                          [
+                            [
+                              "if",
+                              [
+                                "&&",
+                                [
+                                  "==",
+                                  [
+                                    "get",
+                                    ["get",["get",["get",["state","levels"],["state","level"]],"lamps"],["var","k"]],
+                                    0
+                                  ],
+                                  ["var","p"]
+                                ],
+                                [
+                                  "==",
+                                  [
+                                    "get",
+                                    ["get",["get",["get",["state","levels"],["state","level"]],"lamps"],["var","k"]],
+                                    1
+                                  ],
+                                  ["var","i"]
+                                ]
+                              ],
+                              [["put",["var","lit"],["var","k"],true],["break"]]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "if",
+          ["!",["state","free"]],
+          [
+            [
+              "for",
+              "i",
+              0,
+              ["len",["get",["get",["state","levels"],["state","level"]],"lamps"]],
+              [["if",["get",["var","lit"],["var","i"]],[["set","lit",["+",1,["state","lit"]]]]]]
+            ]
+          ]
+        ],
+        ["return",["list",["var","seen"],["var","lit"]]]
+      ]
+    },
+    "beacon": {
+      "params": ["p","i","rgb","on","d"],
+      "body": [
+        ["let","x",["%",["var","p"],9]],
+        ["let","y",["~/",["var","p"],9]],
+        ["let","c",["+","#",["var","rgb"]]],
+        [
+          "if",
+          [">=",["var","d"],0],
+          [
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "rect",
+                "x",
+                ["-",["var","x"],0.39],
+                "y",
+                ["-",["var","y"],0.39],
+                "w",
+                0.78,
+                "h",
+                0.78,
+                "color",
+                "#0A152A"
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "rect",
+                "x",
+                ["-",["var","x"],0.36],
+                "y",
+                ["-",["var","y"],0.36],
+                "w",
+                0.72,
+                "h",
+                0.72,
+                "color",
+                ["var","c"],
+                "stroke",
+                true,
+                "width",
+                0.04
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "text",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "text",
+                ["get",["state","arrows"],["var","i"]],
+                "color",
+                ["var","c"],
+                "fontSize",
+                0.43
+              ]
+            ],
+            ["let","u",["get",["state","dx"],["var","d"]]],
+            ["let","v",["get",["state","dy"],["var","d"]]],
+            [
+              "for",
+              "k",
+              0,
+              2,
+              [
+                ["let","n",["if",["==",["var","k"],0],0.15,-0.15]],
+                [
+                  "push",
+                  ["state","items"],
+                  [
+                    "map",
+                    "type",
+                    "line",
+                    "x",
+                    ["+",["var","x"],["*",0.39,["var","u"]],["*",["var","n"],["var","v"]]],
+                    "y",
+                    ["+",["var","y"],["*",0.39,["var","v"]],["*",["var","n"],["var","u"]]],
+                    "x2",
+                    ["+",["var","x"],["*",0.54,["var","u"]]],
+                    "y2",
+                    ["+",["var","y"],["*",0.54,["var","v"]]],
+                    "color",
+                    ["var","c"],
+                    "width",
+                    0.05
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "if",
+              ["var","on"],
+              [
+                [
+                  "push",
+                  ["state","items"],
+                  ["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.47,"color",["+","#35",["var","rgb"]]]
+                ]
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "circle",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "r",
+                0.33,
+                "color",
+                ["if",["var","on"],["var","c"],"#0A152A"]
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "circle",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "r",
+                0.35,
+                "color",
+                ["if",["var","on"],"#F0FCFF",["var","c"]],
+                "stroke",
+                true,
+                "width",
+                0.043
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "text",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "text",
+                ["get",["state","arrows"],["var","i"]],
+                "color",
+                ["if",["var","on"],"#0A152A",["var","c"]],
+                "fontSize",
+                0.43
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "plates": {
+      "params": ["board","seen","links"],
+      "body": [
+        [
+          "for",
+          "p",
+          10,
+          71,
+          [
+            ["let","m",["get",["var","board"],["var","p"]]],
+            ["if",["==",["var","m"],0],[["continue"]]],
+            ["let","x",["%",["var","p"],9]],
+            ["let","y",["~/",["var","p"],9]],
+            ["let","k",["get",["var","links"],["var","p"]]],
+            [
+              "if",
+              ["&&",["state","free"],["state","preview"]],
+              [
+                [
+                  "if",
+                  ["get",["var","seen"],["var","p"]],
+                  [
+                    [
+                      "push",
+                      ["state","items"],
+                      ["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.08,"color","#F0FCFF"]
+                    ]
+                  ]
+                ],
+                ["continue"]
+              ]
+            ],
+            [
+              "put",
+              ["state","cells"],
+              ["var","p"],
+              ["if",[">",["var","k"],0],3,["if",["get",["var","seen"],["var","p"]],2,1]]
+            ],
+            ["let","z",["if",["==",["var","m"],1],0.254,-0.254]],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "line",
+                "x",
+                ["-",["var","x"],0.254],
+                "y",
+                ["+",["var","y"],["var","z"]],
+                "x2",
+                ["+",["var","x"],0.254],
+                "y2",
+                ["-",["var","y"],["var","z"]],
+                "color",
+                "#102034",
+                "width",
+                0.137
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "line",
+                "x",
+                ["-",["var","x"],0.254],
+                "y",
+                ["+",["var","y"],["var","z"]],
+                "x2",
+                ["+",["var","x"],0.254],
+                "y2",
+                ["-",["var","y"],["var","z"]],
+                "color",
+                ["if",[">",["var","k"],0],"#CFAAFF","#F0FCFF"],
+                "width",
+                0.083
+              ]
+            ],
+            [
+              "if",
+              [">",["var","k"],0],
+              [
+                [
+                  "push",
+                  ["state","items"],
+                  ["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.169,"color","#30224A"]
+                ],
+                [
+                  "push",
+                  ["state","items"],
+                  [
+                    "map",
+                    "type",
+                    "text",
+                    "x",
+                    ["var","x"],
+                    "y",
+                    ["var","y"],
+                    "text",
+                    ["str",["var","k"]],
+                    "color",
+                    "#F0FCFF",
+                    "fontSize",
+                    0.29
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "render": {
+      "params": [],
+      "body": [
+        ["set","hint",-1],
+        ["set","note",""],
+        ["call","sky"],
+        [
+          "let",
+          "board",
+          [
+            "if",
+            ["state","free"],
+            [
+              "get",
+              [
+                "get",
+                ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                "position"
+              ],
+              0
+            ],
+            ["fill",81,0]
+          ]
+        ],
+        ["let","links",["fill",81,0]],
+        [
+          "if",
+          ["!",["state","free"]],
+          [
+            [
+              "for",
+              "i",
+              0,
+              ["len",["get",["get",["state","levels"],["state","level"]],"mirrors"]],
+              [
+                ["let","m",["get",["get",["get",["state","levels"],["state","level"]],"mirrors"],["var","i"]]],
+                [
+                  "put",
+                  ["var","board"],
+                  ["get",["var","m"],0],
+                  [
+                    "+",
+                    1,
+                    [
+                      "%",
+                      ["~/",["get",["get",["state","records"],["state","level"]],"position"],["get",["var","m"],1]],
+                      2
+                    ]
+                  ]
+                ],
+                ["put",["var","links"],["get",["var","m"],0],["get",["var","m"],2]]
+              ]
+            ]
+          ]
+        ],
+        [
+          "let",
+          "src",
+          ["if",["state","free"],["state","workshop"],["get",["get",["state","levels"],["state","level"]],"sources"]]
+        ],
+        [
+          "let",
+          "palette",
+          [
+            "get",
+            ["state","colors"],
+            [
+              "if",
+              ["state","free"],
+              [
+                "get",
+                [
+                  "get",
+                  ["if",["state","free"],["state","drawing"],["get",["state","records"],["state","level"]]],
+                  "position"
+                ],
+                1
+              ],
+              0
+            ]
+          ]
+        ],
+        ["let","path",["call","trace",["var","board"],["var","src"],["var","palette"]]],
+        ["call","plates",["var","board"],["get",["var","path"],0],["var","links"]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["var","src"]],
+          [
+            [
+              "call",
+              "beacon",
+              ["get",["get",["var","src"],["var","i"]],0],
+              ["var","i"],
+              ["get",["var","palette"],["var","i"]],
+              true,
+              ["get",["get",["var","src"],["var","i"]],1]
+            ]
+          ]
+        ],
+        [
+          "set",
+          "solved",
+          [
+            "&&",
+            ["!",["state","free"]],
+            ["==",["state","lit"],["len",["get",["get",["state","levels"],["state","level"]],"lamps"]]]
+          ]
+        ],
+        ["if",["state","free"],[["set","maxLit",["max",["state","coverage"],["state","maxLit"]]],["return"]]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["get",["get",["state","levels"],["state","level"]],"lamps"]],
+          [
+            ["let","k",["get",["get",["get",["get",["state","levels"],["state","level"]],"lamps"],["var","i"]],1]],
+            [
+              "call",
+              "beacon",
+              ["get",["get",["get",["get",["state","levels"],["state","level"]],"lamps"],["var","i"]],0],
+              ["var","k"],
+              ["get",["var","palette"],["var","k"]],
+              ["get",["get",["var","path"],1],["var","i"]],
+              -1
+            ]
+          ]
+        ],
+        ["if",["state","solved"],[["call","complete"]]],
+        ["call","album"]
+      ]
+    },
+    "complete": {
+      "params": [],
+      "body": [
+        [
+          "let",
+          "rank",
+          [
+            "if",
+            ["get",["get",["state","records"],["state","level"]],"assisted"],
+            1,
+            [
+              "if",
+              [
+                "<=",
+                ["get",["get",["state","records"],["state","level"]],"moves"],
+                ["get",["get",["state","levels"],["state","level"]],"par"]
+              ],
+              3,
+              2
+            ]
+          ]
+        ],
+        ["let","last",["get",["state","best"],["state","level"]]],
+        ["set","rank",["var","rank"]],
+        [
+          "if",
+          [">",["var","rank"],["var","last"]],
+          [
+            ["if",["==",["var","last"],0],[["set","cleared",["+",1,["state","cleared"]]]]],
+            ["set","stars",["+",["state","stars"],["-",["var","rank"],["var","last"]]]],
+            ["put",["state","best"],["state","level"],["var","rank"]]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          4,
+          [
+            ["let","x",["if",["==",["%",["var","i"],2],0],0.6,7.4]],
+            ["let","y",["if",["<",["var","i"],2],0.6,7.4]],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "line",
+                "x",
+                ["-",["var","x"],0.14],
+                "y",
+                ["var","y"],
+                "x2",
+                ["+",["var","x"],0.14],
+                "y2",
+                ["var","y"],
+                "color",
+                "#FFC369",
+                "width",
+                0.027
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              [
+                "map",
+                "type",
+                "line",
+                "x",
+                ["var","x"],
+                "y",
+                ["-",["var","y"],0.14],
+                "x2",
+                ["var","x"],
+                "y2",
+                ["+",["var","y"],0.14],
+                "color",
+                "#FFC369",
+                "width",
+                0.027
+              ]
+            ],
+            [
+              "push",
+              ["state","items"],
+              ["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.048,"color","#F0FCFF"]
+            ]
+          ]
+        ]
+      ]
+    },
+    "album": {
+      "params": [],
+      "body": [
+        ["set","starMap",["list"]],
+        [
+          "for",
+          "i",
+          0,
+          12,
+          [
+            ["let","x",["get",["get",["state","constellation"],["var","i"]],0]],
+            ["let","y",["get",["get",["state","constellation"],["var","i"]],1]],
+            ["let","k",["get",["state","best"],["var","i"]]],
+            [
+              "if",
+              [">",["var","i"],0],
+              [
+                [
+                  "push",
+                  ["state","starMap"],
+                  [
+                    "map",
+                    "type",
+                    "line",
+                    "x",
+                    ["get",["var","a"],0],
+                    "y",
+                    ["get",["var","a"],1],
+                    "x2",
+                    ["var","x"],
+                    "y2",
+                    ["var","y"],
+                    "color",
+                    [
+                      "if",
+                      ["&&",[">",["var","k"],0],[">",["get",["state","best"],["-",["var","i"],1]],0]],
+                      "#CB9854",
+                      "#304862"
+                    ],
+                    "width",
+                    0.064
+                  ]
+                ]
+              ]
+            ],
+            ["let","a",["get",["state","constellation"],["var","i"]]]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          12,
+          [
+            ["let","x",["get",["get",["state","constellation"],["var","i"]],0]],
+            ["let","y",["get",["get",["state","constellation"],["var","i"]],1]],
+            ["let","k",["get",["state","best"],["var","i"]]],
+            [
+              "if",
+              [">",["var","k"],0],
+              [
+                [
+                  "push",
+                  ["state","starMap"],
+                  ["map","type","circle","x",["var","x"],"y",["var","y"],"r",0.43,"color","#33FFCB66"]
+                ]
+              ]
+            ],
+            [
+              "push",
+              ["state","starMap"],
+              [
+                "map",
+                "type",
+                "circle",
+                "x",
+                ["var","x"],
+                "y",
+                ["var","y"],
+                "r",
+                ["if",[">",["var","k"],0],0.22,0.14],
+                "color",
+                ["if",[">",["var","k"],0],"#FFC369","#547490"]
+              ]
+            ],
+            [
+              "if",
+              ["==",["var","i"],["state","level"]],
+              [
+                [
+                  "push",
+                  ["state","starMap"],
+                  [
+                    "map",
+                    "type",
+                    "circle",
+                    "x",
+                    ["var","x"],
+                    "y",
+                    ["var","y"],
+                    "r",
+                    0.55,
+                    "color",
+                    "#62F4D3",
+                    "stroke",
+                    true,
+                    "width",
+                    0.09
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}

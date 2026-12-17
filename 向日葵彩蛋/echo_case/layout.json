@@ -1,0 +1,480 @@
+{
+  "schemaVersion":3,"id":"echo_case","title":"回音档案室   /   湾口夜班","chrome":"#0C1C23","background":"#0C1C23","accent":"#185D58","maxHeight":714,"padding":14,"script":"main.json","strings":"strings.json","start":"desk",
+  "pages":{
+    "desk":{"type":"column","props":{"gap":11},"children": [
+      {"type":"split","props":{"gap":12,"sideWidth":304,"breakpoint":685},"children": [
+        {"type":"column","props":{"gap":1},"children": [
+          {"type":"label","props":{"text":"湾口镇    /    夜间来件      00 : 12","size":13,"color":"#F7BD79","bold":true}},
+          {"type":"label","props":{"text":["if",["==",["state","active"],0],"零点的末班船","四楼没有人"],"size":25,"color":"#F9F2DF","bold":true}},
+          {"type":"label","props":{"text":["if",["==",["state","active"],0],"停航第七年，候船室又有人喊你的小名。","同一夜，封了七年的老相馆亮了三下。"],"size":14,"color":"#BCD3D2"}}
+        ]},
+        {"type":"column","props":{"gap":6},"children": [
+          {"type":"wrap","props":{"gap":7,"align":"start"},"children": [
+            {
+              "type":"button","id":"case-0",
+              "props":{
+                "text":["+",["if",["==",["state","active"],0],"· ",""],"01  末班船",["if",["get",["get",["state","files"],0],"done"],"  已结",""]],"action":"browse","size":14,"compact":true,"radius":7,"background":"#204047","color":"#F9F2DF","borderColor":"#38545B",
+                "args":{"index":0},"selected":["==",["state","active"],0],"selectedColor":"#172E33","selectedBackground":"#F9F2DF","selectedBorderColor":"#F9F2DF","bold":true
+              }
+            },
+            {
+              "type":"button","id":"case-1",
+              "props":{
+                "text":["+",["if",["==",["state","active"],1],"· ",""],"02  空屋灯",["if",["get",["get",["state","files"],1],"done"],"  已结",""]],"action":"browse","size":14,"compact":true,"radius":7,"background":"#204047","color":"#F9F2DF","borderColor":"#38545B",
+                "args":{"index":1},"selected":["==",["state","active"],1],"selectedColor":"#172E33","selectedBackground":"#F9F2DF","selectedBorderColor":"#F9F2DF","bold":true
+              }
+            }
+          ]},
+          {"type":"wrap","props":{"gap":7,"align":"start"},"children": [
+            {"type":"button","id":"guide","props":{"text":"玩法","size":14,"compact":true,"radius":7,"background":"#204047","color":"#F9F2DF","borderColor":"#38545B","dialog":"guide"}},
+            {
+              "type":"button","id":"hint",
+              "props":{
+                "text":["if",["get",["get",["state","files"],["state","active"]],"done"],"结案簿","看提示"],"action":["if",["get",["get",["state","files"],["state","active"]],"done"],"","hint"],"size":14,"compact":true,"radius":7,"background":"#204047","color":"#F9F2DF",
+                "borderColor":"#38545B","dialog":["if",["get",["get",["state","files"],["state","active"]],"done"],"verdict","hints"]
+              }
+            },
+            {"type":"button","id":"reset","props":{"text":"重查本卷","size":14,"compact":true,"radius":7,"background":"#204047","color":"#F9F2DF","borderColor":"#38545B","dialog":"restart"}}
+          ]}
+        ]}
+      ]},
+      {"type":"split","props":{"gap":12,"sideWidth":304,"breakpoint":708},"children": [
+        {"type":"panel","props":{"background":"#F5EBD6","borderColor":"#D3BB96","padding":15,"radius":14,"highlight":"#F9F2DF","shadow":true},"child": {"type":"column","props":{"gap":9},"children": [
+          {"type":"wrap","props":{"gap":15,"align":"start"},"children": [{"type":"label","props":{"text":"A   /   证词与物件","size":13,"color":"#185D58","bold":true}},{"type":"label","props":{"text":["if",["get",["get",["state","files"],["state","active"]],"paired"],"已核实","找出两页矛盾"],"size":13,"color":"#964329","bold":true}}]},
+          {"type":"grid","props":{"columns":3,"minWidth":96,"gap":6},"children": [
+            {
+              "type":"button","id":"clue-0",
+              "props":{
+                "text":[
+                  "+",
+                  ["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],0],"钉 · ",["if",["==",["get",["get",["state","files"],["state","active"]],"page"],0],"查 · ",["if",["get",["get",["get",["state","files"],["state","active"]],"seen"],0],"读 · ","1 · "]]],
+                  ["if",["==",["state","active"],0],"现场","街角"]
+                ],
+                "action":"read","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],0],"#964329","#172E33"],"borderColor":"#D3BB96","args":{"index":0},"selectedBackground":"#185D58",
+                "selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["get",["get",["state","files"],["state","active"]],"page"],0],
+                "bold":["||",["==",["get",["get",["state","files"],["state","active"]],"page"],0],["==",["get",["get",["state","files"],["state","active"]],"pinned"],0]]
+              }
+            },
+            {
+              "type":"button","id":"clue-1",
+              "props":{
+                "text":[
+                  "+",
+                  ["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],1],"钉 · ",["if",["==",["get",["get",["state","files"],["state","active"]],"page"],1],"查 · ",["if",["get",["get",["get",["state","files"],["state","active"]],"seen"],1],"读 · ","2 · "]]],
+                  ["if",["==",["state","active"],0],"门卫","灯塔工"]
+                ],
+                "action":"read","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],1],"#964329","#172E33"],"borderColor":"#D3BB96","args":{"index":1},"selectedBackground":"#185D58",
+                "selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["get",["get",["state","files"],["state","active"]],"page"],1],
+                "bold":["||",["==",["get",["get",["state","files"],["state","active"]],"page"],1],["==",["get",["get",["state","files"],["state","active"]],"pinned"],1]]
+              }
+            },
+            {
+              "type":"button","id":"clue-2",
+              "props":{
+                "text":[
+                  "+",
+                  ["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],2],"钉 · ",["if",["==",["get",["get",["state","files"],["state","active"]],"page"],2],"查 · ",["if",["get",["get",["get",["state","files"],["state","active"]],"seen"],2],"读 · ","3 · "]]],
+                  ["if",["==",["state","active"],0],"检修单","来信"]
+                ],
+                "action":"read","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],2],"#964329","#172E33"],"borderColor":"#D3BB96","args":{"index":2},"selectedBackground":"#185D58",
+                "selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["get",["get",["state","files"],["state","active"]],"page"],2],
+                "bold":["||",["==",["get",["get",["state","files"],["state","active"]],"page"],2],["==",["get",["get",["state","files"],["state","active"]],"pinned"],2]]
+              }
+            },
+            {
+              "type":"button","id":"clue-3",
+              "props":{
+                "text":[
+                  "+",
+                  ["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],3],"钉 · ",["if",["==",["get",["get",["state","files"],["state","active"]],"page"],3],"查 · ",["if",["get",["get",["get",["state","files"],["state","active"]],"seen"],3],"读 · ","4 · "]]],
+                  ["if",["==",["state","active"],0],"剪辑签","借单"]
+                ],
+                "action":"read","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],3],"#964329","#172E33"],"borderColor":"#D3BB96","args":{"index":3},"selectedBackground":"#185D58",
+                "selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["get",["get",["state","files"],["state","active"]],"page"],3],
+                "bold":["||",["==",["get",["get",["state","files"],["state","active"]],"page"],3],["==",["get",["get",["state","files"],["state","active"]],"pinned"],3]]
+              }
+            },
+            {
+              "type":"button","id":"clue-4",
+              "props":{
+                "text":[
+                  "+",
+                  ["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],4],"钉 · ",["if",["==",["get",["get",["state","files"],["state","active"]],"page"],4],"查 · ",["if",["get",["get",["get",["state","files"],["state","active"]],"seen"],4],"读 · ","5 · "]]],
+                  ["if",["==",["state","active"],0],"封条","镜框"]
+                ],
+                "action":"read","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],4],"#964329","#172E33"],"borderColor":"#D3BB96","args":{"index":4},"selectedBackground":"#185D58",
+                "selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["get",["get",["state","files"],["state","active"]],"page"],4],
+                "bold":["||",["==",["get",["get",["state","files"],["state","active"]],"page"],4],["==",["get",["get",["state","files"],["state","active"]],"pinned"],4]]
+              }
+            },
+            {
+              "type":"button","id":"clue-5",
+              "props":{
+                "text":[
+                  "+",
+                  ["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],5],"钉 · ",["if",["==",["get",["get",["state","files"],["state","active"]],"page"],5],"查 · ",["if",["get",["get",["get",["state","files"],["state","active"]],"seen"],5],"读 · ","6 · "]]],
+                  ["if",["==",["state","active"],0],"录音师","底片"]
+                ],
+                "action":"read","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],5],"#964329","#172E33"],"borderColor":"#D3BB96","args":{"index":5},"selectedBackground":"#185D58",
+                "selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["get",["get",["state","files"],["state","active"]],"page"],5],
+                "bold":["||",["==",["get",["get",["state","files"],["state","active"]],"page"],5],["==",["get",["get",["state","files"],["state","active"]],"pinned"],5]]
+              }
+            }
+          ]},
+          {"type":"panel","props":{"background":"#FFFBF0","borderColor":"#E4CFAC","padding":13,"radius":8},"child": {"type":"column","props":{"gap":7},"children": [
+            {
+              "type":"label",
+              "props":{
+                "text":[
+                  "get",
+                  ["if",["==",["state","active"],0],["list","00:12    /    半张旧船票","门卫老唐    /    我敢打包票","早班检修    /    胶带老化","磁带纸盒    /    铅笔小字","今日盘点    /    玻璃陈列柜","录音师阿芜    /    往事"],["list","00:12    /    楼下","灯塔工    /    联动试灯","隔壁裁缝    /    塞到门缝的信","社区剧场    /    实物借条","擦镜师    /    拆洗前的速写","照相馆    /    夜间长曝光"]],
+                  ["get",["get",["state","files"],["state","active"]],"page"]
+                ],
+                "size":13,"color":"#964329","bold":true
+              }
+            },
+            {
+              "type":"label",
+              "props":{
+                "text":[
+                  "get",
+                  [
+                    "if",
+                    ["==",["state","active"],0],
+                    ["list","你把半张票塞进旧验票机。咔哒。\n身后有人喊：「栗子，最后一班啦。」\n「我在。」你居然答了一声。","「是吴姐！她昨晚就在塔里，对着塔里那支话筒现喊的。你不信？我还看见塔顶的红灯了。」","验票机只能播机内的磁带，不能接收广播。早上拆盖取带时，老胶松了，散成四段。墙上另有一只广播喇叭。","「共四段，正放。雨声那段后面紧接着车铃。汽笛不是第一段。\n要是胶开了，就按这个接回去。」","塔里唯一的话筒，上个月起就锁在这只柜子里。封签完好。塔顶的红灯另接蓄电池，夜夜亮着。","「我给这卷带收的音。先鸥鸣，后车铃，中间正好隔一段。我记得清楚，那天我站在雨里举了半个钟头的伞。」"],
+                    [
+                      "list",
+                      "相馆四楼的窗，一下、两下、三下，像在冲你眨眼。门上的封条还在。隔着一条河，你看不清里面有没有人。",
+                      "「码头那台验票机一吞票，这盏岸灯就向东闪三下。灯罩磕过，光里缺两小块，像只兔子耳朵。」",
+                      "「那三下，是有人在四楼屋里拉了老吊灯的绳。那声音，我踩一辈子缝纫机都忘不了。你姥姥回来了吧？」",
+                      "前日借出：相馆四楼唯一的老吊灯，连灯泡、拉绳一套。昨夜留在剧场演出。今日午后归还，签收人：老唐。",
+                      "图上方是北。岸灯从左往右，先照到 1 号。四块斜镜的位置没变，朝向却没画。试着把光送到右侧 4F 窗里。",
+                      "三幅连拍，窗光里都缺了两小块，像竖起的兔耳。是光源自己的印记吗？三张相片的时间都是 00:12。"
+                    ]
+                  ],
+                  ["get",["get",["state","files"],["state","active"]],"page"]
+                ],
+                "size":16,"color":"#172E33"
+              }
+            }
+          ]}},
+          {"type":"column","props":{"gap":6,"visible":["!",["get",["get",["state","files"],["state","active"]],"paired"]]},"children": [
+            {"type":"wrap","props":{"gap":7,"align":"start"},"children": [
+              {
+                "type":"button","id":"pin",
+                "props":{
+                  "text":["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],["get",["get",["state","files"],["state","active"]],"page"]],"取下图钉",["if",["<",["get",["get",["state","files"],["state","active"]],"pinned"],0],"钉住本页","改钉本页"]],"action":"pin",
+                  "size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96"
+                }
+              },
+              {
+                "type":"button","id":"compare",
+                "props":{
+                  "text":[
+                    "if",
+                    ["&&",[">=",["get",["get",["state","files"],["state","active"]],"pinned"],0],["!",["==",["get",["get",["state","files"],["state","active"]],"pinned"],["get",["get",["state","files"],["state","active"]],"page"]]]],
+                    ["+","和「",["get",["if",["==",["state","active"],0],["list","现场","门卫","检修单","剪辑签","封条","录音师"],["list","街角","灯塔工","来信","借单","镜框","底片"]],["get",["get",["state","files"],["state","active"]],"pinned"]],"」对读"],
+                    "对读"
+                  ],
+                  "action":"compare","size":14,"compact":true,"radius":7,"background":"#185D58","color":"#FFFFFF",
+                  "borderColor":["if",["&&",[">=",["get",["get",["state","files"],["state","active"]],"pinned"],0],["!",["==",["get",["get",["state","files"],["state","active"]],"pinned"],["get",["get",["state","files"],["state","active"]],"page"]]]],"#185D58","#E1DBCA"],
+                  "bold":true,"enabled":["&&",[">=",["get",["get",["state","files"],["state","active"]],"pinned"],0],["!",["==",["get",["get",["state","files"],["state","active"]],"pinned"],["get",["get",["state","files"],["state","active"]],"page"]]]],"disabledColor":"#4F635D",
+                  "disabledBackground":"#E1DBCA"
+                }
+              }
+            ]},
+            {
+              "type":"label",
+              "props":{
+                "text":[
+                  "if",
+                  ["!=",["get",["get",["state","files"],["state","active"]],"remark"],""],
+                  ["get",["get",["state","files"],["state","active"]],"remark"],
+                  ["if",["<",["get",["get",["state","files"],["state","active"]],"pinned"],0],"先钉住一页，再翻另一页对读。",["if",["==",["get",["get",["state","files"],["state","active"]],"pinned"],["get",["get",["state","files"],["state","active"]],"page"]],"已钉住本页。翻看另一页，试试对读。","两页里的话能同时成立吗？"]]
+                ],
+                "size":14,"color":["if",["!=",["get",["get",["state","files"],["state","active"]],"remark"],""],"#964329","#4F635D"],"bold":true
+              }
+            }
+          ]},
+          {"type":"label","props":{"text":["if",["==",["state","active"],0],"塔里的话筒早已入柜。红灯亮着，不代表吴姐在塔里现喊。","老吊灯连绳子都借给了剧场。昨夜的亮光另有来处。"],"size":15,"color":"#185D58","bold":true,"visible":["get",["get",["state","files"],["state","active"]],"paired"]}}
+        ]}},
+        {"type":"panel","props":{"background":"#142D34","borderColor":"#38545B","padding":12,"radius":14,"highlight":"#1C3F46"},"child": {"type":"column","props":{"gap":6,"align":"center"},"children": [
+          {"type":"wrap","props":{"gap":15,"align":"start"},"children": [
+            {"type":"label","props":{"text":["if",["==",["state","active"],0],"B   /   修带台","B   /   折光台"],"size":13,"color":"#F7BD79","bold":true}},
+            {"type":"label","props":{"text":["if",["get",["get",["state","files"],["state","active"]],"restored"],"已复原",["+","操作  ",["str",["get",["get",["state","files"],["state","active"]],"steps"]]," 次"]],"size":13,"color":"#BCD3D2","bold":true}}
+          ]},
+          {
+            "type":"canvas","id":"instrument",
+            "props":{
+              "maxSize":222,"size":["if",["==",["state","active"],0],16,7],"background":"#142D34","highlight":"#F7BD79","items":"$art","action":"inspect","enabled":["!",["get",["get",["state","files"],["state","active"]],"restored"]],
+              "label":["if",["==",["state","active"],0],"磁带机。点底部音轨互换，也可以使用下方的四个按钮。","光路图。镜一在左下，镜二在左上，镜三在右上，镜四在右中。也可按编号转镜。"]
+            }
+          },
+          {
+            "type":"label",
+            "props":{
+              "text":[
+                "if",
+                ["==",["state","active"],0],
+                [
+                  "+",
+                  ["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],0]],
+                  "  ·  ",
+                  ["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],1]],
+                  "  ·  ",
+                  ["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],2]],
+                  "  ·  ",
+                  ["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],3]]
+                ],
+                ["get",["get",["state","files"],["state","active"]],"path"]
+              ],
+              "size":14,"color":"#F9F2DF","bold":true,"align":"center"
+            }
+          },
+          {"type":"grid","props":{"columns":4,"minWidth":55,"gap":5},"children": [
+            {
+              "type":"button","id":"part-0",
+              "props":{
+                "text":[
+                  "if",
+                  ["==",["state","active"],0],
+                  ["+",["if",["==",["get",["get",["state","files"],["state","active"]],"picked"],0],"拿 ",""],["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],0]]],
+                  ["+","1 ",["if",["==",["get",["get",["get",["state","files"],["state","active"]],"parts"],0],1],"＼","／"]]
+                ],
+                "action":"part","size":13,"compact":true,"radius":7,"background":"#2C5059","color":"#F9F2DF","borderColor":"#54777D","args":{"index":0},"enabled":["!",["get",["get",["state","files"],["state","active"]],"restored"]],
+                "selected":["==",["get",["get",["state","files"],["state","active"]],"picked"],0],"selectedColor":"#172E33","selectedBackground":"#F7BD79","selectedBorderColor":"#F7BD79","disabledBackground":"#142D34","disabledColor":"#98E8CF","bold":true
+              }
+            },
+            {
+              "type":"button","id":"part-1",
+              "props":{
+                "text":[
+                  "if",
+                  ["==",["state","active"],0],
+                  ["+",["if",["==",["get",["get",["state","files"],["state","active"]],"picked"],1],"拿 ",""],["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],1]]],
+                  ["+","2 ",["if",["==",["get",["get",["get",["state","files"],["state","active"]],"parts"],1],1],"＼","／"]]
+                ],
+                "action":"part","size":13,"compact":true,"radius":7,"background":"#2C5059","color":"#F9F2DF","borderColor":"#54777D","args":{"index":1},"enabled":["!",["get",["get",["state","files"],["state","active"]],"restored"]],
+                "selected":["==",["get",["get",["state","files"],["state","active"]],"picked"],1],"selectedColor":"#172E33","selectedBackground":"#F7BD79","selectedBorderColor":"#F7BD79","disabledBackground":"#142D34","disabledColor":"#98E8CF","bold":true
+              }
+            },
+            {
+              "type":"button","id":"part-2",
+              "props":{
+                "text":[
+                  "if",
+                  ["==",["state","active"],0],
+                  ["+",["if",["==",["get",["get",["state","files"],["state","active"]],"picked"],2],"拿 ",""],["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],2]]],
+                  ["+","3 ",["if",["==",["get",["get",["get",["state","files"],["state","active"]],"parts"],2],1],"＼","／"]]
+                ],
+                "action":"part","size":13,"compact":true,"radius":7,"background":"#2C5059","color":"#F9F2DF","borderColor":"#54777D","args":{"index":2},"enabled":["!",["get",["get",["state","files"],["state","active"]],"restored"]],
+                "selected":["==",["get",["get",["state","files"],["state","active"]],"picked"],2],"selectedColor":"#172E33","selectedBackground":"#F7BD79","selectedBorderColor":"#F7BD79","disabledBackground":"#142D34","disabledColor":"#98E8CF","bold":true
+              }
+            },
+            {
+              "type":"button","id":"part-3",
+              "props":{
+                "text":[
+                  "if",
+                  ["==",["state","active"],0],
+                  ["+",["if",["==",["get",["get",["state","files"],["state","active"]],"picked"],3],"拿 ",""],["get",["list","雨声","汽笛","鸥鸣","车铃"],["get",["get",["get",["state","files"],["state","active"]],"parts"],3]]],
+                  ["+","4 ",["if",["==",["get",["get",["get",["state","files"],["state","active"]],"parts"],3],1],"＼","／"]]
+                ],
+                "action":"part","size":13,"compact":true,"radius":7,"background":"#2C5059","color":"#F9F2DF","borderColor":"#54777D","args":{"index":3},"enabled":["!",["get",["get",["state","files"],["state","active"]],"restored"]],
+                "selected":["==",["get",["get",["state","files"],["state","active"]],"picked"],3],"selectedColor":"#172E33","selectedBackground":"#F7BD79","selectedBorderColor":"#F7BD79","disabledBackground":"#142D34","disabledColor":"#98E8CF","bold":true
+              }
+            }
+          ]},
+          {"type":"column","props":{"gap":6,"visible":["!",["get",["get",["state","files"],["state","active"]],"restored"]],"align":"center"},"children": [
+            {
+              "type":"label",
+              "props":{
+                "text":["if",["==",["state","active"],0],["if",[">=",["get",["get",["state","files"],["state","active"]],"picked"],0],["+","已拿起第 ",["str",["+",["get",["get",["state","files"],["state","active"]],"picked"],1]]," 段。再选另一段交换。"],"任选两段互换。顺序藏在剪辑签和录音师的证词里。"],"点镜面或编号转镜。让岸灯的光照到右边 4F 窗口。"],
+                "size":14,"color":"#BCD3D2"
+              }
+            },
+            {
+              "type":"button","id":"undo",
+              "props":{
+                "text":["if",[">=",["get",["get",["state","files"],["state","active"]],"picked"],0],"放下这段","撤销一步"],"action":"undo","size":14,"compact":true,"radius":7,"background":"#204047","color":"#F9F2DF","borderColor":"#38545B",
+                "enabled":["||",[">=",["get",["get",["state","files"],["state","active"]],"picked"],0],[">=",["len",["get",["get",["state","files"],["state","active"]],"history"]],1]],"disabledColor":"#9AB6BB","disabledBackground":"#142D34"
+              }
+            }
+          ]},
+          {"type":"label","props":{"text":["if",["==",["state","active"],0],"磁带接好。带尾是吴姐的声音：「栗子，最后一班啦。」机内计数条只记了一次播放，昨夜 00:12。","岸灯的光经过四面镜子，正落在 4F 旧窗纸上。亮斑也缺了两块，和连拍底片上的兔耳一模一样。"],"size":14,"color":"#98E8CF","bold":true,"visible":["get",["get",["state","files"],["state","active"]],"restored"]}}
+        ]}}
+      ]},
+      {"type":"panel","props":{"background":"#142D34","borderColor":"#38545B","padding":9,"radius":13},"child": {"type":"wrap","props":{"gap":12,"align":"center"},"children": [
+        {
+          "type":"label",
+          "props":{
+            "text":[
+              "if",
+              ["get",["get",["state","files"],["state","active"]],"done"],
+              ["+",["if",[">=",["get",["get",["state","files"],["state","active"]],"used"],1],"借光结案",["if",[">=",["get",["get",["state","files"],["state","active"]],"errors"],1],"校勘结案","独立结案"]],"   /   ",["if",["==",["state","active"],0],"零点的末班船","四楼没有人"]],
+              [
+                "if",
+                ["&&",["get",["get",["state","files"],["state","active"]],"paired"],["get",["get",["state","files"],["state","active"]],"restored"]],
+                ["+","两项已核实    ·    ",["if",["==",["state","active"],0],"谁在喊「栗子」？","谁点亮了四楼？"]],
+                ["if",["get",["get",["state","files"],["state","active"]],"paired"],"还差一步：复原实物。",["if",["get",["get",["state","files"],["state","active"]],"restored"],"还差一步：对读证词。","对读证词与复原实物，先后不限。"]]
+              ]
+            ],
+            "size":14,"color":"#F9F2DF","bold":true
+          }
+        },
+        {
+          "type":"button","id":"verdict",
+          "props":{
+            "text":["if",["get",["get",["state","files"],["state","active"]],"done"],"回看结案簿","提交推理"],"size":14,"compact":true,"radius":7,"background":"#F7BD79","color":"#172E33",
+            "borderColor":["if",["&&",["get",["get",["state","files"],["state","active"]],"paired"],["get",["get",["state","files"],["state","active"]],"restored"]],"#F7BD79","#38545B"],"bold":true,"dialog":"verdict",
+            "enabled":["&&",["get",["get",["state","files"],["state","active"]],"paired"],["get",["get",["state","files"],["state","active"]],"restored"]],"disabledColor":"#BCD3D2","disabledBackground":"#142D34"
+          }
+        },
+        {
+          "type":"button","id":"letter",
+          "props":{"text":["if",[">=",["state","response"],0],"查看回信","拆开合卷信"],"size":14,"compact":true,"radius":7,"background":"#F7BD79","color":"#172E33","borderColor":"#F7BD79","bold":true,"dialog":"letter","visible":["&&",["get",["get",["state","files"],0],"done"],["get",["get",["state","files"],1],"done"]]}
+        }
+      ]}}
+    ]}
+  },
+  "dialogs":{
+    "guide":{"type":"column","props":{"gap":11},"children": [
+      {"type":"label","props":{"text":"今晚，你守档案室。","size":21,"bold":true}},
+      {"type":"label","props":{"text":"@order","size":15}},
+      {"type":"label","props":{"text":"@hands","size":15}},
+      {"type":"label","props":{"text":"@pages","size":15}},
+      {"type":"button","id":"close-guide","props":{"text":"回到案头","size":14,"compact":true,"radius":7,"background":"#185D58","color":"#FFFFFF","borderColor":"#185D58","bold":true,"dismiss":true}}
+    ]},
+    "restart":{"type":"column","props":{"gap":11},"children": [
+      {"type":"label","props":{"text":["+","重查「",["if",["==",["state","active"],0],"零点的末班船","四楼没有人"],"」？"],"size":21,"bold":true}},
+      {"type":"label","props":{"text":"@restart","size":15}},
+      {"type":"wrap","props":{"gap":7,"align":"start"},"children": [
+        {"type":"button","id":"cancel-reset","props":{"text":"先不重查","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96","dismiss":true}},
+        {"type":"button","id":"confirm-reset","props":{"text":"确认重查","action":"reset","size":14,"compact":true,"radius":7,"background":"#185D58","color":"#FFFFFF","borderColor":"#185D58","bold":true,"dismiss":true}}
+      ]}
+    ]},
+    "hints":{"type":"column","props":{"gap":11},"children": [
+      {"type":"label","props":{"text":["get",["list","对读提示","复原提示","结案提示"],["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]],"size":21,"bold":true}},
+      {
+        "type":"label",
+        "props":{"text":["+","第 ",["str",["get",["get",["get",["state","files"],["state","active"]],"hints"],["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]]]," / 3 条    ·    看提示不影响剧情。"],"size":15}
+      },
+      {
+        "type":"label",
+        "props":{
+          "visible":[">=",["get",["get",["get",["state","files"],["state","active"]],"hints"],["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]],1],
+          "text":[
+            "get",
+            ["if",["==",["state","active"],0],["list","「听见」和「认出是哪里喊的」，不是一回事。","把紧挨着的两段看成一组。","哪件物品同时有声音和启动时间？"],["list","窗亮了，不等于灯是从屋里点的。","从左边的岸灯出发。光走错方向，就翻它最后经过的镜子。","同一时刻闪了三次。还有什么更特别的共同点？"]],
+            ["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]
+          ],
+          "size":15
+        }
+      },
+      {
+        "type":"label",
+        "props":{
+          "visible":[">=",["get",["get",["get",["state","files"],["state","active"]],"hints"],["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]],2],
+          "text":[
+            "get",
+            ["if",["==",["state","active"],0],["list","门卫的说法得有一支话筒才能成立。","雨声紧接车铃，鸥鸣和车铃只隔一段。汽笛又不能排头。","红灯只能证明灯有电，不能证明塔里有人。"],["list","信里提到了一件能被借走的东西。","照到 1 号后向上，2 号向右，3 号向下，4 号再向右。","比对灯塔工说的灯罩缺口和底片上的光斑。"]],
+            ["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]
+          ],
+          "size":15
+        }
+      },
+      {
+        "type":"label",
+        "props":{
+          "visible":[">=",["get",["get",["get",["state","files"],["state","active"]],"hints"],["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]],3],
+          "text":[
+            "get",
+            ["if",["==",["state","active"],0],["list","钉住「门卫」，翻到「封条」再对读。","从左到右排成：鸥鸣、雨声、车铃、汽笛。","第二项：半张票触发了验票机里的回放。"],["list","钉住「来信」，翻到「借单」再对读。","按编号调成：1 ／、2 ／、3 ＼、4 ＼。","第三项：验票、岸灯、四面镜、窗纸。"]],
+            ["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]
+          ],
+          "size":15
+        }
+      },
+      {"type":"wrap","props":{"gap":7,"align":"start"},"children": [
+        {
+          "type":"button","id":"next-hint",
+          "props":{
+            "text":["if",[">=",["get",["get",["get",["state","files"],["state","active"]],"hints"],["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]],3],"已到最后","再看一条"],
+            "action":"hint","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96",
+            "enabled":["!",[">=",["get",["get",["get",["state","files"],["state","active"]],"hints"],["if",["!",["get",["get",["state","files"],["state","active"]],"paired"]],0,["if",["!",["get",["get",["state","files"],["state","active"]],"restored"]],1,2]]],3]],
+            "disabledColor":"#4F635D","disabledBackground":"#F5EBD6"
+          }
+        },
+        {"type":"button","id":"close-hints","props":{"text":"回到案头","size":14,"compact":true,"radius":7,"background":"#185D58","color":"#FFFFFF","borderColor":"#185D58","bold":true,"dismiss":true}}
+      ]}
+    ]},
+    "verdict":{"type":"column","props":{"gap":11},"children": [
+      {"type":"label","props":{"text":["if",["get",["get",["state","files"],["state","active"]],"done"],["+","已归档   /   ",["if",["==",["state","active"],0],"零点的末班船","四楼没有人"]],["if",["==",["state","active"],0],"谁在喊「栗子」？","谁点亮了四楼？"]],"size":21,"bold":true}},
+      {"type":"label","props":{"text":["if",["==",["state","active"],0],"塔里的话筒早已入柜。红灯亮着，不代表吴姐在塔里现喊。","老吊灯连绳子都借给了剧场。昨夜的亮光另有来处。"],"size":15}},
+      {"type":"label","props":{"text":["if",["==",["state","active"],0],"磁带接好。带尾是吴姐的声音：「栗子，最后一班啦。」机内计数条只记了一次播放，昨夜 00:12。","岸灯的光经过四面镜子，正落在 4F 旧窗纸上。亮斑也缺了两块，和连拍底片上的兔耳一模一样。"],"size":15}},
+      {"type":"column","props":{"gap":8,"visible":["!",["get",["get",["state","files"],["state","active"]],"done"]]},"children": [
+        {"type":"grid","props":{"columns":1,"minWidth":150,"gap":6},"children": [
+          {
+            "type":"button","id":"answer-0",
+            "props":{
+              "text":["if",["==",["state","active"],0],"吴姐昨夜在塔里用那支话筒直播。","有人在四楼连拉了三次老吊灯。"],"action":"answer","size":14,"compact":false,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96","args":{"index":0},
+              "selected":["==",["get",["get",["state","files"],["state","active"]],"answer"],0],"selectedColor":"#FFFFFF","selectedBackground":"#964329","selectedBorderColor":"#964329"
+            }
+          },
+          {
+            "type":"button","id":"answer-1",
+            "props":{
+              "text":["if",["==",["state","active"],0],"插票触发了验票机里的吴姐旧录音。","裁缝的缝纫机把光投到了四楼。"],"action":"answer","size":14,"compact":false,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96","args":{"index":1},
+              "selected":["==",["get",["get",["state","files"],["state","active"]],"answer"],1],"selectedColor":"#FFFFFF","selectedBackground":"#964329","selectedBorderColor":"#964329"
+            }
+          },
+          {
+            "type":"button","id":"answer-2",
+            "props":{
+              "text":["if",["==",["state","active"],0],"广播喇叭在重播邻镇的天气预报。","验票触发岸灯，四面镜把光送进窗纸。"],"action":"answer","size":14,"compact":false,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96","args":{"index":2},
+              "selected":["==",["get",["get",["state","files"],["state","active"]],"answer"],2],"selectedColor":"#FFFFFF","selectedBackground":"#964329","selectedBorderColor":"#964329"
+            }
+          }
+        ]},
+        {
+          "type":"label",
+          "props":{
+            "visible":[">=",["get",["get",["state","files"],["state","active"]],"answer"],0],
+            "text":["if",["==",["state","active"],0],["if",["==",["get",["get",["state","files"],["state","active"]],"answer"],0],"那支话筒昨夜还封在陈列柜里。","你复原的那句话，恰好出现在验票机唯一的磁带上。"],["if",["==",["get",["get",["state","files"],["state","active"]],"answer"],0],"那盏吊灯昨晚还在剧场。","缝纫机解释不了底片上的两处兔耳缺口。"]],
+            "size":15,"bold":true
+          }
+        }
+      ]},
+      {"type":"panel","props":{"background":"#F5EBD6","borderColor":"#D3BB96","padding":14,"radius":13,"visible":["get",["get",["state","files"],["state","active"]],"done"]},"child": {"type":"column","props":{"gap":8},"children": [
+        {"type":"label","props":{"text":["if",[">=",["get",["get",["state","files"],["state","active"]],"used"],1],"借光结案",["if",[">=",["get",["get",["state","files"],["state","active"]],"errors"],1],"校勘结案","独立结案"]],"size":13,"color":"#185D58","bold":true}},
+        {"type":"label","props":{"text":["if",["==",["state","active"],0],"七年前录下的话，被半张船票喊醒。","窗里没人。你隔河望见的，是自己插票那一瞬间的回光。"],"size":17,"color":"#172E33","bold":true}},
+        {"type":"label","props":{"text":["if",["==",["state","active"],0],"你翻到带盒背面。吴姐用圆珠笔写着：「给栗子。小孩在雾里找不到家，就喊她一声。」末尾画着两只长耳朵。","相纸泡在盘子里。一扇窗，两扇窗……最后显出一张纸，是你七岁时写的：「姥姥，你看得到我上船吗？」"],"size":15,"color":"#172E33"}},
+        {
+          "type":"label",
+          "props":{"text":["+","操作 ",["str",["get",["get",["state","files"],["state","active"]],"steps"]]," 次    /    改判 ",["str",["get",["get",["state","files"],["state","active"]],"errors"]]," 次    /    提示 ",["str",["get",["get",["state","files"],["state","active"]],"used"]]," 条"],"size":13,"color":"#4F635D"}
+        }
+      ]}},
+      {"type":"wrap","props":{"gap":7,"align":"start"},"children": [
+        {"type":"button","id":"close-verdict","props":{"text":"回到案头","size":14,"compact":true,"radius":7,"background":"#185D58","color":"#FFFFFF","borderColor":"#185D58","bold":true,"dismiss":true}},
+        {"type":"button","id":"verdict-letter","props":{"text":"拆开合卷信","size":14,"compact":true,"radius":7,"background":"#F7BD79","color":"#172E33","borderColor":"#F7BD79","bold":true,"dialog":"letter","visible":["&&",["get",["get",["state","files"],0],"done"],["get",["get",["state","files"],1],"done"]]}}
+      ]}
+    ]},
+    "letter":{"type":"column","props":{"gap":11},"children": [
+      {"type":"label","props":{"text":"档案夹层   /   致栗子","size":21,"bold":true}},
+      {"type":"label","props":{"text":"@letter","size":15}},
+      {"type":"label","props":{"text":"@post","size":15}},
+      {"type":"wrap","props":{"gap":7,"align":"start"},"children": [
+        {
+          "type":"button","id":"reply-0",
+          "props":{"text":"我到家了。","action":"reply","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96","args":{"index":0},"selectedBackground":"#185D58","selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["state","response"],0]}
+        },
+        {
+          "type":"button","id":"reply-1",
+          "props":{"text":"再喊我一次。","action":"reply","size":14,"compact":true,"radius":7,"background":"#FFF9EA","color":"#172E33","borderColor":"#D3BB96","args":{"index":1},"selectedBackground":"#185D58","selectedColor":"#FFFFFF","selectedBorderColor":"#185D58","selected":["==",["state","response"],1]}
+        }
+      ]},
+      {"type":"panel","props":{"background":"#F5EBD6","borderColor":"#D3BB96","padding":14,"radius":13,"visible":[">=",["state","response"],0]},"child": {"type":"label","props":{"text":["if",["==",["state","response"],0],"你在票背写下这四个字，替七年前的自己答了一声。对岸三闪。你把档案室的灯也开关了三次。","你把另一半票插了进去。咔哒。「栗子，最后一班啦。」这次你没有急着答应。你等她把笑声也说完。"],"size":16,"color":"#172E33","bold":true}}},
+      {"type":"button","id":"close-letter","props":{"text":"回到案头","size":14,"compact":true,"radius":7,"background":"#185D58","color":"#FFFFFF","borderColor":"#185D58","bold":true,"dismiss":true}}
+    ]}
+  }
+}

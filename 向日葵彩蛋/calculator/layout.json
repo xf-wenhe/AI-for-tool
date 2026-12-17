@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "maxHeight": 560,
+  "id": "calculator",
+  "title": "计算器",
+  "script": "main.json",
+  "start": "main",
+  "accent": "#163D39",
+  "pages": {
+    "main": {
+      "type": "column",
+      "align": "center",
+      "gap": 12,
+      "children": [
+        {
+          "type": "panel",
+          "background": "#163D39",
+          "borderColor": "#456B5D",
+          "radius": 18,
+          "padding": 18,
+          "child": {
+            "type": "column",
+            "align": "center",
+            "gap": 8,
+            "children": [
+              {
+                "type": "label",
+                "text": "简易计算器",
+                "size": 13,
+                "color": "#B9D9CD",
+                "bold": true,
+                "align": "center"
+              },
+              {
+                "type": "label",
+                "text": [
+                  "if",
+                  [
+                    "state",
+                    "error"
+                  ],
+                  [
+                    "state",
+                    "display"
+                  ],
+                  [
+                    "if",
+                    [
+                      "state",
+                      "displayNegative"
+                    ],
+                    [
+                      "+",
+                      "−",
+                      [
+                        "state",
+                        "display"
+                      ]
+                    ],
+                    [
+                      "state",
+                      "display"
+                    ]
+                  ]
+                ],
+                "size": 34,
+                "color": "#FFFDF6",
+                "bold": true,
+                "align": "center"
+              },
+              {
+                "type": "label",
+                "text": "$formula",
+                "size": 14,
+                "color": "#DFEEE8",
+                "align": "center"
+              }
+            ]
+          }
+        },
+        {
+          "type": "grid",
+          "columns": 4,
+          "minWidth": 42,
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "id": "clear",
+              "text": "AC",
+              "action": "clear",
+              "args": {},
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#F3E7D9",
+              "color": "#704A2D",
+              "borderColor": "#DDC5AC"
+            },
+            {
+              "type": "button",
+              "id": "clear-entry",
+              "text": "CE",
+              "action": "clear_entry",
+              "args": {},
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#F3E7D9",
+              "color": "#704A2D",
+              "borderColor": "#DDC5AC"
+            },
+            {
+              "type": "button",
+              "id": "percent",
+              "text": "%",
+              "action": "percent",
+              "args": {},
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#F3E7D9",
+              "color": "#704A2D",
+              "borderColor": "#DDC5AC"
+            },
+            {
+              "type": "button",
+              "id": "divide",
+              "text": "÷",
+              "action": "operator",
+              "args": {
+                "operator": "/"
+              },
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#DCEBE4",
+              "color": "#1D5A49",
+              "borderColor": "#BFD4C9"
+            },
+            {
+              "type": "button",
+              "id": "digit-7",
+              "text": "7",
+              "action": "digit",
+              "args": {
+                "digit": 7
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "digit-8",
+              "text": "8",
+              "action": "digit",
+              "args": {
+                "digit": 8
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "digit-9",
+              "text": "9",
+              "action": "digit",
+              "args": {
+                "digit": 9
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "multiply",
+              "text": "×",
+              "action": "operator",
+              "args": {
+                "operator": "*"
+              },
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#DCEBE4",
+              "color": "#1D5A49",
+              "borderColor": "#BFD4C9"
+            },
+            {
+              "type": "button",
+              "id": "digit-4",
+              "text": "4",
+              "action": "digit",
+              "args": {
+                "digit": 4
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "digit-5",
+              "text": "5",
+              "action": "digit",
+              "args": {
+                "digit": 5
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "digit-6",
+              "text": "6",
+              "action": "digit",
+              "args": {
+                "digit": 6
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "subtract",
+              "text": "−",
+              "action": "operator",
+              "args": {
+                "operator": "-"
+              },
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#DCEBE4",
+              "color": "#1D5A49",
+              "borderColor": "#BFD4C9"
+            },
+            {
+              "type": "button",
+              "id": "digit-1",
+              "text": "1",
+              "action": "digit",
+              "args": {
+                "digit": 1
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "digit-2",
+              "text": "2",
+              "action": "digit",
+              "args": {
+                "digit": 2
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "digit-3",
+              "text": "3",
+              "action": "digit",
+              "args": {
+                "digit": 3
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "add",
+              "text": "+",
+              "action": "operator",
+              "args": {
+                "operator": "+"
+              },
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#DCEBE4",
+              "color": "#1D5A49",
+              "borderColor": "#BFD4C9"
+            },
+            {
+              "type": "button",
+              "id": "toggle-sign",
+              "text": "±",
+              "action": "toggle_sign",
+              "args": {},
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "background": "#DCEBE4",
+              "color": "#1D5A49",
+              "borderColor": "#BFD4C9"
+            },
+            {
+              "type": "button",
+              "id": "digit-0",
+              "text": "0",
+              "action": "digit",
+              "args": {
+                "digit": 0
+              },
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "decimal",
+              "text": ".",
+              "action": "decimal",
+              "args": {},
+              "size": 18,
+              "compact": true,
+              "bold": false,
+              "radius": 10,
+              "background": "#FFFEF7",
+              "color": "#24342E",
+              "borderColor": "#D8E0DB"
+            },
+            {
+              "type": "button",
+              "id": "equals",
+              "text": "=",
+              "action": "equals",
+              "size": 18,
+              "compact": true,
+              "bold": true,
+              "radius": 10,
+              "style": "primary"
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "AC 清空 · CE 清除当前输入 · % 当前值百分比",
+          "size": 12,
+          "color": "#66766E",
+          "align": "center"
+        }
+      ]
+    }
+  }
+}

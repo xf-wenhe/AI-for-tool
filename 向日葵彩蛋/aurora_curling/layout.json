@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 3,
+  "id": "aurora_curling",
+  "title": "极光冰壶",
+  "background": "#091C2A",
+  "chrome": "#091C2A",
+  "accent": "#70F6CD",
+  "padding": 14,
+  "maxHeight": 728,
+  "script": "main.json",
+  "start": "ice",
+  "pages": {
+    "ice": {
+      "type": "column",
+      "gap": 13,
+      "children": [
+        {
+          "type": "row",
+          "gap": 10,
+          "children": [
+            {
+              "type": "label",
+              "text": ["if",["==",["state","mode"],3],["get",["state","stages"],["state","trial"]],["+","极光杯   /   ",["get",["state","names"],["state","mode"]]]],
+              "size": 18,
+              "color": "#E8F5FE",
+              "bold": true
+            },
+            {
+              "type": "button",
+              "id": "modes",
+              "text": "换玩法",
+              "bold": true,
+              "size": 14,
+              "radius": 10,
+              "background": "#16394D",
+              "color": "#E8F5FE",
+              "borderColor": "#33596B",
+              "selectedBackground": "#124C50",
+              "selectedColor": "#70F6CD",
+              "selectedBorderColor": "#70F6CD",
+              "disabledColor": "#839DAB",
+              "disabledBackground": "#173042",
+              "compact": true,
+              "dialog": "modes"
+            },
+            {
+              "type": "button",
+              "id": "help",
+              "text": "规则",
+              "bold": true,
+              "size": 14,
+              "radius": 10,
+              "background": "#16394D",
+              "color": "#E8F5FE",
+              "borderColor": "#33596B",
+              "selectedBackground": "#124C50",
+              "selectedColor": "#70F6CD",
+              "selectedBorderColor": "#70F6CD",
+              "disabledColor": "#839DAB",
+              "disabledBackground": "#173042",
+              "compact": true,
+              "dialog": "help"
+            },
+            {
+              "type": "button",
+              "id": "record",
+              "text": "记分卡",
+              "bold": true,
+              "size": 14,
+              "radius": 10,
+              "background": "#16394D",
+              "color": "#E8F5FE",
+              "borderColor": "#33596B",
+              "selectedBackground": "#124C50",
+              "selectedColor": "#70F6CD",
+              "selectedBorderColor": "#70F6CD",
+              "disabledColor": "#839DAB",
+              "disabledBackground": "#173042",
+              "compact": true,
+              "dialog": "record"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "breakpoint": 640,
+          "sideWidth": 300,
+          "gap": 17,
+          "children": [
+            {
+              "type": "column",
+              "gap": 7,
+              "children": [{"type":"canvas","id":"rink","label":"冰壶场。方向键移动落点，回车或空格确认瞄准。","size":35,"action":"aim","args":{"revision":"$revision"},"background":"#122D3E","items":"$items","maxSize":510,"highlight":"#002C53","enabled":["&&",["==",["state","phase"],0],["!",["state","cpu"]]]},{"type":"label","text":["if",["&&",["==",["state","phase"],0],["!",["state","cpu"]]],"点冰面瞄准，越靠上越有力。虚点未计碰撞。","实线标出上一投和被撞冰壶的轨迹。"],"size":13,"color":"#AEC4D4","bold":false,"align":"center"}],
+              "align": "center"
+            },
+            {
+              "type": "column",
+              "gap": 11,
+              "children": [{"type":"panel","padding":14,"radius":17,"child":{"type":"column","gap":6,"children":[{"type":"row","gap":16,"children":[{"type":"label","text":["+","朱红    ",["str",["state","red"]]],"size":18,"color":"#FF8F75","bold":true},{"type":"label","text":["+","海蓝    ",["str",["state","blue"]]],"size":18,"color":"#61CEFF","bold":true},{"type":"label","text":["+","第 ",["str",["+",1,["state","end"]]]," / 3 局"],"size":14,"color":"#AEC4D4","bold":true}],"visible":["!",["==",["state","mode"],3]]},{"type":"label","text":["if",["==",["state","mode"],3],["get",["state","tasks"],["state","trial"]],["+","本局  ",["if",["==",["state","lead"],0],"暂时平分",["+",["if",[">",["state","lead"],0],"朱红","海蓝"]," +",["str",["abs",["state","lead"]]]]],"     ·     已投 ",["str",["state","throws"]]," / 6"]],"size":15,"color":["if",["==",["state","mode"],3],"#FFD780","#E8F5FE"],"bold":true},{"type":"label","text":["if",["==",["state","phase"],0],["if",["state","cpu"],"轮到电脑，点按钮看它怎样回投。",["if",["==",["state","mode"],3],"单壶挑战  ·  你执朱红",["+","轮到",["if",["==",["state","team"],0],"朱红","海蓝"],"  ·  第 ",["str",["+",1,["~/",["state","throws"],2]]]," 壶"]]],["state","result"]],"size":15,"color":["if",["==",["state","phase"],0],["if",["==",["state","team"],0],"#FF8F75","#61CEFF"],"#70F6CD"],"bold":true}]},"background":"#122D3E","borderColor":"#285267","highlight":"#194057"},{"type":"column","gap":9,"children":[{"type":"row","gap":12,"children":[{"type":"label","text":"落点","size":13,"color":"#AEC4D4","bold":true},{"type":"label","text":["+","横向 ",["if",["==",["state","x"],17],"居中",["+",["if",[">",["state","x"],17],"右 ","左 "],["str",["abs",["-",["state","x"],17]]]]],"    力度 ",["str",["-",31,["state","y"]]]," / 31"],"size":14,"color":"#E8F5FE","bold":true}]},{"type":"grid","columns":3,"minWidth":62,"gap":6,"align":"center","children":[{"type":"button","id":"guard","text":"守门","bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"shot","selected":["&&",["==",["state","x"],17],["==",["state","y"],19]],"args":{"revision":"$revision","y":19}},{"type":"button","id":"draw","text":"入心","bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"shot","selected":["&&",["==",["state","x"],17],["==",["state","y"],11]],"args":{"revision":"$revision","y":11}},{"type":"button","id":"take","text":"强击","bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"shot","selected":["&&",["==",["state","x"],17],["==",["state","y"],0]],"args":{"revision":"$revision","y":0}}]},{"type":"grid","columns":3,"minWidth":62,"gap":6,"align":"center","children":[{"type":"button","id":"spin0","text":"左弧","bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"spin","selected":["==",["state","spin"],-1],"args":{"revision":"$revision","spin":-1}},{"type":"button","id":"spin1","text":"直线","bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"spin","selected":["==",["state","spin"],0],"args":{"revision":"$revision","spin":0}},{"type":"button","id":"spin2","text":"右弧","bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"spin","selected":["==",["state","spin"],1],"args":{"revision":"$revision","spin":1}}]}],"visible":["&&",["==",["state","phase"],0],["!",["state","cpu"]]]},{"type":"button","id":"release","text":["if",["==",["state","phase"],0],["if",["state","cpu"],"查看电脑回投",["+",["if",["==",["state","team"],0],"朱红","海蓝"],"  ·  投出冰壶"]],["if",["==",["state","phase"],1],"继续下一局",["if",["==",["state","phase"],3],["if",["==",["state","trial"],4],"回到第一题","下一题"],["if",["==",["state","phase"],4],"再试一次","再来一场"]]]],"bold":true,"size":16,"radius":10,"background":["if",["==",["state","phase"],0],["if",["state","cpu"],"#61CEFF",["if",["==",["state","team"],0],"#FF8F75","#61CEFF"]],"#70F6CD"],"color":"#091C2A","borderColor":"#091C2A","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":false,"action":["if",["==",["state","phase"],0],"release","advance"],"shadow":true,"args":{"revision":"$revision"}},{"type":"panel","padding":14,"radius":17,"child":{"type":"column","gap":6,"children":[{"type":"label","text":["if",["==",["state","mode"],3],["+","破局徽章   ",["str",["state","badges"]]," / 5"],["+","冰况   ·   ",["get",["state","ice"],["state","end"]],"   /   ",["get",["list","标准弧度","大弧 · 易滑","短弧 · 减速"],["state","end"]]]],"size":14,"color":"#70F6CD","bold":true},{"type":"label","text":["state","message"],"size":14,"color":"#E8F5FE","bold":false},{"type":"label","text":["if",["==",["state","mode"],3],"换玩法里可任选其余四题。",["if",["==",["state","end"],2],"最后一局，留意后手的清场。","本局得分的一方，下局先投。"]],"size":13,"color":"#AEC4D4","bold":false}]},"background":"#0E2436","borderColor":"#285267"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "help": {
+      "type": "panel",
+      "padding": 14,
+      "radius": 17,
+      "child": {
+        "type": "column",
+        "gap": 11,
+        "children": [
+          {"type":"label","text":"一壶逆转","size":20,"color":"#70F6CD","bold":true},
+          {"type":"label","text":"点击冰场上方选落点，越靠上力度越大。虚线是空场路线。想躲掉前壶？落点不变，换左弧或右弧。","size":15,"color":"#E8F5FE","bold":false},
+          {"type":"label","text":"也可以 Tab 聚焦冰面，再用方向键移动、回车或空格确认落点，最后按投出。","size":14,"color":"#AEC4D4","bold":false},
+          {"type":"label","text":"圆心争夺","size":16,"color":"#FFD780","bold":true},
+          {"type":"label","text":"双方各三壶。只算接触大圈、且比对手最近壶更靠近圆心的壶，每枚一分。最近距离相同则空局。三局总分高者获胜，可战平。","size":14,"color":"#E8F5FE","bold":false},
+          {"type":"label","text":"对撞时第一壶停下，沿碰撞法线把余力传给下一壶。强击可以清场，也可能给对手送分。中心越过场边或停在下方红线之外就出界。","size":14,"color":"#E8F5FE","bold":false},
+          {"type":"label","text":"简化规则：无保护区。人机局你执红，回投需点确认；不会限时。关闭模块不保留进度。","size":14,"color":"#AEC4D4","bold":false},
+          {
+            "type": "button",
+            "id": "close-help",
+            "text": "回到冰面",
+            "bold": true,
+            "size": 14,
+            "radius": 10,
+            "background": "#16394D",
+            "color": "#E8F5FE",
+            "borderColor": "#33596B",
+            "selectedBackground": "#124C50",
+            "selectedColor": "#70F6CD",
+            "selectedBorderColor": "#70F6CD",
+            "disabledColor": "#839DAB",
+            "disabledBackground": "#173042",
+            "compact": true,
+            "dismiss": true
+          }
+        ]
+      },
+      "background": "#122D3E",
+      "borderColor": "#285267"
+    },
+    "modes": {
+      "type": "panel",
+      "padding": 14,
+      "radius": 17,
+      "child": {
+        "type": "column",
+        "gap": 10,
+        "children": [
+          {"type":"label","text":"更换玩法","size":21,"color":"#70F6CD","bold":true},
+          {"type":"label","text":"选择后从头开始，徽章仍在。","size":14,"color":"#AEC4D4","bold":false},
+          {
+            "type": "button",
+            "id": "mode0",
+            "text": "初雪  ·  友好人机",
+            "bold": true,
+            "size": 14,
+            "radius": 10,
+            "background": "#16394D",
+            "color": "#E8F5FE",
+            "borderColor": "#33596B",
+            "selectedBackground": "#124C50",
+            "selectedColor": "#70F6CD",
+            "selectedBorderColor": "#70F6CD",
+            "disabledColor": "#839DAB",
+            "disabledBackground": "#173042",
+            "compact": false,
+            "action": "choose",
+            "dismiss": true,
+            "selected": ["==",["state","mode"],0],
+            "args": {"revision":"$revision","mode":0,"trial":0}
+          },
+          {
+            "type": "button",
+            "id": "mode1",
+            "text": "极夜  ·  进阶人机",
+            "bold": true,
+            "size": 14,
+            "radius": 10,
+            "background": "#16394D",
+            "color": "#E8F5FE",
+            "borderColor": "#33596B",
+            "selectedBackground": "#124C50",
+            "selectedColor": "#70F6CD",
+            "selectedBorderColor": "#70F6CD",
+            "disabledColor": "#839DAB",
+            "disabledBackground": "#173042",
+            "compact": false,
+            "action": "choose",
+            "dismiss": true,
+            "selected": ["==",["state","mode"],1],
+            "args": {"revision":"$revision","mode":1,"trial":0}
+          },
+          {
+            "type": "button",
+            "id": "mode2",
+            "text": "双人  ·  同屏轮流",
+            "bold": true,
+            "size": 14,
+            "radius": 10,
+            "background": "#16394D",
+            "color": "#E8F5FE",
+            "borderColor": "#33596B",
+            "selectedBackground": "#124C50",
+            "selectedColor": "#70F6CD",
+            "selectedBorderColor": "#70F6CD",
+            "disabledColor": "#839DAB",
+            "disabledBackground": "#173042",
+            "compact": false,
+            "action": "choose",
+            "dismiss": true,
+            "selected": ["==",["state","mode"],2],
+            "args": {"revision":"$revision","mode":2,"trial":0}
+          },
+          {"type":"label","text":["+","一投破局    ",["str",["state","badges"]]," / 5"],"size":16,"color":"#FFD780","bold":true},
+          {
+            "type": "grid",
+            "columns": 2,
+            "minWidth": 119,
+            "gap": 8,
+            "align": "center",
+            "children": [
+              {"type":"button","id":"trial0","text":["+","01  绕行",["if",["==",["get",["state","stamps"],0],1],"  ★",""]],"bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"choose","dismiss":true,"selected":["&&",["==",["state","mode"],3],["==",["state","trial"],0]],"args":{"revision":"$revision","mode":3,"trial":0}},
+              {"type":"button","id":"trial1","text":["+","02  出界",["if",["==",["get",["state","stamps"],1],1],"  ★",""]],"bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"choose","dismiss":true,"selected":["&&",["==",["state","mode"],3],["==",["state","trial"],1]],"args":{"revision":"$revision","mode":3,"trial":1}},
+              {"type":"button","id":"trial2","text":["+","03  送壶",["if",["==",["get",["state","stamps"],2],1],"  ★",""]],"bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"choose","dismiss":true,"selected":["&&",["==",["state","mode"],3],["==",["state","trial"],2]],"args":{"revision":"$revision","mode":3,"trial":2}},
+              {"type":"button","id":"trial3","text":["+","04  双响",["if",["==",["get",["state","stamps"],3],1],"  ★",""]],"bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"choose","dismiss":true,"selected":["&&",["==",["state","mode"],3],["==",["state","trial"],3]],"args":{"revision":"$revision","mode":3,"trial":3}},
+              {"type":"button","id":"trial4","text":["+","05  抢两分",["if",["==",["get",["state","stamps"],4],1],"  ★",""]],"bold":true,"size":14,"radius":10,"background":"#16394D","color":"#E8F5FE","borderColor":"#33596B","selectedBackground":"#124C50","selectedColor":"#70F6CD","selectedBorderColor":"#70F6CD","disabledColor":"#839DAB","disabledBackground":"#173042","compact":true,"action":"choose","dismiss":true,"selected":["&&",["==",["state","mode"],3],["==",["state","trial"],4]],"args":{"revision":"$revision","mode":3,"trial":4}}
+            ]
+          },
+          {
+            "type": "button",
+            "id": "cancel",
+            "text": "保留当前进度",
+            "bold": true,
+            "size": 14,
+            "radius": 10,
+            "background": "#16394D",
+            "color": "#E8F5FE",
+            "borderColor": "#33596B",
+            "selectedBackground": "#124C50",
+            "selectedColor": "#70F6CD",
+            "selectedBorderColor": "#70F6CD",
+            "disabledColor": "#839DAB",
+            "disabledBackground": "#173042",
+            "compact": true,
+            "dismiss": true
+          }
+        ]
+      },
+      "background": "#122D3E",
+      "borderColor": "#285267"
+    },
+    "record": {
+      "type": "panel",
+      "padding": 14,
+      "radius": 17,
+      "child": {
+        "type": "column",
+        "gap": 12,
+        "children": [
+          {"type":"label","text":"极光杯   /   记分卡","size":20,"color":"#E8F5FE","bold":true},
+          {"type":"label","text":"朱红 : 海蓝   ·   仅统计已结束的局","size":14,"color":"#AEC4D4","bold":false},
+          {"type":"label","text":["+","第 ",["str",1]," 局     ",["if",[">",["len",["state","rows"]],0],["get",["state","rows"],0],"—"]],"size":17,"color":"#E8F5FE","bold":true},
+          {"type":"label","text":["+","第 ",["str",2]," 局     ",["if",[">",["len",["state","rows"]],1],["get",["state","rows"],1],"—"]],"size":17,"color":"#E8F5FE","bold":true},
+          {"type":"label","text":["+","第 ",["str",3]," 局     ",["if",[">",["len",["state","rows"]],2],["get",["state","rows"],2],"—"]],"size":17,"color":"#E8F5FE","bold":true},
+          {"type":"label","text":["+","合计       ",["str",["state","red"]]," : ",["str",["state","blue"]]],"size":18,"color":"#70F6CD","bold":true},
+          {"type":"label","text":["+","一投徽章    ",["str",["state","badges"]]," / 5"],"size":14,"color":"#FFD780","bold":false},
+          {
+            "type": "button",
+            "id": "close-record",
+            "text": "继续",
+            "bold": true,
+            "size": 14,
+            "radius": 10,
+            "background": "#16394D",
+            "color": "#E8F5FE",
+            "borderColor": "#33596B",
+            "selectedBackground": "#124C50",
+            "selectedColor": "#70F6CD",
+            "selectedBorderColor": "#70F6CD",
+            "disabledColor": "#839DAB",
+            "disabledBackground": "#173042",
+            "compact": true,
+            "dismiss": true
+          }
+        ]
+      },
+      "background": "#122D3E",
+      "borderColor": "#285267"
+    }
+  }
+}

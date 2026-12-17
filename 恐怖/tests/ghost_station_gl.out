@@ -1,0 +1,12 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+OpenGL API 3.3.0 - Build 27.20.100.9664 - Compatibility - Using Device: Intel - Intel(R) UHD Graphics 630
+
+GHOST SHOT ghost_south actual=(1280, 720) economy=false calls=551 primitives=244826
+GHOST SHOT ghost_east actual=(800, 450) economy=true calls=385 primitives=242390
+GHOST SHOT ghost_north actual=(1280, 720) economy=false calls=548 primitives=239658
+GHOST SHOT ghost_west actual=(800, 450) economy=true calls=378 primitives=244550
+GHOST SHOT relay actual=(1280, 720) economy=false calls=605 primitives=198126
+GHOST SHOT approach actual=(800, 450) economy=true calls=245 primitives=171454
+GHOST SHOT silhouette actual=(1280, 720) economy=false calls=481 primitives=157022
+GHOST SHOT missing actual=(1280, 720) economy=false calls=721 primitives=242342
+GHOST FRAMES PASS

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 3,
+  "script": "main.json",
+  "id": "crux_climb",
+  "title": "岩点接力",
+  "chrome": "#F6F1E7",
+  "background": "#F6F1E7",
+  "padding": 12,
+  "accent": "#994227",
+  "maxHeight": 720,
+  "start": "main",
+  "pages": {
+    "main": {
+      "type": "column",
+      "gap": 10,
+      "children": [
+        {
+          "type": "grid",
+          "columns": 3,
+          "minWidth": 84,
+          "children": [{"type":"button","id":"routes","text":"八条岩线","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dialog":"routes"},{"type":"button","id":"help","text":"怎么攀","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dialog":"help"},{"type":"button","id":"mode","text":["if",["state","practice"],"回到比赛","金牌跟练"],"compact":true,"size":14,"color":"#FFFCF5","background":"#994227","borderColor":"#994227","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dialog":"modes"}],
+          "gap": 7,
+          "align": "center"
+        },
+        {
+          "type": "split",
+          "sideWidth": 284,
+          "breakpoint": 660,
+          "gap": 14,
+          "children": [{"type":"column","gap":8,"children":[{"type":"canvas","id":"wall","size":9,"maxSize":466,"background":"#EEDBC0","highlight":"#D3045B","grid":false,"items":"$art","args":{"revision":"$rev"},"action":"touch","enabled":["&&",["!",["state","won"]],[">",["state","power"],0]],"label":"攀岩墙。点有圈的圆点抓握、横台跟脚。方向键移动，回车落点。"},{"type":"label","text":"$notice","color":"#994227","size":15,"bold":true,"align":"center"},{"type":"grid","columns":3,"minWidth":76,"children":[{"type":"button","id":"undo","text":"撤回","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"undo","args":{"revision":"$rev"},"enabled":[">",["len",["state","history"]],0]},{"type":"button","id":"swap","text":"换手","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"swap","args":{"revision":"$rev"},"enabled":["&&",["!",["state","won"]],[">",["state","power"],0],["!=",["state","pivot"],["get",["get",["state","tracks"],["state","level"]],"goal"]],["||",["!",["state","practice"]],["==",["state","pivot"],["get",["get",["get",["state","tracks"],["state","level"]],"lesson"],["state","lessonStep"]]]]]},{"type":"button","id":"reset","text":"重攀","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dialog":"reset"}],"gap":7,"align":"center"}],"align":"center"},{"type":"column","gap":9,"children":[{"type":"panel","background":"#23354B","borderColor":"#23354B","padding":14,"radius":15,"child":{"type":"column","gap":6,"children":[{"type":"label","text":["+",["if",["state","practice"],"跟练","比赛"],"     /     ",["get",["get",["state","tracks"],["state","level"]],"grade"],"     /     0",["str",["+",["state","level"],1]],"   OF   08"],"color":"#F9C87C","size":12,"bold":true,"align":"start"},{"type":"label","text":["get",["get",["state","tracks"],["state","level"]],"name"],"color":"#FFFCF5","size":25,"bold":true,"align":"start"},{"type":"label","text":["+","体力  ",["if",["state","practice"],"不限",["+",["str",["state","power"]]," / ",["str",["get",["get",["state","tracks"],["state","level"]],"fuel"]]]],"     飞抓  ",["str",["state","leaps"]]," 次"],"color":"#FBF8EC","size":15,"bold":true,"align":"start"},{"type":"label","text":["+","步数  ",["str",["state","moves"]],"     探索星  ",["str",["state","starCount"]]," / 2"],"color":"#FBF8EC","size":15,"bold":true,"align":"start"},{"type":"label","text":["+","双星 + ",["str",["get",["get",["state","tracks"],["state","level"]],"par"]]," 步内合顶得金牌"],"color":"#D7E2EE","size":13,"bold":false,"align":"start"}],"align":"start"}},{"type":"column","visible":["state","won"],"children":[{"type":"label","text":"$notice","color":"#994227","size":15,"bold":true,"align":"start"},{"type":"button","id":"next","text":["if",["==",["state","level"],7],"回到第一线","下一条岩线"],"compact":true,"size":14,"color":"#FFFCF5","background":"#994227","borderColor":"#994227","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"next","args":{"revision":"$rev"},"enabled":true}]},{"type":"panel","background":"#FFFCF5","borderColor":"#D9CCB8","padding":14,"radius":15,"child":{"type":"column","gap":8,"children":[{"type":"label","text":"圆点抓握   ·   横台跟脚","color":"#23354B","size":16,"bold":true,"align":"start"},{"type":"label","text":"白底圈可落，橙色双圈是飞抓。抓点后自动换手，红色腕环表示下一只要动的手。","color":"#655849","size":14,"bold":false,"align":"start"},{"type":"label","text":"抓顶点两次，双手合顶。若伸不够，先跟脚或点另一只手。","color":"#655849","size":14,"bold":false,"align":"start"},{"type":"label","text":"★  摘星      +  首踩回 4 体力","color":"#117A6B","size":14,"bold":true,"align":"start"},{"type":"button","id":"tip","text":"这条线的小提示","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"tip","args":{"revision":"$rev"},"enabled":["&&",["!",["state","practice"]],["!",["state","won"]],[">",["state","power"],0]]}],"align":"start"}},{"type":"label","text":["+","本次金牌  ",["str",["+",["if",["==",["get",["state","best"],0],3],1,0],["if",["==",["get",["state","best"],1],3],1,0],["if",["==",["get",["state","best"],2],3],1,0],["if",["==",["get",["state","best"],3],3],1,0],["if",["==",["get",["state","best"],4],3],1,0],["if",["==",["get",["state","best"],5],3],1,0],["if",["==",["get",["state","best"],6],3],1,0],["if",["==",["get",["state","best"],7],3],1,0]]]," / 8    ·    关闭不留档"],"color":"#655849","size":13,"bold":true,"align":"center"}],"align":"center"}]
+        }
+      ],
+      "align": "start"
+    }
+  },
+  "dialogs": {
+    "help": {
+      "type": "panel",
+      "background": "#FFFCF5",
+      "borderColor": "#D9CCB8",
+      "padding": 14,
+      "radius": 15,
+      "child": {
+        "type": "column",
+        "gap": 9,
+        "children": [
+          {"type":"label","text":"攀岩手册","color":"#23354B","size":22,"bold":true,"align":"start"},
+          {"type":"label","text":"01     先看圈，再落点。","color":"#994227","size":15,"bold":true,"align":"start"},
+          {"type":"label","text":"普通抓点或跟脚耗 1。橙双圈是大跨度飞抓，耗 3 和一次飞抓。够不到的点没有圈。绿台首次踩上时回 4 点，不超过上限。","color":"#23354B","size":14,"bold":false,"align":"start"},
+          {"type":"label","text":"02     双手轮流，双脚一起走。","color":"#994227","size":15,"bold":true,"align":"start"},
+          {"type":"label","text":"红腕是下一只手。抓点不能低于较高的手；距支撑手横竖各不超过 2，距脚横 2 竖 3。飞抓各多 1。换手不耗步，脚要落在两手下方，距两手横向各不超 2。脚每次横移或登高最多 2，不往下走。","color":"#23354B","size":14,"bold":false,"align":"start"},
+          {"type":"label","text":"03     先合顶，再追金。","color":"#994227","size":15,"bold":true,"align":"start"},
+          {"type":"label","text":"握住金色环后别松手，再点一次让另一只手跟上。登顶得铜，途中抓齐两星得银，双星且在目标步数内登顶得金。撤回最多 32 步，能恢复体力和星星。","color":"#23354B","size":14,"bold":false,"align":"start"},
+          {"type":"label","text":"键盘：Tab 到岩墙，方向键移动，Enter 或空格选择。","color":"#655849","size":13,"bold":false,"align":"start"},
+          {"type":"button","id":"return-help","text":"返回","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dismiss":true}
+        ],
+        "align": "start"
+      }
+    },
+    "routes": {
+      "type": "panel",
+      "background": "#FFFCF5",
+      "borderColor": "#D9CCB8",
+      "padding": 14,
+      "radius": 15,
+      "child": {
+        "type": "column",
+        "gap": 7,
+        "children": [
+          {"type":"label","text":"沿海岩场   /   线路册","color":"#23354B","size":20,"bold":true,"align":"start"},
+          {"type":"label","text":"选线后从起点出发，保留本次最高奖牌。","color":"#655849","size":13,"bold":false,"align":"start"},
+          {"type":"button","id":"route-0","text":["+","V0   晨光壁   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],0]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":0},"dismiss":true,"selected":["==",["state","level"],0],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"route-1","text":["+","V1   迎风棱   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],1]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":1},"dismiss":true,"selected":["==",["state","level"],1],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"route-2","text":["+","V1+   盐粒湾   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],2]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":2},"dismiss":true,"selected":["==",["state","level"],2],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"route-3","text":["+","V2   双峰折线   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],3]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":3},"dismiss":true,"selected":["==",["state","level"],3],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"route-4","text":["+","V2+   悬空桥   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],4]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":4},"dismiss":true,"selected":["==",["state","level"],4],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"route-5","text":["+","V3   沿海公路   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],5]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":5},"dismiss":true,"selected":["==",["state","level"],5],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"route-6","text":["+","V4   雁回头   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],6]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":6},"dismiss":true,"selected":["==",["state","level"],6],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"route-7","text":["+","V5   落日剧场   ·   ",["get",["list","未登顶","铜牌","银牌","金牌"],["get",["state","best"],7]]],"compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"choose","args":{"revision":"$rev","level":7},"dismiss":true,"selected":["==",["state","level"],7],"selectedBackground":"#23354B","selectedColor":"#FBF8EC","selectedBorderColor":"#23354B"},
+          {"type":"button","id":"return-routes","text":"返回","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dismiss":true}
+        ],
+        "align": "start"
+      }
+    },
+    "modes": {
+      "type": "panel",
+      "background": "#FFFCF5",
+      "borderColor": "#D9CCB8",
+      "padding": 14,
+      "radius": 15,
+      "child": {
+        "type": "column",
+        "gap": 9,
+        "children": [
+          {"type":"label","text":["if",["state","practice"],"重新开始比赛？","试试领攀员的路线？"],"color":"#23354B","size":19,"bold":true,"align":"start"},
+          {"type":"label","text":["if",["state","practice"],"从起点出发，重新计算体力和奖牌。","从起点出发，按粉色外环指引换手、跟脚和飞抓。体力不限，不计奖牌。"],"color":"#23354B","size":14,"bold":false,"align":"start"},
+          {"type":"grid","columns":2,"minWidth":88,"children":[{"type":"button","id":"cancel-mode","text":"返回","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dismiss":true},{"type":"button","id":"practice","text":"开始","compact":true,"size":14,"color":"#FFFCF5","background":"#994227","borderColor":"#994227","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"practice","args":{"revision":"$rev"},"enabled":true,"dismiss":true}],"gap":7,"align":"center"}
+        ],
+        "align": "start"
+      }
+    },
+    "reset": {
+      "type": "panel",
+      "background": "#FFFCF5",
+      "borderColor": "#D9CCB8",
+      "padding": 14,
+      "radius": 15,
+      "child": {
+        "type": "column",
+        "gap": 9,
+        "children": [
+          {"type":"label","text":"从起点重攀？","color":"#23354B","size":19,"bold":true,"align":"start"},
+          {"type":"label","text":"当前线路进度会重置，已拿到的奖牌不变。","color":"#23354B","size":14,"bold":false,"align":"start"},
+          {"type":"grid","columns":2,"minWidth":88,"children":[{"type":"button","id":"cancel","text":"返回","compact":true,"size":14,"color":"#23354B","background":"#FFFCF5","borderColor":"#D9CCB8","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"dismiss":true},{"type":"button","id":"retry","text":"重攀","compact":true,"size":14,"color":"#FFFCF5","background":"#994227","borderColor":"#994227","disabledColor":"#837766","disabledBackground":"#EBE5DC","bold":true,"radius":9,"action":"retry","args":{"revision":"$rev"},"enabled":true,"dismiss":true}],"gap":7,"align":"center"}
+        ],
+        "align": "start"
+      }
+    }
+  }
+}

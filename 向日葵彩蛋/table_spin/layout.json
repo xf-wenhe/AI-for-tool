@@ -1,0 +1,634 @@
+{
+  "schemaVersion": 3,
+  "id": "table_spin",
+  "title": "弧线乒乓 · 海岸球社",
+  "script": "main.json",
+  "playfield": true,
+  "background": "#09162A",
+  "accent": "#77FAE1",
+  "chrome": "#09162A",
+  "padding": 12,
+  "maxHeight": 780,
+  "start": "main",
+  "pages": {
+    "main": {
+      "type": "split",
+      "children": [
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "canvas",
+              "id": "arena",
+              "size": 41,
+              "rows": 36,
+              "maxSize": 620,
+              "background": "#09213A",
+              "items": ["state","art"],
+              "label": "乒乓球台 · 你在下方，金框提示接球位置"
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "level0",
+                      "text": "入门",
+                      "action": "choose",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"level":0},
+                      "selected": ["==",["state","level"],0],
+                      "selectedBackground": "#255F6B",
+                      "selectedBorderColor": "#77FAE1",
+                      "selectedColor": "#77FAE1"
+                    },
+                    {
+                      "type": "button",
+                      "id": "level1",
+                      "text": "进阶",
+                      "action": "choose",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"level":1},
+                      "selected": ["==",["state","level"],1],
+                      "selectedBackground": "#255F6B",
+                      "selectedBorderColor": "#77FAE1",
+                      "selectedColor": "#77FAE1"
+                    },
+                    {
+                      "type": "button",
+                      "id": "level2",
+                      "text": "大师",
+                      "action": "choose",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"level":2},
+                      "selected": ["==",["state","level"],2],
+                      "selectedBackground": "#255F6B",
+                      "selectedBorderColor": "#77FAE1",
+                      "selectedColor": "#77FAE1"
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 3,
+                  "minWidth": 65
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "start",
+                      "text": "抢五对决",
+                      "action": "start",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#0B2339",
+                      "background": "#77FAE1",
+                      "borderColor": "#77FAE1",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"kind":"duel","manual":false}
+                    },
+                    {
+                      "type": "button",
+                      "id": "cup",
+                      "text": "三站海岸杯",
+                      "action": "start",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"kind":"cup","manual":false}
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 65
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "drill",
+                      "text": "六球打靶",
+                      "action": "start",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"kind":"drill","manual":false}
+                    },
+                    {
+                      "type": "button",
+                      "id": "slow",
+                      "text": "分解练习",
+                      "action": "start",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"kind":"drill","manual":true}
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 65
+                }
+              ],
+              "gap": 6,
+              "visible": ["==",["state","mode"],"ready"]
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "button",
+                  "id": "pause",
+                  "text": "暂停比赛",
+                  "action": "pause",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#F5FEFF",
+                  "background": "#173555",
+                  "borderColor": "#335572",
+                  "radius": 9,
+                  "bold": true
+                }
+              ],
+              "gap": 6,
+              "visible": ["state","running"]
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "resume",
+                      "text": "继续比赛",
+                      "action": "resume",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#0B2339",
+                      "background": "#77FAE1",
+                      "borderColor": "#77FAE1",
+                      "radius": 9,
+                      "bold": true
+                    },
+                    {
+                      "type": "button",
+                      "id": "home-p",
+                      "text": "返回球社",
+                      "action": "home",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 65
+                }
+              ],
+              "gap": 6,
+              "visible": ["==",["state","mode"],"paused"]
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "next",
+                      "text": "下一球",
+                      "action": "next",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#0B2339",
+                      "background": "#77FAE1",
+                      "borderColor": "#77FAE1",
+                      "radius": 9,
+                      "bold": true
+                    },
+                    {
+                      "type": "button",
+                      "id": "home-pnt",
+                      "text": "返回球社",
+                      "action": "home",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 65
+                }
+              ],
+              "gap": 6,
+              "visible": ["==",["state","mode"],"point"]
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "again",
+                      "text": [
+                        "if",
+                        ["&&",["==",["state","mode"],"won"],["==",["state","kind"],"cup"]],
+                        "晋级下一站",
+                        ["if",["==",["state","mode"],"cupDone"],"重新挑战","再来一局"]
+                      ],
+                      "action": ["if",["&&",["==",["state","mode"],"won"],["==",["state","kind"],"cup"]],"next","again"],
+                      "compact": true,
+                      "size": 14,
+                      "color": "#0B2339",
+                      "background": "#77FAE1",
+                      "borderColor": "#77FAE1",
+                      "radius": 9,
+                      "bold": true
+                    },
+                    {
+                      "type": "button",
+                      "id": "home-e",
+                      "text": "返回球社",
+                      "action": "home",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 65
+                }
+              ],
+              "gap": 6,
+              "visible": [
+                "||",
+                ["==",["state","mode"],"won"],
+                ["==",["state","mode"],"lost"],
+                ["==",["state","mode"],"cupDone"],
+                ["==",["state","mode"],"drillEnd"]
+              ]
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "move0",
+                      "text": "左移",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":-1,"style":0}
+                    },
+                    {
+                      "type": "button",
+                      "id": "move1",
+                      "text": "等待",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":0,"style":0}
+                    },
+                    {
+                      "type": "button",
+                      "id": "move2",
+                      "text": "右移",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#173555",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":1,"style":0}
+                    },
+                    {
+                      "type": "button",
+                      "id": "drive0",
+                      "text": "左拉",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#116762",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":-1,"style":1}
+                    },
+                    {
+                      "type": "button",
+                      "id": "drive1",
+                      "text": "中拉",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#116762",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":0,"style":1}
+                    },
+                    {
+                      "type": "button",
+                      "id": "drive2",
+                      "text": "右拉",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#116762",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":1,"style":1}
+                    },
+                    {
+                      "type": "button",
+                      "id": "slice0",
+                      "text": "左削",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#314E8A",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":-1,"style":-1}
+                    },
+                    {
+                      "type": "button",
+                      "id": "slice1",
+                      "text": "中削",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#314E8A",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":0,"style":-1}
+                    },
+                    {
+                      "type": "button",
+                      "id": "slice2",
+                      "text": "右削",
+                      "action": "step",
+                      "compact": true,
+                      "size": 14,
+                      "color": "#F5FEFF",
+                      "background": "#314E8A",
+                      "borderColor": "#335572",
+                      "radius": 9,
+                      "bold": true,
+                      "args": {"d":1,"style":-1}
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 3,
+                  "minWidth": 65
+                },
+                {
+                  "type": "button",
+                  "id": "home-step",
+                  "text": "返回球社",
+                  "action": "home",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#F5FEFF",
+                  "background": "#173555",
+                  "borderColor": "#335572",
+                  "radius": 9,
+                  "bold": true
+                }
+              ],
+              "gap": 6,
+              "visible": ["&&",["==",["state","mode"],"run"],["state","manual"]]
+            }
+          ],
+          "gap": 3
+        },
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "panel",
+              "background": "#142740",
+              "highlight": "#152E4B",
+              "borderColor": "#2D4562",
+              "radius": 14,
+              "padding": 13,
+              "child": {
+                "type": "column",
+                "children": [
+                  {"type":"label","text":"COAST    /    01","size":12,"color":"#77FAE1","bold":true},
+                  {"type":"label","text":"弧线乒乓","size":23,"color":"#F5FEFF","bold":true},
+                  {
+                    "type": "label",
+                    "text": [
+                      "if",
+                      ["==",["state","kind"],"drill"],
+                      ["if",["state","manual"],"分解练习 · 点击推进 4 帧","六球打靶 · 键盘练习"],
+                      ["if",["==",["state","kind"],"cup"],["+","海岸杯  /  第 ",["str",["+",["state","level"],1]]," 站"],"抢五对决"]
+                    ],
+                    "size": 15,
+                    "color": "#FFDC6C",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": [
+                      "if",
+                      ["==",["state","kind"],"drill"],
+                      "看上半台圆靶，接球那一刻按对应方向。中靶请松开方向。",
+                      ["get",["list","阿树 · 新手  /  前两拍对准球可自动挡","千夏 · 灵活  /  见你站偏就变线","黑川 · 速攻  /  预判快，擅长防守"],["state","level"]]
+                    ],
+                    "size": 13,
+                    "color": "#A8C4D7",
+                    "bold": false
+                  },
+                  {
+                    "type": "label",
+                    "text": [
+                      "if",
+                      ["==",["state","mode"],"ready"],
+                      "抢五，平分后须领先两分，7 分封顶。海岸杯需连闯三站。",
+                      [
+                        "if",
+                        ["==",["state","kind"],"drill"],
+                        ["+","命中  ",["str",["state","p"]],"   /   ",["str",["state","round"]],"    ·    共 6 球"],
+                        [
+                          "+",
+                          "你  ",
+                          ["+",["str",["state","p"]],"  :  ",["str",["state","cpu"]]],
+                          "  ",
+                          ["get",["list","阿树","千夏","黑川"],["state","level"]]
+                        ]
+                      ]
+                    ],
+                    "size": 14,
+                    "color": "#F5FEFF",
+                    "bold": true
+                  }
+                ],
+                "gap": 7
+              }
+            },
+            {
+              "type": "panel",
+              "background": "#142740",
+              "highlight": "#152E4B",
+              "borderColor": "#2D4562",
+              "radius": 14,
+              "padding": 13,
+              "child": {
+                "type": "column",
+                "children": [
+                  {"type":"label","text":"HOW TO PLAY","size":12,"color":"#77FAE1","bold":true},
+                  {
+                    "type": "label",
+                    "text": ["if",["state","manual"],"每次按键推进 4 帧。先左移或右移，点「等待」原地等球。","A / D 或左右键移动。等金框亮起再挥拍。"],
+                    "size": 14,
+                    "color": "#F5FEFF",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": ["if",["state","manual"],"接球时点左拉、中拉、右拉选落区；削球也能打靶。","击球瞬间按左或右打斜线，松开回中。空格上旋快攻，X 下旋削切。"],
+                    "size": 13,
+                    "color": "#A8C4D7",
+                    "bold": false
+                  },
+                  {
+                    "type": "label",
+                    "text": ["if",["==",["state","kind"],"drill"],"正中金框，在末段挥拍。上旋用削，下旋用拉，逆旋回击更强。","重复落区会被预判。左右变线消耗对手体力，再逆旋回击。"],
+                    "size": 13,
+                    "color": "#FFDC6C",
+                    "bold": false
+                  }
+                ],
+                "gap": 7
+              }
+            },
+            {
+              "type": "panel",
+              "background": "#142740",
+              "highlight": "#152E4B",
+              "borderColor": "#2D4562",
+              "radius": 14,
+              "padding": 13,
+              "child": {
+                "type": "column",
+                "children": [
+                  {"type":"label","text":"SESSION    /    本次","size":12,"color":"#77FAE1","bold":true},
+                  {
+                    "type": "label",
+                    "text": ["+","最佳连拍  ",["str",["state","best"]],"     胜场  ",["str",["state","record"]]],
+                    "size": 14,
+                    "color": "#F5FEFF",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": ["+","本局甜点  ",["str",["state","perfect"]],"     练习最佳  ",["str",["state","drillBest"]]," / 6"],
+                    "size": 13,
+                    "color": "#A8C4D7",
+                    "bold": false
+                  },
+                  {
+                    "type": "label",
+                    "text": [
+                      "if",
+                      ["==",["state","kind"],"drill"],
+                      "打中圆靶所在的纵向色带即可。",
+                      ["+","上旋得分  ",["str",["state","topWins"]],"     削切得分  ",["str",["state","cutWins"]]]
+                    ],
+                    "size": 13,
+                    "color": "#A8C4D7",
+                    "bold": false
+                  }
+                ],
+                "gap": 7
+              }
+            }
+          ],
+          "gap": 7
+        }
+      ],
+      "gap": 13,
+      "sideWidth": 257,
+      "breakpoint": 710
+    }
+  }
+}

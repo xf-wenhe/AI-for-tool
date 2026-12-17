@@ -1,0 +1,495 @@
+{
+  "version": 1,
+  "state": {"active":0,"files":[],"art":[],"response":-1,"mx":[2,2,4,4],"my":[4,1,1,3]},
+  "handlers": {
+    "init": [
+      ["set","active",0],
+      ["set","files",["list",["call","fresh",0],["call","fresh",1]]],
+      ["set","response",-1],
+      ["call","draw"]
+    ],
+    "browse": [
+      ["set","active",["arg","index"]],
+      ["call","draw"]
+    ],
+    "reset": [
+      ["put",["state","files"],["state","active"],["call","fresh",["state","active"]]],
+      ["set","response",-1],
+      ["call","draw"]
+    ],
+    "read": [
+      ["let","file",["get",["state","files"],["state","active"]]],
+      ["put",["var","file"],"page",["arg","index"]],
+      ["put",["get",["var","file"],"seen"],["arg","index"],true],
+      ["put",["var","file"],"remark",""]
+    ],
+    "pin": [
+      ["let","file",["get",["state","files"],["state","active"]]],
+      ["if",["!",["get",["var","file"],"paired"]],[
+        ["put",["var","file"],"pinned",["if",["==",["get",["var","file"],"page"],["get",["var","file"],"pinned"]],-1,["get",["var","file"],"page"]]],
+        ["put",["var","file"],"remark",""]
+      ]]
+    ],
+    "compare": [
+      ["let","file",["get",["state","files"],["state","active"]]],
+      ["let","a",["min",["get",["var","file"],"page"],["get",["var","file"],"pinned"]]],
+      ["let","b",["max",["get",["var","file"],"page"],["get",["var","file"],"pinned"]]],
+      ["if",["||",["get",["var","file"],"paired"],["<",["var","a"],0],["==",["var","a"],["var","b"]]],[["return"]]],
+      ["let","pair",["+",["*",["var","a"],10],["var","b"]]],
+      ["if",["==",["var","pair"],["if",["==",["state","active"],0],14,23]],[
+        ["put",["var","file"],"paired",true],
+        ["put",["var","file"],"remark",""],
+        ["put",["var","file"],"pinned",-1],
+        ["return"]
+      ]],
+      ["put",["var","file"],"errors",["+",["get",["var","file"],"errors"],1]],
+      [
+        "put",
+        ["var","file"],
+        "remark",
+        [
+          "get",
+          [
+            "if",
+            ["==",["state","active"],0],
+            [
+              "map",
+              "1",
+              "你听见了小名，但声音从哪儿传来？门卫说的是发声地点。",
+              "2",
+              "验票时听见人声，与后来取出断带并不冲突。",
+              "3",
+              "你听见的那句话，不等于磁带的开头。",
+              "4",
+              "你没有看见喊话的人，更没看见话筒。",
+              "5",
+              "你听到了人声。她记住的却是人声后面的动静。",
+              "12",
+              "有磁带，不等于当时放了磁带。门卫说他看见了什么？",
+              "13",
+              "有人给旧带子做过标记，也可以同时有人在塔上值班。",
+              "15",
+              "两个人讲的未必是同一个晚上。找能否定「现喊」的物件。",
+              "23",
+              "一张写顺序的纸，正好能帮你接这四段带子。",
+              "24",
+              "一台在室内，一件原来在塔里。谁提到过它们？",
+              "25",
+              "磁带今天断的，录音师七年前就听过了。",
+              "34",
+              "剪辑单说的是声音先后，封条说的是物件去向。",
+              "35",
+              "两条顺序可以同时满足。把它们合起来试试。",
+              "45",
+              "录音师说起的是七年前的话，不受这张封条限制。"
+            ],
+            [
+              "map",
+              "1",
+              "同一时刻，岸灯和窗都能闪。巧合，还是同一束光？",
+              "2",
+              "亮了三下是两人都同意的部分。不同的是光源。",
+              "3",
+              "你只说窗亮了，没说是谁拉的灯。",
+              "4",
+              "有反光镜，就有可能让屋外的光进窗。",
+              "5",
+              "镜头留下的三道光和你数的一致。",
+              "12",
+              "两盏灯可以同时亮。有人能证明其中一盏根本不在吗？",
+              "13",
+              "吊灯是相馆的，岸灯是码头的，分开记。",
+              "14",
+              "岸灯向东，正对第一块镜。试试能把光送到哪儿。",
+              "15",
+              "玻璃上的小豁口，底片也许拍进去了。",
+              "24",
+              "镜片不妨碍拉灯绳。查吊灯本身。",
+              "25",
+              "相片只记录亮光，不能直接证明有人拉灯。",
+              "34",
+              "四块镜子不在借出清单里。",
+              "35",
+              "借走了吊灯，屋外的光还是照得进去。",
+              "45",
+              "一张记录光路，一张记录亮窗，两张都能是真的。"
+            ]
+          ],
+          ["str",["var","pair"]]
+        ]
+      ]
+    ],
+    "part": [
+      ["call","move",["arg","index"]]
+    ],
+    "inspect": [
+      ["if",["==",["state","active"],0],[["if",[">=",["arg","y"],10],[["call","move",["~/",["arg","x"],4]]]],["return"]]],
+      ["for","i",0,4,[
+        ["if",["&&",["==",["arg","x"],["get",["state","mx"],["var","i"]]],["==",["arg","y"],["get",["state","my"],["var","i"]]]],[
+          ["call","move",["var","i"]],
+          ["return"]
+        ]]
+      ]]
+    ],
+    "undo": [
+      ["let","file",["get",["state","files"],["state","active"]]],
+      ["if",["||",["get",["var","file"],"done"],["get",["var","file"],"restored"]],[["return"]]],
+      ["if",[">=",["get",["var","file"],"picked"],0],[
+        ["put",["var","file"],"picked",-1]
+      ],[
+        ["if",[">=",["len",["get",["var","file"],"history"]],1],[
+          ["put",["var","file"],"parts",["pop",["get",["var","file"],"history"]]],
+          ["put",["var","file"],"steps",["-",["get",["var","file"],"steps"],1]]
+        ]]
+      ]],
+      ["call","draw"]
+    ],
+    "hint": [
+      ["let","file",["get",["state","files"],["state","active"]]],
+      ["if",["get",["var","file"],"done"],[["return"]]],
+      ["let","stage",["call","stage",["var","file"]]],
+      ["let","prev",["get",["get",["var","file"],"hints"],["var","stage"]]],
+      ["if",["<",["var","prev"],3],[
+        ["put",["get",["var","file"],"hints"],["var","stage"],["+",["var","prev"],1]],
+        ["put",["var","file"],"used",["+",["get",["var","file"],"used"],1]]
+      ]]
+    ],
+    "answer": [
+      ["let","file",["get",["state","files"],["state","active"]]],
+      ["if",["||",["get",["var","file"],"done"],["!",["get",["var","file"],"paired"]],["!",["get",["var","file"],"restored"]]],[["return"]]],
+      ["put",["var","file"],"answer",["arg","index"]],
+      ["if",["==",["arg","index"],["if",["==",["state","active"],0],1,2]],[
+        ["put",["var","file"],"done",true]
+      ],[
+        ["put",["var","file"],"errors",["+",["get",["var","file"],"errors"],1]]
+      ]]
+    ],
+    "reply": [
+      ["if",["&&",["get",["get",["state","files"],0],"done"],["get",["get",["state","files"],1],"done"]],[["set","response",["arg","index"]]]]
+    ]
+  },
+  "functions": {
+    "fresh": {
+      "params": ["number"],
+      "body": [
+        [
+          "return",
+          [
+            "map",
+            "page",
+            0,
+            "seen",
+            ["list",true,false,false,false,false,false],
+            "pinned",
+            -1,
+            "paired",
+            false,
+            "remark",
+            "",
+            "parts",
+            ["if",["==",["var","number"],0],["list",0,1,2,3],["list",1,1,0,0]],
+            "picked",
+            -1,
+            "history",
+            ["list"],
+            "steps",
+            0,
+            "restored",
+            false,
+            "answer",
+            -1,
+            "done",
+            false,
+            "hints",
+            ["list",0,0,0],
+            "used",
+            0,
+            "errors",
+            0
+          ]
+        ]
+      ]
+    },
+    "stage": {"params":["file"],"body":[["return",["if",["!",["get",["var","file"],"paired"]],0,["if",["!",["get",["var","file"],"restored"]],1,2]]]]},
+    "move": {
+      "params": ["index"],
+      "body": [
+        ["let","file",["get",["state","files"],["state","active"]]],
+        ["if",["||",["get",["var","file"],"done"],["get",["var","file"],"restored"]],[["return"]]],
+        ["let","parts",["get",["var","file"],"parts"]],
+        ["let","k",["get",["var","file"],"picked"]],
+        ["if",["&&",["==",["state","active"],0],["||",["<",["var","k"],0],["==",["var","k"],["var","index"]]]],[
+          ["put",["var","file"],"picked",["if",["==",["var","k"],["var","index"]],-1,["var","index"]]],
+          ["call","draw"],
+          ["return"]
+        ]],
+        ["if",["==",["len",["get",["var","file"],"history"]],12],[
+          ["let","next",["list"]],
+          ["for","i",1,12,[["push",["var","next"],["get",["get",["var","file"],"history"],["var","i"]]]]],
+          ["put",["var","file"],"history",["var","next"]]
+        ]],
+        [
+          "push",
+          ["get",["var","file"],"history"],
+          ["list",["get",["var","parts"],0],["get",["var","parts"],1],["get",["var","parts"],2],["get",["var","parts"],3]]
+        ],
+        ["put",["var","file"],"steps",["+",["get",["var","file"],"steps"],1]],
+        ["if",["==",["state","active"],0],[
+          ["let","swap",["get",["var","parts"],["var","k"]]],
+          ["put",["var","parts"],["var","k"],["get",["var","parts"],["var","index"]]],
+          ["put",["var","parts"],["var","index"],["var","swap"]],
+          ["put",["var","file"],"picked",-1],
+          [
+            "put",
+            ["var","file"],
+            "restored",
+            [
+              "&&",
+              ["==",["get",["var","parts"],0],2],
+              ["==",["get",["var","parts"],1],0],
+              ["==",["get",["var","parts"],2],3],
+              ["==",["get",["var","parts"],3],1]
+            ]
+          ]
+        ],[
+          ["put",["var","parts"],["var","index"],["-",1,["get",["var","parts"],["var","index"]]]]
+        ]],
+        ["call","draw"]
+      ]
+    },
+    "draw": {
+      "params": [],
+      "body": [
+        ["set","art",["list"]],
+        ["let","file",["get",["state","files"],["state","active"]]],
+        ["if",["==",["state","active"],0],[
+          ["call","tape",["get",["var","file"],"parts"],["get",["var","file"],"picked"],["get",["var","file"],"restored"]]
+        ],[
+          ["call","optics",["var","file"]]
+        ]]
+      ]
+    },
+    "line": {
+      "params": ["x","y","a","b","w","color"],
+      "body": [
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["var","x"],"y",["var","y"],"x2",["var","a"],"y2",["var","b"],"width",["var","w"],"color",["var","color"]]
+        ]
+      ]
+    },
+    "rect": {
+      "params": ["x","y","w","h","color"],
+      "body": [
+        ["push",["state","art"],["map","type","rect","x",["var","x"],"y",["var","y"],"w",["var","w"],"h",["var","h"],"color",["var","color"]]]
+      ]
+    },
+    "circle": {
+      "params": ["x","y","r","color"],
+      "body": [
+        ["push",["state","art"],["map","type","circle","x",["var","x"],"y",["var","y"],"r",["var","r"],"color",["var","color"]]]
+      ]
+    },
+    "letter": {
+      "params": ["x","y","text","size","color"],
+      "body": [
+        [
+          "push",
+          ["state","art"],
+          ["map","type","text","x",["var","x"],"y",["var","y"],"text",["var","text"],"fontSize",["var","size"],"color",["var","color"]]
+        ]
+      ]
+    },
+    "reel": {
+      "params": ["cx","r","angle"],
+      "body": [
+        ["call","circle",["var","cx"],5.15,3.22,"#0F1B23"],
+        ["call","circle",["var","cx"],4.96,3.17,"#526D75"],
+        ["call","circle",["var","cx"],4.96,3.04,"#F9E7BF"],
+        ["call","circle",["var","cx"],4.96,2.92,"#49616A"],
+        ["call","circle",["var","cx"],4.96,["var","r"],"#5B3D2A"],
+        ["call","circle",["var","cx"],4.96,1.48,"#ECAC66"],
+        ["for","j",0,3,[
+          ["let","q",["%",["+",["var","j"],["var","angle"]],3]],
+          ["let","x",["+",["var","cx"],["get",["list",-1.57,1.57,0],["var","q"]]]],
+          ["let","y",["+",4.96,["*",["if",["==",["var","angle"],0],1,-1],["get",["list",-0.9,-0.9,1.8],["var","q"]]]]],
+          ["call","circle",["var","x"],["var","y"],0.72,"#F9E7BF"],
+          ["call","circle",["var","x"],["var","y"],0.6,"#11262F"]
+        ]],
+        ["call","circle",["var","cx"],4.96,0.86,"#F9E7BF"],
+        ["call","circle",["var","cx"],4.96,0.63,"#355261"],
+        ["call","circle",["var","cx"],4.96,0.35,"#0F1B23"],
+        ["call","line",["-",["var","cx"],0.22],4.96,["+",["var","cx"],0.22],4.96,0.1,"#9EB4B4"]
+      ]
+    },
+    "tape": {
+      "params": ["parts","k","ok"],
+      "body": [
+        ["call","rect",-0.65,-0.65,16.3,16.3,"#355261"],
+        ["call","rect",-0.65,-0.65,16.3,1.87,"#11262F"],
+        ["call","letter",3.28,0.29,"PORT  /  07",0.94,"#F9E7BF"],
+        ["call","letter",11.4,0.31,["if",["var","ok"],"PLAY","SPLICE"],0.87,["if",["var","ok"],"#8CE5BA","#ECAC66"]],
+        ["call","circle",14.16,0.31,0.3,["if",["var","ok"],"#8CE5BA","#FF8759"]],
+        ["call","rect",0.1,1.33,14.8,8.7,"#11262F"],
+        ["call","reel",3.72,2.67,0],
+        ["call","reel",11.28,2.05,1],
+        ["call","line",0.62,5.28,1.45,9.16,0.13,"#ECAC66"],
+        ["call","line",14.38,5.28,13.55,9.16,0.13,"#ECAC66"],
+        ["call","line",1.45,9.16,13.55,9.16,0.13,"#ECAC66"],
+        ["call","rect",4.15,8.54,6.7,1.17,"#526D75"],
+        ["call","rect",4.44,8.65,6.1,0.94,"#0F1B23"],
+        ["for","j",0,14,[
+          [
+            "call",
+            "rect",
+            ["+",4.58,["*",["var","j"],0.43]],
+            8.83,
+            0.24,
+            0.6,
+            ["if",["<",["var","j"],8],"#8CE5BA",["if",["<",["var","j"],11],"#ECAC66","#FF8759"]]
+          ]
+        ]],
+        ["for","j",0,2,[
+          ["let","x",["+",1.58,["*",["var","j"],11.84]]],
+          ["call","circle",["var","x"],8.61,0.68,"#0F1B23"],
+          ["call","circle",["var","x"],8.61,0.55,"#F9E7BF"],
+          ["call","circle",["var","x"],8.61,0.29,"#526D75"]
+        ]],
+        ["for","i",0,4,[
+          ["let","x",["+",-0.34,["*",4,["var","i"]]]],
+          ["let","n",["get",["var","parts"],["var","i"]]],
+          ["let","highlight",["==",["var","i"],["var","k"]]],
+          ["let","ink",["if",["var","highlight"],"#11262F",["if",["var","ok"],"#8CE5BA","#F9E7BF"]]],
+          ["call","rect",["var","x"],10.33,3.68,4.93,["if",["var","highlight"],"#ECAC66","#0F1B23"]],
+          ["call","letter",["+",["var","x"],1.84],11.19,["+","0",["str",["+",["var","i"],1]]],0.86,["if",["var","highlight"],"#11262F","#ECAC66"]],
+          ["for","j",0,8,[
+            [
+              "let",
+              "h",
+              [
+                "*",
+                0.1,
+                [
+                  "get",
+                  ["get",["list",["list",4,8,3,8,4,5,7,3],["list",2,4,7,8,8,8,6,2],["list",6,8,5,2,7,5,2,1],["list",1,8,4,2,8,4,2,1]],["var","n"]],
+                  ["var","j"]
+                ]
+              ]
+            ],
+            ["let","z",["+",["var","x"],0.43,["*",0.4,["var","j"]]]],
+            ["call","line",["var","z"],["-",12.87,["var","h"]],["var","z"],["+",12.87,["var","h"]],0.21,["var","ink"]]
+          ]],
+          ["call","letter",["+",["var","x"],1.84],14.42,["get",["list","RAIN","HORN","GULL","BELL"],["var","n"]],0.84,["var","ink"]]
+        ]]
+      ]
+    },
+    "harbor": {
+      "params": [],
+      "body": [
+        ["call","rect",-0.65,-0.65,7.3,7.3,"#11262F"],
+        ["call","rect",-0.65,4.59,7.3,2.1,"#1E424D"],
+        ["call","circle",0.25,0.36,0.52,"#F7CD8B"],
+        ["call","circle",0.43,0.21,0.47,"#11262F"],
+        ["for","i",0,16,[["call","circle",["-",["*",0.43,["var","i"]],0.26],["-",["*",0.06,["%",["*",["var","i"],7],13]],0.38],0.025,"#B5D6CB"]]],
+        ["for","i",0,7,[
+          ["call","line",["var","i"],0.51,["var","i"],4.51,0.015,"#304C58"],
+          ["let","h",["+",0.38,["*",0.23,["%",["*",3,["var","i"]],5]]]],
+          ["call","rect",["-",["var","i"],0.39],["-",6.7,["var","h"]],0.84,["var","h"],"#0C232D"],
+          ["call","rect",["-",["var","i"],0.21],["-",6.88,["var","h"]],0.13,0.1,"#ECAC66"]
+        ]],
+        ["for","i",0,5,[["call","line",-0.46,["+",0.51,["var","i"]],6.46,["+",0.51,["var","i"]],0.015,"#304C58"]]],
+        ["call","rect",5.53,1.9,1,2.66,"#355261"],
+        ["call","rect",5.5,1.88,1.13,0.12,"#526D75"],
+        ["call","letter",6,2.33,"4F",0.38,"#F9E7BF"],
+        ["call","rect",-0.3,4,0.6,0.55,"#CB7959"],
+        ["call","rect",-0.41,3.56,0.82,0.12,"#F9E7BF"],
+        ["call","letter",0.08,4.93,"岸灯",0.35,"#F9E7BF"],
+        ["for","j",0,7,[
+          [
+            "call",
+            "line",
+            ["-",["var","j"],0.35],
+            ["+",5.24,["*",0.12,["%",["var","j"],3]]],
+            ["+",["var","j"],0.16],
+            ["+",5.24,["*",0.12,["%",["var","j"],3]]],
+            0.045,
+            "#526D75"
+          ]
+        ]]
+      ]
+    },
+    "beam": {
+      "params": ["x","y","a","b"],
+      "body": [
+        ["call","line",["var","x"],["var","y"],["var","a"],["var","b"],0.22,"#44FFB858"],
+        ["call","line",["var","x"],["var","y"],["var","a"],["var","b"],0.072,"#FEE385"]
+      ]
+    },
+    "optics": {
+      "params": ["file"],
+      "body": [
+        ["call","harbor"],
+        ["let","parts",["get",["var","file"],"parts"]],
+        ["let","x",0],
+        ["let","y",4],
+        ["let","dx",1],
+        ["let","dy",0],
+        ["let","path","岸灯"],
+        ["let","cx",["var","x"]],
+        ["let","cy",["var","y"]],
+        ["let","ok",false],
+        ["for","n",0,18,[
+          ["let","x",["+",["var","x"],["var","dx"]]],
+          ["let","y",["+",["var","y"],["var","dy"]]],
+          ["if",["&&",["==",["var","x"],6],["==",["var","y"],3]],[["let","ok",true],["break"]]],
+          ["if",["||",["<",["var","x"],0],["<",["var","y"],0],[">=",["var","x"],7],[">=",["var","y"],7]],[
+            ["let","x",["-",["var","x"],["*",0.52,["var","dx"]]]],
+            ["let","y",["-",["var","y"],["*",0.52,["var","dy"]]]],
+            ["break"]
+          ]],
+          ["for","i",0,4,[
+            ["if",["&&",["==",["var","x"],["get",["state","mx"],["var","i"]]],["==",["var","y"],["get",["state","my"],["var","i"]]]],[
+              ["call","beam",["var","cx"],["var","cy"],["var","x"],["var","y"]],
+              ["let","cx",["var","x"]],
+              ["let","cy",["var","y"]],
+              ["let","path",["+",["var","path"]," → ",["str",["+",["var","i"],1]]]],
+              ["let","dir",["if",["==",["get",["var","parts"],["var","i"]],1],1,-1]],
+              ["let","hold",["var","dx"]],
+              ["let","dx",["*",["var","dy"],["var","dir"]]],
+              ["let","dy",["*",["var","hold"],["var","dir"]]],
+              ["break"]
+            ]]
+          ]]
+        ]],
+        ["call","beam",["var","cx"],["var","cy"],["var","x"],["var","y"]],
+        ["put",["var","file"],"restored",["var","ok"]],
+        [
+          "put",
+          ["var","file"],
+          "path",
+          [
+            "+",
+            ["var","path"],
+            ["if",["var","ok"]," → 4F",["if",["<",["var","x"],0]," → 西",["if",[">=",["var","x"],6.1]," → 东",["if",["<",["var","y"],0]," → 北"," → 南"]]]]
+          ]
+        ],
+        ["for","i",0,4,[
+          ["let","x",["get",["state","mx"],["var","i"]]],
+          ["let","y",["get",["state","my"],["var","i"]]],
+          ["let","m",["if",["==",["get",["var","parts"],["var","i"]],1],0.28,-0.28]],
+          ["call","circle",["var","x"],["var","y"],0.451,"#86A9AF"],
+          ["call","circle",["var","x"],["var","y"],0.413,"#355261"],
+          ["call","line",["-",["var","x"],0.28],["-",["var","y"],["var","m"]],["+",["var","x"],0.28],["+",["var","y"],["var","m"]],0.156,"#B9F6F1"],
+          ["call","circle",["+",["var","x"],0.38],["-",["var","y"],0.38],0.238,"#F6C486"],
+          ["call","letter",["+",["var","x"],0.38],["-",["var","y"],0.38],["str",["+",["var","i"],1]],0.353,"#11262F"]
+        ]],
+        ["call","circle",0,4,0.28,"#ECAC66"],
+        ["call","circle",0,4,0.145,"#F9E7BF"],
+        ["call","rect",5.66,2.63,0.69,0.74,["if",["var","ok"],"#F9E7BF","#526D75"]],
+        ["call","line",6,2.63,6,3.38,0.065,"#11262F"],
+        ["call","line",5.66,3,6.35,3,0.065,"#11262F"]
+      ]
+    }
+  }
+}

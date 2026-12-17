@@ -1,0 +1,819 @@
+{
+  "version": 1,
+  "state": {
+    "course": 0,
+    "courses": [
+      {"name":"临港序曲","way":[0,1,0,2,3,1,0,2,3],"type":0,"initial":20,"offset":[0,1,3,5],"handicap":3},
+      {"name":"风向倒影","way":[5,2,1,5,4,0,3,4,2,1,5,3],"type":1,"initial":19,"offset":[0,2,3,4],"handicap":2},
+      {"name":"赤道追逐","way":[3,2,1,0,2,4,5,1,3,1,4,2],"type":0,"initial":25,"offset":[0,5,8,12],"handicap":1},
+      {"name":"末位铃声","way":[0,5,1,4,2,0,1,3,2,1,4,0,5,3,1],"type":2,"initial":25,"offset":[0,1,3,5],"handicap":1},
+      {"name":"蓝调大师","way":[4,2,1,5,3,1,2,0,4,1,5,2,3,1,5,0],"type":1,"initial":26,"offset":[0,2,4,6],"handicap":0}
+    ],
+    "lane": 1,
+    "riders": [],
+    "history": [],
+    "record": [0,0,0,0,0],
+    "names": ["你","岚","鹭","烈"],
+    "turn": 0,
+    "done": false,
+    "won": false,
+    "rank": 4,
+    "art": []
+  },
+  "handlers": {
+    "init": [["call","setup"]],
+    "restart": [["call","setup"]],
+    "undo": [["call","undo"]],
+    "ride": [["call","step",["arg","g"]]],
+    "choose": [["if",["&&",[">=",["arg","index"],0],["<=",["arg","index"],4],["==",["arg","index"],["floor",["arg","index"]]]],[["set","course",["arg","index"]],["call","setup"]]]],
+    "lane": [
+      [
+        "if",
+        [
+          "&&",
+          ["!",["state","done"]],
+          ["&&",[">=",["arg","lane"],0],["<=",["arg","lane"],2],["==",["arg","lane"],["floor",["arg","lane"]]]],
+          ["<=",["abs",["-",["arg","lane"],["get",["get",["state","riders"],0],"l"]]],1]
+        ],
+        [["set","lane",["arg","lane"]],["call","preview"],["call","draw"]]
+      ]
+    ]
+  },
+  "functions": {
+    "setup": {
+      "params": [],
+      "body": [
+        ["set","history",["list"]],
+        ["set","riders",["list"]],
+        ["set","turn",0],
+        ["set","lane",1],
+        ["set","won",false],
+        ["set","done",false],
+        [
+          "for",
+          "i",
+          0,
+          4,
+          [
+            [
+              "push",
+              ["state","riders"],
+              [
+                "map",
+                "e",
+                ["get",["get",["state","courses"],["state","course"]],"initial"],
+                "d",
+                ["get",["get",["get",["state","courses"],["state","course"]],"offset"],["var","i"]],
+                "l",
+                ["get",["list",1,1,0,2],["var","i"]],
+                "g",
+                0,
+                "p",
+                0,
+                "live",
+                1,
+                "id",
+                ["var","i"]
+              ]
+            ]
+          ]
+        ],
+        ["set","last","先选赛道，再点档位。跟轮能省力，逐档提速更快。"],
+        ["call","refresh"]
+      ]
+    },
+    "ahead": {
+      "params": ["p","q","score"],
+      "body": [
+        ["if",["!=",["get",["var","p"],"live"],["get",["var","q"],"live"]],[["return",[">",["get",["var","p"],"live"],["get",["var","q"],"live"]]]]],
+        ["if",["&&",["var","score"],["!=",["get",["var","p"],"p"],["get",["var","q"],"p"]]],[["return",[">",["get",["var","p"],"p"],["get",["var","q"],"p"]]]]],
+        ["if",["!=",["get",["var","p"],"d"],["get",["var","q"],"d"]],[["return",[">",["get",["var","p"],"d"],["get",["var","q"],"d"]]]]],
+        ["if",["!=",["get",["var","p"],"e"],["get",["var","q"],"e"]],[["return",[">",["get",["var","p"],"e"],["get",["var","q"],"e"]]]]],
+        ["if",["!=",["get",["var","p"],"l"],["get",["var","q"],"l"]],[["return",["<",["get",["var","p"],"l"],["get",["var","q"],"l"]]]]],
+        ["if",["!=",["get",["var","p"],"g"],["get",["var","q"],"g"]],[["return",["<",["get",["var","p"],"g"],["get",["var","q"],"g"]]]]],
+        ["if",["!=",["get",["var","p"],"id"],["get",["var","q"],"id"]],[["return",["<",["get",["var","p"],"id"],["get",["var","q"],"id"]]]]],
+        ["return",false]
+      ]
+    },
+    "rank": {
+      "params": ["i","score"],
+      "body": [
+        ["let","rank",1],
+        ["for","j",0,4,[["if",["call","ahead",["get",["state","riders"],["var","j"]],["get",["state","riders"],["var","i"]],["var","score"]],[["let","rank",["+",["var","rank"],1]]]]]],
+        ["return",["var","rank"]]
+      ]
+    },
+    "draft": {
+      "params": ["i","l"],
+      "body": [
+        ["let","shift",["if",["==",["state","wind"],4],-1,["if",["==",["state","wind"],5],1,0]]],
+        [
+          "for",
+          "j",
+          0,
+          4,
+          [
+            [
+              "if",
+              [
+                "&&",
+                ["==",["get",["get",["state","riders"],["var","j"]],"live"],1],
+                [">",["get",["get",["state","riders"],["var","j"]],"d"],["get",["get",["state","riders"],["var","i"]],"d"]],
+                ["<=",["get",["get",["state","riders"],["var","j"]],"d"],["+",["get",["get",["state","riders"],["var","i"]],"d"],8]],
+                ["==",["+",["get",["get",["state","riders"],["var","j"]],"l"],["var","shift"]],["var","l"]]
+              ],
+              [["return",true]]
+            ]
+          ]
+        ],
+        ["return",false]
+      ]
+    },
+    "advance": {
+      "params": ["i","l","g","draft"],
+      "body": [
+        ["let","p",["get",["state","riders"],["var","i"]]],
+        ["let","pace",["get",["list",13,16,19,23],["var","g"]]],
+        ["let","bonus",["if",["==",["var","g"],["+",["get",["var","p"],"g"],1]],2,["if",[">",["var","g"],["+",["get",["var","p"],"g"],1]],-3,["if",["==",["var","g"],3],-2,0]]]],
+        ["let","track",["if",["==",["state","wind"],1],["get",["list",2,0,-1],["var","l"]],["if",["&&",["==",["state","wind"],2],["!",["var","draft"]]],-2,["if",["==",["state","wind"],3],2,0]]]],
+        [
+          "let",
+          "d",
+          [
+            "+",
+            ["get",["var","p"],"d"],
+            ["var","pace"],
+            ["var","bonus"],
+            ["var","track"],
+            ["if",["var","draft"],2,0],
+            ["if",["!=",["get",["var","p"],"l"],["var","l"]],-1,0],
+            ["if",["==",["var","i"],0],0,["-",0,["get",["get",["state","courses"],["state","course"]],"handicap"]]]
+          ]
+        ],
+        ["let","e",["min",32,["+",["get",["var","p"],"e"],["get",["list",3,-1,-4,-8],["var","g"]],["if",["var","draft"],2,0]]]],
+        ["return",["map","e",["var","e"],"d",["var","d"],"g",["var","g"],"l",["var","l"],"p",["get",["var","p"],"p"],"live",1,"id",["var","i"]]]
+      ]
+    },
+    "robot": {
+      "params": ["i"],
+      "body": [
+        ["let","left",["-",["len",["get",["get",["state","courses"],["state","course"]],"way"]],["state","turn"]]],
+        [
+          "let",
+          "sprint",
+          [
+            "||",
+            ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["==",["%",["+",["state","turn"],1],4],0]],
+            ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],2],["||",["==",["+",["state","turn"],1],5],["==",["+",["state","turn"],1],10]]],
+            ["==",["var","left"],1]
+          ]
+        ],
+        ["let","opt",-2000],
+        ["let","best",["get",["state","riders"],["var","i"]]],
+        ["let","weight",["get",["list",0,7,10,8],["var","i"]]],
+        [
+          "let",
+          "pen",
+          [
+            "if",
+            ["var","sprint"],
+            0,
+            [
+              "if",
+              ["==",["var","left"],2],
+              3,
+              [
+                "if",
+                ["&&",["==",["var","i"],2],[">",["get",["get",["state","riders"],["var","i"]],"e"],12]],
+                4,
+                ["if",["<",["get",["get",["state","riders"],["var","i"]],"e"],8],["+",["var","weight"],4],["var","weight"]]
+              ]
+            ]
+          ]
+        ],
+        [
+          "for",
+          "l",
+          ["max",0,["-",["get",["get",["state","riders"],["var","i"]],"l"],1]],
+          ["min",3,["+",["get",["get",["state","riders"],["var","i"]],"l"],2]],
+          [
+            ["let","draft",["call","draft",["var","i"],["var","l"]]],
+            [
+              "for",
+              "g",
+              0,
+              4,
+              [
+                ["let","q",["call","advance",["var","i"],["var","l"],["var","g"],["var","draft"]]],
+                ["if",["<",["get",["var","q"],"e"],0],[["continue"]]],
+                [
+                  "let",
+                  "quality",
+                  [
+                    "+",
+                    ["*",10,["-",["get",["var","q"],"d"],["get",["get",["state","riders"],["var","i"]],"d"]]],
+                    ["*",["var","pen"],["-",["get",["var","q"],"e"],["get",["get",["state","riders"],["var","i"]],"e"]]],
+                    ["if",["&&",["==",["var","i"],2],["==",["%",["state","turn"],4],1]],["*",["var","g"],4],0],
+                    ["if",["&&",["==",["var","i"],3],["==",["var","g"],3],["==",["%",["state","turn"],3],2]],8,0],
+                    ["if",["&&",["==",["var","i"],1],["==",["var","l"],0]],2,0]
+                  ]
+                ],
+                ["if",[">",["var","quality"],["var","opt"]],[["let","opt",["var","quality"]],["let","best",["var","q"]]]]
+              ]
+            ]
+          ]
+        ],
+        ["return",["var","best"]]
+      ]
+    },
+    "step": {
+      "params": ["g"],
+      "body": [
+        ["if",["||",["state","done"],["!",["&&",[">=",["var","g"],0],["<=",["var","g"],3],["==",["var","g"],["floor",["var","g"]]]]]],[["return"]]],
+        ["let","draft",["call","draft",0,["state","lane"]]],
+        ["let","p",["call","advance",0,["state","lane"],["var","g"],["var","draft"]]],
+        ["if",["<",["get",["var","p"],"e"],0],[["return"]]],
+        ["push",["state","history"],["map","riders",["state","riders"],"last",["state","last"],"lane",["state","lane"]]],
+        ["let","next",["list",["var","p"]]],
+        ["for","i",1,4,[["push",["var","next"],["if",["==",["get",["get",["state","riders"],["var","i"]],"live"],1],["call","robot",["var","i"]],["get",["state","riders"],["var","i"]]]]]],
+        [
+          "set",
+          "last",
+          ["+",["get",["list","蓄力","巡航","强踩","冲刺"],["var","g"]],["if",["var","draft"],"跟轮",""],"  +",["str",["-",["get",["var","p"],"d"],["get",["get",["state","riders"],0],"d"]]]," m"]
+        ],
+        ["set","riders",["var","next"]],
+        ["set","turn",["+",["state","turn"],1]],
+        [
+          "if",
+          ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["==",["%",["state","turn"],4],0]],
+          [
+            [
+              "for",
+              "i",
+              0,
+              4,
+              [
+                ["let","pts",["get",["list",0,4,2,1,0],["call","rank",["var","i"],false]]],
+                ["put",["get",["state","riders"],["var","i"]],"p",["+",["get",["get",["state","riders"],["var","i"]],"p"],["var","pts"]]],
+                ["if",["==",["var","i"],0],[["set","last",["+",["state","last"],"   本轮 +",["str",["var","pts"]]," 分"]]]]
+              ]
+            ]
+          ]
+        ],
+        [
+          "if",
+          ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],2],["||",["==",["state","turn"],5],["==",["state","turn"],10]]],
+          [
+            ["let","tail",0],
+            [
+              "for",
+              "i",
+              1,
+              4,
+              [
+                [
+                  "if",
+                  ["&&",["==",["get",["get",["state","riders"],["var","i"]],"live"],1],["call","ahead",["get",["state","riders"],["var","tail"]],["get",["state","riders"],["var","i"]],false]],
+                  [["let","tail",["var","i"]]]
+                ]
+              ]
+            ],
+            ["if",["==",["get",["get",["state","riders"],0],"live"],0],[["return"]]],
+            ["put",["get",["state","riders"],["var","tail"]],"live",0],
+            ["set","last",["+",["state","last"],"   ",["get",["state","names"],["var","tail"]]," 离场"]]
+          ]
+        ],
+        ["set","done",["||",[">=",["state","turn"],["len",["get",["get",["state","courses"],["state","course"]],"way"]]],["==",["get",["get",["state","riders"],0],"live"],0]]],
+        ["call","refresh"]
+      ]
+    },
+    "undo": {
+      "params": [],
+      "body": [
+        ["if",["||",["state","done"],["==",["state","turn"],0]],[["return"]]],
+        ["let","old",["pop",["state","history"]]],
+        ["set","riders",["get",["var","old"],"riders"]],
+        ["set","lane",["get",["var","old"],"lane"]],
+        ["set","last",["get",["var","old"],"last"]],
+        ["set","turn",["-",["state","turn"],1]],
+        ["call","refresh"]
+      ]
+    },
+    "refresh": {
+      "params": [],
+      "body": [
+        ["set","wind",["get",["get",["get",["state","courses"],["state","course"]],"way"],["min",["state","turn"],["-",["len",["get",["get",["state","courses"],["state","course"]],"way"]],1]]]],
+        ["set","rank",["call","rank",0,["==",["get",["get",["state","courses"],["state","course"]],"type"],1]]],
+        [
+          "if",
+          ["state","done"],
+          [
+            ["set","won",["&&",["==",["get",["get",["state","riders"],0],"live"],1],["==",["state","rank"],1]]],
+            ["put",["state","record"],["state","course"],["max",["get",["state","record"],["state","course"]],["-",5,["state","rank"]]]]
+          ]
+        ],
+        ["call","preview"],
+        ["call","draw"],
+        ["set","golds",0],
+        ["for","i",0,5,[["if",["==",["get",["state","record"],["var","i"]],4],[["set","golds",["+",["state","golds"],1]]]]]],
+        ["if",["state","done"],[["call","summarize"]]]
+      ]
+    },
+    "preview": {
+      "params": [],
+      "body": [
+        ["set","canDraft",["list"]],
+        ["set","laneLabels",["list"]],
+        ["set","gearLabels",["list"]],
+        ["set","allowed",["list"]],
+        [
+          "for",
+          "l",
+          0,
+          3,
+          [
+            ["let","draft",["call","draft",0,["var","l"]]],
+            ["push",["state","canDraft"],["var","draft"]],
+            [
+              "push",
+              ["state","laneLabels"],
+              [
+                "+",
+                ["get",["list","内","中","外"],["var","l"]],
+                "道",
+                ["if",[">",["abs",["-",["var","l"],["get",["get",["state","riders"],0],"l"]]],1]," · 远",["if",["var","draft"]," · 跟",["if",["&&",["==",["state","wind"],1],["==",["var","l"],0]]," · 弯",""]]]
+              ]
+            ]
+          ]
+        ],
+        ["set","shadow",["get",["state","canDraft"],["state","lane"]]],
+        [
+          "for",
+          "g",
+          0,
+          4,
+          [
+            ["let","q",["call","advance",0,["state","lane"],["var","g"],["state","shadow"]]],
+            ["let","cost",["-",["get",["var","q"],"e"],["get",["get",["state","riders"],0],"e"]]],
+            ["push",["state","allowed"],[">=",["get",["var","q"],"e"],0]],
+            [
+              "push",
+              ["state","gearLabels"],
+              [
+                "+",
+                ["get",["list","蓄力","巡航","强踩","冲刺"],["var","g"]],
+                "   ",
+                ["str",["-",["get",["var","q"],"d"],["get",["get",["state","riders"],0],"d"]]],
+                " m   ",
+                ["if",["<",["get",["var","q"],"e"],0],"力竭",["+","体",["if",[">=",["var","cost"],0],"+",""],["str",["var","cost"]]]]
+              ]
+            ]
+          ]
+        ],
+        [
+          "set",
+          "before",
+          [
+            "+",
+            ["get",["list","平直","弯道","逆风","顺风","风影向内","风影向外"],["state","wind"]],
+            [
+              "if",
+              ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["==",["%",["+",["state","turn"],1],4],0]],
+              "  /  争分铃",
+              [
+                "if",
+                ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],2],["||",["==",["+",["state","turn"],1],5],["==",["+",["state","turn"],1],10]]],
+                "  /  淘汰铃",
+                ["if",["==",["+",["state","turn"],1],["len",["get",["get",["state","courses"],["state","course"]],"way"]]],"  /  终点",""]
+              ]
+            ]
+          ]
+        ],
+        ["set","tip",["get",["list","跟在前车 1–8 m 内能借风。","切进内道 +2 m，留在外道 −1 m。","逆风 −2 m；跟轮可免除。","顺风全员 +2 m，留意下个弯。","借风位置在前车的内侧一道。","借风位置在前车的外侧一道。"],["state","wind"]]],
+        [
+          "set",
+          "after",
+          [
+            "if",
+            ["<",["+",["state","turn"],1],["len",["get",["get",["state","courses"],["state","course"]],"way"]]],
+            [
+              "+",
+              "下一段  ",
+              ["get",["list","平直","弯道","逆风","顺风","风影向内","风影向外"],["get",["get",["get",["state","courses"],["state","course"]],"way"],["+",["state","turn"],1]]],
+              [
+                "if",
+                ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["==",["%",["+",["+",["state","turn"],1],1],4],0]],
+                " · 争分",
+                ["if",["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],2],["||",["==",["+",["+",["state","turn"],1],1],5],["==",["+",["+",["state","turn"],1],1],10]]]," · 淘汰",""]
+              ]
+            ],
+            "终点就在眼前。"
+          ]
+        ],
+        ["set","riderLines",["list"]],
+        [
+          "for",
+          "i",
+          0,
+          4,
+          [
+            [
+              "push",
+              ["state","riderLines"],
+              [
+                "+",
+                ["get",["state","names"],["var","i"]],
+                "    ",
+                ["str",["get",["get",["state","riders"],["var","i"]],"d"]],
+                " m  /  ",
+                [
+                  "if",
+                  ["==",["get",["get",["state","riders"],["var","i"]],"live"],0],
+                  "已退赛",
+                  [
+                    "+",
+                    ["get",["list","内","中","外"],["get",["get",["state","riders"],["var","i"]],"l"]],
+                    "道  ",
+                    ["str",["get",["get",["state","riders"],["var","i"]],"e"]],
+                    " 体",
+                    ["if",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["+","  ",["str",["get",["get",["state","riders"],["var","i"]],"p"]]," 分"],""]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "set",
+          "coach",
+          [
+            "if",
+            ["==",["state","turn"],0],
+            "先点「巡航」提速。看准标了「跟」的车道，再决定要不要变道。",
+            [
+              "if",
+              ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["==",["%",["+",["state","turn"],1],4],0]],
+              "这一段要争分！先抢到前两名，再找机会把体力补回来。",
+              [
+                "if",
+                ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],2],["||",["==",["+",["state","turn"],1],5],["==",["+",["state","turn"],1],10]]],
+                "末位离场！这段别省体力。",
+                [
+                  "if",
+                  ["==",["+",["state","turn"],1],["len",["get",["get",["state","courses"],["state","course"]],"way"]]],
+                  "不用留力。看各档预计距离，选得最远的。",
+                  ["if",["<",["get",["get",["state","riders"],0],"e"],6],"体力低了。借别人的风影蓄力，下一段再逐档加速。",["if",["state","shadow"],"跟住了！加成已算到每一档，逆风也不掉速。","单骑多看弯道。考虑提前切进内道，留好下一段的踏频。"]]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "sky": {
+      "params": [],
+      "body": [
+        ["push",["state","art"],["map","type","rect","x",-1,"y",-1,"w",42,"h",11,"color","#E7B063"]],
+        ["push",["state","art"],["map","type","circle","x",30,"y",3.5,"r",3.8,"color","#FFF4BC","stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","rect","x",26,"y",1,"w",2,"h",0.16,"color","#F9D68B"]],
+        ["push",["state","art"],["map","type","rect","x",27.8,"y",1.6,"w",5,"h",0.12,"color","#F9D68B"]],
+        ["push",["state","art"],["map","type","rect","x",19,"y",5,"w",9,"h",0.15,"color","#F9D68B"]],
+        ["push",["state","art"],["map","type","rect","x",34,"y",2.3,"w",6,"h",0.15,"color","#F9D68B"]],
+        ["push",["state","art"],["map","type","rect","x",5,"y",6.2,"w",11,"h",0.13,"color","#F9D68B"]],
+        ["push",["state","art"],["map","type","rect","x",14,"y",5.6,"w",4,"h",0.16,"color","#F9D68B"]],
+        [
+          "for",
+          "i",
+          0,
+          23,
+          [
+            ["let","x",["-",["*",["var","i"],2],2]],
+            ["let","h",["+",0.4,["*",0.32,["%",["+",["*",["var","i"],7],["*",["var","i"],["var","i"]]],7]]]],
+            ["push",["state","art"],["map","type","rect","x",["var","x"],"y",["-",8.75,["var","h"]],"w",2.1,"h",["var","h"],"color","#BF744B"]]
+          ]
+        ],
+        ["push",["state","art"],["map","type","line","x",0,"y",7,"x2",3,"y2",7,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",3,"y",7,"x2",4,"y2",8,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",4,"y",8,"x2",6,"y2",6.5,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",6,"y",6.5,"x2",8,"y2",7.5,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",8,"y",7.5,"x2",9.5,"y2",7.5,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",14,"y",7,"x2",15.4,"y2",6,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",15.4,"y",6,"x2",19,"y2",7.9,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",19,"y",7.9,"x2",22,"y2",6.3,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",22,"y",6.3,"x2",23.7,"y2",6.6,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",24,"y",6.8,"x2",26,"y2",6.3,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",26,"y",6.3,"x2",27,"y2",6,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",33,"y",6.6,"x2",36,"y2",4.8,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","line","x",36,"y",4.8,"x2",40,"y2",5.9,"color","#C8814C","width",0.28]],
+        ["push",["state","art"],["map","type","rect","x",-1,"y",7.65,"w",42,"h",2.2,"color","#176861"]],
+        ["push",["state","art"],["map","type","rect","x",0,"y",7.8,"w",8,"h",0.12,"color","#80B89B"]],
+        ["push",["state","art"],["map","type","rect","x",12,"y",8.4,"w",6,"h",0.12,"color","#80B89B"]],
+        ["push",["state","art"],["map","type","rect","x",26,"y",7.95,"w",6,"h",0.2,"color","#80B89B"]],
+        ["push",["state","art"],["map","type","rect","x",30,"y",8.6,"w",5,"h",0.17,"color","#80B89B"]],
+        ["push",["state","art"],["map","type","rect","x",1,"y",9.3,"w",22,"h",0.18,"color","#80B89B"]],
+        ["push",["state","art"],["map","type","line","x",7.5,"y",4.5,"x2",7.5,"y2",7.8,"color","#0B312F","width",0.23]],
+        ["push",["state","art"],["map","type","line","x",5,"y",5,"x2",10.3,"y2",4.6,"color","#0B312F","width",0.22]],
+        ["push",["state","art"],["map","type","line","x",7.5,"y",3.9,"x2",7.5,"y2",4.9,"color","#0B312F","width",0.25]],
+        ["push",["state","art"],["map","type","line","x",6.2,"y",4.9,"x2",7.5,"y2",3.9,"color","#0B312F","width",0.09]],
+        ["push",["state","art"],["map","type","line","x",9.6,"y",4.7,"x2",7.5,"y2",3.9,"color","#0B312F","width",0.09]],
+        ["push",["state","art"],["map","type","line","x",5.4,"y",5,"x2",5.4,"y2",6.1,"color","#0B312F","width",0.08]],
+        ["push",["state","art"],["map","type","rect","x",5.1,"y",6.1,"w",0.66,"h",0.4,"color","#0B312F"]],
+        ["push",["state","art"],["map","type","rect","x",34.6,"y",4.6,"w",0.7,"h",3.1,"color","#0B312F"]],
+        ["push",["state","art"],["map","type","rect","x",34.3,"y",4.3,"w",1.3,"h",0.36,"color","#0B312F"]],
+        ["push",["state","art"],["map","type","rect","x",34.5,"y",3.3,"w",0.9,"h",0.94,"color","#0B312F"]],
+        ["push",["state","art"],["map","type","rect","x",34.62,"y",3.5,"w",0.62,"h",0.46,"color","#FCF0D1"]],
+        ["push",["state","art"],["map","type","line","x",34.1,"y",3.4,"x2",35,"y2",2.7,"color","#0B312F","width",0.2]],
+        ["push",["state","art"],["map","type","line","x",35,"y",2.7,"x2",35.85,"y2",3.4,"color","#0B312F","width",0.2]],
+        ["push",["state","art"],["map","type","line","x",31,"y",4.1,"x2",31.5,"y2",3.7,"color","#0B312F","width",0.12]],
+        ["push",["state","art"],["map","type","line","x",31.5,"y",3.7,"x2",32.1,"y2",4.05,"color","#0B312F","width",0.12]],
+        ["push",["state","art"],["map","type","text","x",8.3,"y",1.7,"text","V E L O   /   0 7","fontSize",1.3,"color","#0B312F"]],
+        ["push",["state","art"],["map","type","text","x",17.9,"y",3.95,"text",["get",["get",["state","courses"],["state","course"]],"name"],"fontSize",2.3,"color","#0B312F"]],
+        ["push",["state","art"],["map","type","rect","x",-1,"y",9.15,"w",42,"h",1,"color","#0B312F"]],
+        ["for","j",0,14,[["push",["state","art"],["map","type","rect","x",["*",["var","j"],3],"y",9.3,"w",1.4,"h",0.33,"color","#F5E9CA"]]]]
+      ]
+    },
+    "bike": {
+      "params": ["x","y","color","i"],
+      "body": [
+        ["let","outline",["if",["==",["var","i"],0],"#FFCE56","#F5E9CA"]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],-1.25],"y",["+",["var","y"],0.6],"r",0.98,"color","#17302D","stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],-1.25],"y",["+",["var","y"],0.6],"r",0.89,"color","#F5DEAD","stroke",true,"width",0.115]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],-1.25],"y",["+",["var","y"],0.6],"r",0.59,"color","#294343","stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],-1.25],"y",["+",["var","y"],0.6],"r",0.14,"color",["var","color"],"stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],1.25],"y",["+",["var","y"],0.6],"r",0.98,"color","#17302D","stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],1.25],"y",["+",["var","y"],0.6],"r",0.89,"color","#F5DEAD","stroke",true,"width",0.115]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],1.25],"y",["+",["var","y"],0.6],"r",0.59,"color","#294343","stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],1.25],"y",["+",["var","y"],0.6],"r",0.14,"color",["var","color"],"stroke",false,"width",0.15]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-1.25],"y",["+",["var","y"],0.6],"x2",["+",["var","x"],-0.7],"y2",["+",["var","y"],-0.55],"color",["var","color"],"width",0.155]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-1.25],"y",["+",["var","y"],0.6],"x2",["+",["var","x"],0],"y2",["+",["var","y"],0.65],"color",["var","color"],"width",0.155]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],0],"y",["+",["var","y"],0.65],"x2",["+",["var","x"],-0.7],"y2",["+",["var","y"],-0.55],"color",["var","color"],"width",0.155]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],0],"y",["+",["var","y"],0.65],"x2",["+",["var","x"],0.82],"y2",["+",["var","y"],-0.5],"color",["var","color"],"width",0.155]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-0.7],"y",["+",["var","y"],-0.55],"x2",["+",["var","x"],0.82],"y2",["+",["var","y"],-0.5],"color",["var","color"],"width",0.155]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],1.25],"y",["+",["var","y"],0.6],"x2",["+",["var","x"],0.82],"y2",["+",["var","y"],-0.5],"color",["var","color"],"width",0.155]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],0.82],"y",["+",["var","y"],-0.5],"x2",["+",["var","x"],0.76],"y2",["+",["var","y"],-1],"color",["var","color"],"width",0.155]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],0.76],"y",["+",["var","y"],-1],"x2",["+",["var","x"],1.35],"y2",["+",["var","y"],-1],"color",["var","color"],"width",0.155]
+        ],
+        ["push",["state","art"],["map","type","circle","x",["var","x"],"y",["+",["var","y"],0.65],"r",0.29,"color","#FCF0D1","stroke",true,"width",0.09]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-0.96],"y",["+",["var","y"],-0.85],"x2",["+",["var","x"],-0.45],"y2",["+",["var","y"],-0.88],"color","#0B312F","width",0.17]
+        ],
+        ["let","knee",["if",["==",["%",["get",["get",["state","riders"],["var","i"]],"d"],2],0],-0.16,0.29]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-0.61],"y",["+",["var","y"],-0.88],"x2",["+",["var","x"],0.24],"y2",["+",["var","y"],["var","knee"]],"color","#0A292A","width",0.45]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],0.24],"y",["+",["var","y"],["var","knee"]],"x2",["+",["var","x"],-0.24],"y2",["+",["var","y"],0.9],"color","#E7AC82","width",0.23]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-0.6],"y",["+",["var","y"],-0.97],"x2",["+",["var","x"],0.37],"y2",["+",["var","y"],-1.76],"color",["var","color"],"width",0.72]
+        ],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],0.36],"y",["+",["var","y"],-1.74],"r",0.36,"color",["var","color"],"stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],-0.55],"y",["+",["var","y"],-1.02],"r",0.36,"color",["var","color"],"stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","line","x",["+",["var","x"],0.41],"y",["+",["var","y"],-1.63],"x2",["+",["var","x"],0.87],"y2",["+",["var","y"],-1.17],"color","#EBA67C","width",0.25]],
+        ["push",["state","art"],["map","type","line","x",["+",["var","x"],0.87],"y",["+",["var","y"],-1.17],"x2",["+",["var","x"],1.32],"y2",["+",["var","y"],-0.99],"color","#EBA67C","width",0.22]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","x"],0.84],"y",["+",["var","y"],-1.86],"r",0.39,"color","#F1B486","stroke",false,"width",0.15]],
+        ["push",["state","art"],["map","type","line","x",["+",["var","x"],0.79],"y",["+",["var","y"],-1.96],"x2",["+",["var","x"],1.34],"y2",["+",["var","y"],-2.06],"color","#0B312F","width",0.15]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],0.24],"y",["+",["var","y"],-2.18],"x2",["+",["var","x"],1.19],"y2",["+",["var","y"],-2.25],"color",["var","color"],"width",0.38]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-0.1],"y",["+",["var","y"],0.92],"x2",["+",["var","x"],0.28],"y2",["+",["var","y"],0.87],"color",["var","outline"],"width",0.17]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-4.1],"y",["+",["var","y"],0.39],"x2",["+",["var","x"],-2.63],"y2",["+",["var","y"],0.39],"color",["var","color"],"width",0.085]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-3.55],"y",["+",["var","y"],-0.2],"x2",["+",["var","x"],-2.1],"y2",["+",["var","y"],-0.2],"color",["var","color"],"width",0.085]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","line","x",["+",["var","x"],-3.7],"y",["+",["var","y"],1.02],"x2",["+",["var","x"],-2.85],"y2",["+",["var","y"],1.02],"color",["var","color"],"width",0.085]
+        ]
+      ]
+    },
+    "rider": {
+      "params": ["i"],
+      "body": [
+        ["let","y",["+",13,["*",5.28,["var","i"]]]],
+        ["let","color",["get",["list","#FFCA59","#88EBF0","#FCA790","#D1C2FF"],["var","i"]]],
+        ["let","delta",["-",["get",["get",["state","riders"],["var","i"]],"d"],["get",["get",["state","riders"],0],"d"]]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","rect","x",-1,"y",["+",["var","y"],-2.77],"w",42,"h",5.21,"color",["if",["==",["var","i"],0],"#165F53",["if",["==",["%",["var","i"],2],1],"#143F3E","#123836"]]]
+        ],
+        ["push",["state","art"],["map","type","rect","x",-1,"y",["+",["var","y"],-2.7],"w",1.05,"h",5.08,"color",["var","color"]]],
+        ["push",["state","art"],["map","type","text","x",1.65,"y",["+",["var","y"],-0.57],"text",["get",["state","names"],["var","i"]],"fontSize",1.65,"color",["var","color"]]],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","text","x",4.55,"y",["+",["var","y"],-0.47],"text",["get",["list","内","中","外"],["get",["get",["state","riders"],["var","i"]],"l"]],"fontSize",1.15,"color","#F5E9CA"]
+        ],
+        ["push",["state","art"],["map","type","rect","x",1,"y",["+",["var","y"],1.04],"w",4.55,"h",0.38,"color","#326462"]],
+        ["push",["state","art"],["map","type","rect","x",1,"y",["+",["var","y"],1.04],"w",["*",0.142,["get",["get",["state","riders"],["var","i"]],"e"]],"h",0.38,"color",["var","color"]]],
+        ["for","j",0,7,[["push",["state","art"],["map","type","rect","x",["+",6.2,["*",4.2,["var","j"]]],"y",["+",["var","y"],1.92],"w",1.75,"h",0.08,"color","#4A7065"]]]],
+        [
+          "if",
+          ["==",["get",["get",["state","riders"],["var","i"]],"live"],0],
+          [["push",["state","art"],["map","type","text","x",20,"y",["var","y"],"text","退 赛","fontSize",1.35,"color","#91A9A1"]],["return"]]
+        ],
+        ["let","x",["+",20,["max",-9.5,["min",10.8,["*",0.68,["var","delta"]]]]]],
+        [
+          "if",
+          ["&&",["==",["var","i"],0],["state","shadow"],["!",["state","done"]]],
+          [
+            ["push",["state","art"],["map","type","text","x",11.9,"y",["+",["var","y"],-0.7],"text","跟 轮","fontSize",1.23,"color","#B6F9DF"]],
+            ["push",["state","art"],["map","type","line","x",14,"y",["+",["var","y"],-0.8],"x2",14.8,"y2",["var","y"],"color","#FFCE56","width",0.2]],
+            ["push",["state","art"],["map","type","line","x",14.8,"y",["var","y"],"x2",14,"y2",["+",["var","y"],0.8],"color","#FFCE56","width",0.2]]
+          ]
+        ],
+        ["call","bike",["var","x"],["var","y"],["var","color"],["var","i"]],
+        [
+          "push",
+          ["state","art"],
+          [
+            "map",
+            "type",
+            "text",
+            "x",
+            36.3,
+            "y",
+            ["+",["var","y"],-0.86],
+            "text",
+            ["if",["==",["var","i"],0],["+",["str",["get",["get",["state","riders"],["var","i"]],"d"]]," m"],["+",["if",[">",["var","delta"],0],"+",""],["str",["var","delta"]]," m"]],
+            "fontSize",
+            1.25,
+            "color",
+            ["var","color"]
+          ]
+        ],
+        [
+          "push",
+          ["state","art"],
+          ["map","type","text","x",36.3,"y",["+",["var","y"],0.85],"text",["get",["list","蓄力","巡航","强踩","冲刺"],["get",["get",["state","riders"],["var","i"]],"g"]],"fontSize",1,"color","#F5E9CA"]
+        ]
+      ]
+    },
+    "draw": {
+      "params": [],
+      "body": [
+        ["set","art",["list"]],
+        ["call","sky"],
+        ["for","i",0,4,[["call","rider",["var","i"]]]],
+        ["push",["state","art"],["map","type","rect","x",-1,"y",31.32,"w",42,"h",9,"color","#0B312F"]],
+        ["push",["state","art"],["map","type","text","x",4.1,"y",33.45,"text",["if",["state","done"],"完赛",["+","第 ",["str",["+",["state","turn"],1]]," 段"]],"fontSize",1.34,"color","#F5E9CA"]],
+        ["push",["state","art"],["map","type","text","x",19.5,"y",33.45,"text",["if",["state","done"],["if",["state","won"],"夺  冠","本场结束"],["state","before"]],"fontSize",1.4,"color","#FFCE56"]],
+        ["push",["state","art"],["map","type","text","x",35.2,"y",33.45,"text",["+","体力 ",["str",["get",["get",["state","riders"],0],"e"]]],"fontSize",1.3,"color","#F5E9CA"]],
+        ["let","stride",["/",38,["len",["get",["get",["state","courses"],["state","course"]],"way"]]]],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["get",["get",["state","courses"],["state","course"]],"way"]],
+          [
+            ["let","x",["+",0.6,["*",["var","i"],["var","stride"]]]],
+            [
+              "push",
+              ["state","art"],
+              [
+                "map",
+                "type",
+                "rect",
+                "x",
+                ["var","x"],
+                "y",
+                35.2,
+                "w",
+                ["-",["var","stride"],0.22],
+                "h",
+                3,
+                "color",
+                ["if",["<",["var","i"],["state","turn"]],"#43766B",["if",["&&",["==",["var","i"],["state","turn"]],["!",["state","done"]]],"#FFCE56","#245452"]]
+              ]
+            ],
+            [
+              "push",
+              ["state","art"],
+              [
+                "map",
+                "type",
+                "text",
+                "x",
+                ["+",["var","x"],["/",["-",["var","stride"],0.22],2]],
+                "y",
+                36.7,
+                "text",
+                ["get",["list","平","弯","逆","顺","内","外"],["get",["get",["get",["state","courses"],["state","course"]],"way"],["var","i"]]],
+                "fontSize",
+                1.13,
+                "color",
+                ["if",["&&",["==",["var","i"],["state","turn"]],["!",["state","done"]]],"#0B312F","#F5E9CA"]
+              ]
+            ],
+            [
+              "if",
+              [
+                "||",
+                ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],1],["==",["%",["+",["var","i"],1],4],0]],
+                ["&&",["==",["get",["get",["state","courses"],["state","course"]],"type"],2],["||",["==",["+",["var","i"],1],5],["==",["+",["var","i"],1],10]]]
+              ],
+              [["push",["state","art"],["map","type","rect","x",["var","x"],"y",38.32,"w",["-",["var","stride"],0.22],"h",0.31,"color","#F88153"]]]
+            ]
+          ]
+        ]
+      ]
+    },
+    "summarize": {
+      "params": [],
+      "body": [
+        ["set","splits",["list"]],
+        [
+          "for",
+          "i",
+          0,
+          ["state","turn"],
+          [
+            ["let","p",["get",["get",["get",["state","history"],["var","i"]],"riders"],0]],
+            ["let","q",["if",["==",["+",["var","i"],1],["state","turn"]],["get",["state","riders"],0],["get",["get",["get",["state","history"],["+",["var","i"],1]],"riders"],0]]],
+            [
+              "push",
+              ["state","splits"],
+              [
+                "map",
+                "type",
+                "label",
+                "text",
+                [
+                  "+",
+                  ["if",["<",["var","i"],9],"0",""],
+                  ["str",["+",["var","i"],1]],
+                  "  ·  ",
+                  ["get",["list","平","弯","逆","顺","内","外"],["get",["get",["get",["state","courses"],["state","course"]],"way"],["var","i"]]],
+                  "    ",
+                  ["get",["list","内","中","外"],["get",["var","q"],"l"]],
+                  "    ",
+                  ["get",["list","蓄力","巡航","强踩","冲刺"],["get",["var","q"],"g"]],
+                  "    +",
+                  ["str",["-",["get",["var","q"],"d"],["get",["var","p"],"d"]]],
+                  " m"
+                ],
+                "size",
+                13,
+                "color",
+                "#0B312F"
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}

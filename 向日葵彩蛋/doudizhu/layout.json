@@ -1,0 +1,1037 @@
+{
+  "schemaVersion": 3,
+  "id": "doudizhu",
+  "title": "春江 · 三人斗地主",
+  "maxHeight": 646,
+  "padding": 12,
+  "accent": "#235749",
+  "script": "main.json",
+  "strings": "strings.json",
+  "start": "table",
+  "pages": {
+    "table": {
+      "type": "column",
+      "props": {"align":"center","gap":12},
+      "children": [
+        {
+          "type": "split",
+          "props": {"align":"center","gap":6,"sideWidth":285,"breakpoint":625},
+          "children": [
+            {
+              "type": "column",
+              "props": {"align":"start","gap":0},
+              "children": [
+                {"type":"gap","props":{"size":4}},
+                {
+                  "type": "wrap",
+                  "props": {"align":"start","gap":18},
+                  "children": [
+                    {"type":"label","props":{"text":["+","第 ",["str",["state","round"]]," 局"],"size":15,"color":"#FFF9E9","bold":true,"align":"center"}},
+                    {"type":"label","props":{"text":["+",["if",["==",["state","mode"],"easy"],"简单",["if",["==",["state","mode"],"hard"],"困难","标准"]],"场"],"size":14,"color":"#C5DBCE","align":"center"}},
+                    {"type":"label","props":{"text":["+","总分  ",["+",["if",[">",["state","score"],0],"+",""],["str",["state","score"]]]],"size":14,"color":"#FAD08A","bold":true,"align":"center"}},
+                    {"type":"label","props":{"text":["+","倍数  ×",["str",["state","multiplier"]]],"size":14,"color":"#C5DBCE","align":"center","visible":["!",["==",["state","phase"],"bid"]]}}
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "wrap",
+              "props": {"align":"center","gap":8},
+              "children": [
+                {"type":"button","id":"new","props":{"text":"新牌局 · 难度","dialog":"new","size":14,"color":"#FAD08A","background":"#00000000","borderColor":"#00000000","radius":8,"compact":true}},
+                {"type":"button","id":"history","props":{"text":"牌局记录","dialog":"history","size":14,"color":"#C5DBCE","background":"#00000000","borderColor":"#00000000","radius":8,"compact":true,"visible":["!",["==",["state","phase"],"end"]]}},
+                {"type":"button","id":"guide","props":{"text":"玩法","dialog":"guide","size":14,"color":"#C5DBCE","background":"#00000000","borderColor":"#00000000","radius":8,"compact":true}}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "id": "table",
+          "props": {"background":"#103C34","highlight":"#286555","borderColor":"#9B916D","radius":66,"padding":22,"shadow":true},
+          "child": {
+            "type": "column",
+            "props": {"align":"center","gap":10},
+            "children": [
+              {
+                "type": "grid",
+                "id": "seats",
+                "props": {"align":"center","gap":10,"columns":3,"minWidth":170,"collapseToOne":true},
+                "children": [
+                  {
+                    "type": "column",
+                    "id": "seat-2",
+                    "props": {"align":"center","gap":4},
+                    "children": [
+                      {"type":"image","props":{"src":"lan","width":62,"height":62,"label":"阿岚"}},
+                      {"type":"label","props":{"text":["+","左家  ·  ","阿岚"],"size":15,"color":"#FFF9E9","bold":true,"align":"center"}},
+                      {
+                        "type": "wrap",
+                        "props": {"align":"center","gap":8},
+                        "children": [
+                          {"type":"label","props":{"text":["+",["str",["get",["state","counts"],2]]," 张"],"size":18,"color":["if",["<=",["get",["state","counts"],2],2],"#FAD08A","#FFF9E9"],"bold":true,"align":"center"}},
+                          {"type":"label","props":{"text":["if",["==",["state","landlord"],2],"地主","农民"],"size":14,"color":["if",["==",["state","landlord"],2],"#FAD08A","#C5DBCE"],"bold":true,"align":"center","visible":["!",["==",["state","phase"],"bid"]]}}
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "id": "action-2",
+                        "props": {"text":["get",["state","actions"],2],"size":13,"color":"#C5DBCE","align":"center","visible":["!",["||",["==",["state","phase"],"bid"],["==",["get",["state","actions"],2],"待出牌"],["==",["get",["state","actions"],2],"待叫分"],["==",["state","lead"],2]]]}
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {"align":"center","gap":10},
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {"align":"center","gap":5},
+                        "children": [
+                          {"type":"label","props":{"text":["if",["==",["state","phase"],"bid"],"底  牌","地主底牌"],"size":13,"color":"#C5DBCE","bold":true,"align":"center"}},
+                          {
+                            "type": "column",
+                            "props": {"align":"center","gap":0},
+                            "children": [
+                              {
+                                "type": "wrap",
+                                "props": {"align":"center","gap":5,"visible":["==",["state","phase"],"bid"]},
+                                "children": [{"type":"image","props":{"src":"back","width":36,"height":52,"label":"未翻开的底牌"}},{"type":"image","props":{"src":"back","width":36,"height":52,"label":"未翻开的底牌"}},{"type":"image","props":{"src":"back","width":36,"height":52,"label":"未翻开的底牌"}}]
+                              },
+                              {
+                                "type": "wrap",
+                                "props": {"align":"center","gap":5,"visible":["!",["==",["state","phase"],"bid"]],"itemWidth":36},
+                                "children": [
+                                  {
+                                    "type": "panel",
+                                    "id": "bottom-0",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","bottom"],0]],"size":15,"color":["if",["==",["%",["get",["state","bottom"],0],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "bottom-1",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","bottom"],1]],"size":15,"color":["if",["==",["%",["get",["state","bottom"],1],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "bottom-2",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","bottom"],2]],"size":15,"color":["if",["==",["%",["get",["state","bottom"],2],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {"align":"center","gap":0},
+                        "children": [
+                          {
+                            "type": "column",
+                            "id": "last-hand",
+                            "props": {"align":"center","gap":5,"visible":[">",["len",["state","last"]],0]},
+                            "children": [
+                              {"type":"label","props":{"text":["+",["get",["state","names"],["state","lead"]],"  ·  ",["get",["state","types"],["get",["state","target"],0]]],"size":14,"color":"#FAD08A","bold":true,"align":"center"}},
+                              {
+                                "type": "wrap",
+                                "props": {"align":"center","gap":4,"itemWidth":37},
+                                "children": [
+                                  {
+                                    "type": "panel",
+                                    "id": "last-0",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",0,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],0]],"size":17,"color":["if",["==",["%",["get",["state","last"],0],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-1",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",1,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],1]],"size":17,"color":["if",["==",["%",["get",["state","last"],1],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-2",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",2,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],2]],"size":17,"color":["if",["==",["%",["get",["state","last"],2],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-3",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",3,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],3]],"size":17,"color":["if",["==",["%",["get",["state","last"],3],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-4",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",4,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],4]],"size":17,"color":["if",["==",["%",["get",["state","last"],4],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-5",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",5,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],5]],"size":17,"color":["if",["==",["%",["get",["state","last"],5],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-6",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",6,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],6]],"size":17,"color":["if",["==",["%",["get",["state","last"],6],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-7",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",7,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],7]],"size":17,"color":["if",["==",["%",["get",["state","last"],7],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-8",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",8,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],8]],"size":17,"color":["if",["==",["%",["get",["state","last"],8],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-9",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",9,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],9]],"size":17,"color":["if",["==",["%",["get",["state","last"],9],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-10",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",10,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],10]],"size":17,"color":["if",["==",["%",["get",["state","last"],10],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-11",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",11,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],11]],"size":17,"color":["if",["==",["%",["get",["state","last"],11],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-12",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",12,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],12]],"size":17,"color":["if",["==",["%",["get",["state","last"],12],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-13",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",13,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],13]],"size":17,"color":["if",["==",["%",["get",["state","last"],13],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-14",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",14,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],14]],"size":17,"color":["if",["==",["%",["get",["state","last"],14],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-15",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",15,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],15]],"size":17,"color":["if",["==",["%",["get",["state","last"],15],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-16",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",16,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],16]],"size":17,"color":["if",["==",["%",["get",["state","last"],16],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-17",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",17,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],17]],"size":17,"color":["if",["==",["%",["get",["state","last"],17],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-18",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",18,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],18]],"size":17,"color":["if",["==",["%",["get",["state","last"],18],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  },
+                                  {
+                                    "type": "panel",
+                                    "id": "last-19",
+                                    "props": {"background":"#FFFCF4","borderColor":"#EADBBF","radius":5,"padding":4,"visible":["<",19,["len",["state","last"]]]},
+                                    "child": {"type":"label","props":{"text":["get",["state","tiles"],["get",["state","last"],19]],"size":17,"color":["if",["==",["%",["get",["state","last"],19],2],1],"#B02B3D","#182D37"],"bold":true,"align":"center"}}
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {"type":"label","id":"turn","props":{"text":["if",["==",["state","phase"],"bid"],"你先叫分","轮到你出牌"],"size":21,"color":"#FAD08A","bold":true,"align":"center","visible":["==",["len",["state","last"]],0]}}
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "id": "seat-1",
+                    "props": {"align":"center","gap":4},
+                    "children": [
+                      {"type":"image","props":{"src":"man","width":62,"height":62,"label":"小满"}},
+                      {"type":"label","props":{"text":["+","右家  ·  ","小满"],"size":15,"color":"#FFF9E9","bold":true,"align":"center"}},
+                      {
+                        "type": "wrap",
+                        "props": {"align":"center","gap":8},
+                        "children": [
+                          {"type":"label","props":{"text":["+",["str",["get",["state","counts"],1]]," 张"],"size":18,"color":["if",["<=",["get",["state","counts"],1],2],"#FAD08A","#FFF9E9"],"bold":true,"align":"center"}},
+                          {"type":"label","props":{"text":["if",["==",["state","landlord"],1],"地主","农民"],"size":14,"color":["if",["==",["state","landlord"],1],"#FAD08A","#C5DBCE"],"bold":true,"align":"center","visible":["!",["==",["state","phase"],"bid"]]}}
+                        ]
+                      },
+                      {
+                        "type": "label",
+                        "id": "action-1",
+                        "props": {"text":["get",["state","actions"],1],"size":13,"color":"#C5DBCE","align":"center","visible":["!",["||",["==",["state","phase"],"bid"],["==",["get",["state","actions"],1],"待出牌"],["==",["get",["state","actions"],1],"待叫分"],["==",["state","lead"],1]]]}
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {"align":"center","gap":8},
+                "children": [
+                  {"type":"label","id":"status","props":{"text":["if",["==",["state","status"],"请叫分，3 分直接成为地主"],"叫 3 分直接成为地主",["state","status"]],"size":17,"color":"#FFF9E9","bold":true,"align":"center"}},
+                  {
+                    "type": "column",
+                    "props": {"align":"center","gap":10,"visible":["==",["state","phase"],"end"]},
+                    "children": [
+                      {"type":"label","props":{"text":["if",["state","win"],"本局获胜","本局落败"],"size":24,"color":"#FAD08A","bold":true,"align":"center"}},
+                      {"type":"label","id":"result","props":{"text":["if",["==",["state","landlord"],0],"地主独战，按桌面倍数的两倍计分",["+","你和",["if",["==",["state","landlord"],1],"左家","右家"],"搭档，按桌面倍数计分"]],"size":14,"color":"#C5DBCE","align":"center"}}
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {"align":"center","gap":0},
+                "children": [
+                  {
+                    "type": "wrap",
+                    "props": {"align":"center","gap":10,"visible":["==",["state","phase"],"bid"],"itemWidth":104},
+                    "children": [
+                      {
+                        "type": "button",
+                        "id": "bid-0",
+                        "props": {"text":"不叫","action":"bid","args":{"value":0},"size":15,"radius":12,"bold":true,"background":"#80305249","color":"#FFF9E9","borderColor":"#5589B4A1","disabledColor":"#A4BFB4","disabledBackground":"#3A113831","shadow":false}
+                      },
+                      {
+                        "type": "button",
+                        "id": "bid-1",
+                        "props": {
+                          "text": "叫 1 分",
+                          "action": "bid",
+                          "args": {"value":1},
+                          "enabled": ["<",["state","bid"],1],
+                          "size": 15,
+                          "radius": 12,
+                          "bold": true,
+                          "background": "#80305249",
+                          "color": "#FFF9E9",
+                          "borderColor": "#5589B4A1",
+                          "disabledColor": "#A4BFB4",
+                          "disabledBackground": "#3A113831",
+                          "shadow": false
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "id": "bid-2",
+                        "props": {
+                          "text": "叫 2 分",
+                          "action": "bid",
+                          "args": {"value":2},
+                          "enabled": ["<",["state","bid"],2],
+                          "size": 15,
+                          "radius": 12,
+                          "bold": true,
+                          "background": "#80305249",
+                          "color": "#FFF9E9",
+                          "borderColor": "#5589B4A1",
+                          "disabledColor": "#A4BFB4",
+                          "disabledBackground": "#3A113831",
+                          "shadow": false
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "id": "bid-3",
+                        "props": {
+                          "text": "叫 3 分",
+                          "action": "bid",
+                          "args": {"value":3},
+                          "enabled": ["<",["state","bid"],3],
+                          "style": "primary",
+                          "size": 15,
+                          "radius": 12,
+                          "bold": true,
+                          "background": "#FAD08A",
+                          "color": "#392815",
+                          "borderColor": "#FAD08A",
+                          "disabledColor": "#ECDFBA",
+                          "disabledBackground": "#836442",
+                          "shadow": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "wrap",
+                    "props": {"align":"center","gap":10,"visible":["==",["state","phase"],"play"],"itemWidth":104},
+                    "children": [
+                      {
+                        "type": "button",
+                        "id": "pass",
+                        "props": {"text":"不出","action":"pass","enabled":"$canPass","size":15,"radius":12,"bold":true,"background":"#80305249","color":"#FFF9E9","borderColor":"#5589B4A1","disabledColor":"#A4BFB4","disabledBackground":"#3A113831","shadow":false}
+                      },
+                      {"type":"button","id":"hint","props":{"text":"提示","action":"hint","size":15,"radius":12,"bold":true,"background":"#80305249","color":"#FFF9E9","borderColor":"#5589B4A1","disabledColor":"#A4BFB4","disabledBackground":"#3A113831","shadow":false}},
+                      {
+                        "type": "button",
+                        "id": "clear",
+                        "props": {"text":"清空选择","action":"clear","enabled":[">",["len",["state","selected"]],0],"size":15,"radius":12,"bold":true,"background":"#80305249","color":"#FFF9E9","borderColor":"#5589B4A1","disabledColor":"#A4BFB4","disabledBackground":"#3A113831","shadow":false}
+                      },
+                      {
+                        "type": "button",
+                        "id": "play",
+                        "props": {
+                          "text": ["if",[">",["len",["state","selected"]],0],["+","出牌  ",["str",["len",["state","selected"]]]],"出牌"],
+                          "action": "play",
+                          "enabled": [">",["len",["state","selected"]],0],
+                          "style": "primary",
+                          "size": 15,
+                          "radius": 12,
+                          "bold": true,
+                          "background": "#FAD08A",
+                          "color": "#392815",
+                          "borderColor": "#FAD08A",
+                          "disabledColor": "#ECDFBA",
+                          "disabledBackground": "#836442",
+                          "shadow": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "wrap",
+                    "props": {"align":"center","gap":10,"visible":["==",["state","phase"],"end"],"itemWidth":134},
+                    "children": [
+                      {
+                        "type": "button",
+                        "id": "again",
+                        "props": {"text":"再来一局","action":"deal","args":{"mode":"$mode"},"style":"primary","size":15,"radius":12,"bold":true,"background":"#FAD08A","color":"#392815","borderColor":"#FAD08A","disabledColor":"#ECDFBA","disabledBackground":"#836442","shadow":true}
+                      },
+                      {"type":"button","id":"end-history","props":{"text":"看牌局记录","dialog":"history","size":15,"radius":12,"bold":true,"background":"#80305249","color":"#FFF9E9","borderColor":"#5589B4A1","disabledColor":"#A4BFB4","disabledBackground":"#3A113831","shadow":false}}
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {"align":"center","gap":6},
+                "children": [
+                  {
+                    "type": "column",
+                    "id": "hand",
+                    "props": {"align":"center","gap":3,"visible":["!",["==",["len",["state","hand"]],0]]},
+                    "children": [
+                      {
+                        "type": "wrap",
+                        "props": {"align":"center","gap":8,"itemWidth":61},
+                        "children": [
+                          {
+                            "type": "button",
+                            "id": "card-0",
+                            "props": {
+                              "text": ["get",["state","labels"],0],
+                              "visible": ["<",0,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":0},
+                              "selected": ["get",["state","flags"],0],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],0],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-1",
+                            "props": {
+                              "text": ["get",["state","labels"],1],
+                              "visible": ["<",1,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":1},
+                              "selected": ["get",["state","flags"],1],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],1],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-2",
+                            "props": {
+                              "text": ["get",["state","labels"],2],
+                              "visible": ["<",2,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":2},
+                              "selected": ["get",["state","flags"],2],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],2],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-3",
+                            "props": {
+                              "text": ["get",["state","labels"],3],
+                              "visible": ["<",3,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":3},
+                              "selected": ["get",["state","flags"],3],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],3],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-4",
+                            "props": {
+                              "text": ["get",["state","labels"],4],
+                              "visible": ["<",4,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":4},
+                              "selected": ["get",["state","flags"],4],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],4],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-5",
+                            "props": {
+                              "text": ["get",["state","labels"],5],
+                              "visible": ["<",5,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":5},
+                              "selected": ["get",["state","flags"],5],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],5],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-6",
+                            "props": {
+                              "text": ["get",["state","labels"],6],
+                              "visible": ["<",6,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":6},
+                              "selected": ["get",["state","flags"],6],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],6],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-7",
+                            "props": {
+                              "text": ["get",["state","labels"],7],
+                              "visible": ["<",7,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":7},
+                              "selected": ["get",["state","flags"],7],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],7],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-8",
+                            "props": {
+                              "text": ["get",["state","labels"],8],
+                              "visible": ["<",8,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":8},
+                              "selected": ["get",["state","flags"],8],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],8],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-9",
+                            "props": {
+                              "text": ["get",["state","labels"],9],
+                              "visible": ["<",9,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":9},
+                              "selected": ["get",["state","flags"],9],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],9],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "wrap",
+                        "props": {"align":"center","gap":8,"itemWidth":61,"visible":[">",["len",["state","hand"]],10]},
+                        "children": [
+                          {
+                            "type": "button",
+                            "id": "card-10",
+                            "props": {
+                              "text": ["get",["state","labels"],10],
+                              "visible": ["<",10,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":10},
+                              "selected": ["get",["state","flags"],10],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],10],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-11",
+                            "props": {
+                              "text": ["get",["state","labels"],11],
+                              "visible": ["<",11,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":11},
+                              "selected": ["get",["state","flags"],11],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],11],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-12",
+                            "props": {
+                              "text": ["get",["state","labels"],12],
+                              "visible": ["<",12,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":12},
+                              "selected": ["get",["state","flags"],12],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],12],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-13",
+                            "props": {
+                              "text": ["get",["state","labels"],13],
+                              "visible": ["<",13,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":13},
+                              "selected": ["get",["state","flags"],13],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],13],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-14",
+                            "props": {
+                              "text": ["get",["state","labels"],14],
+                              "visible": ["<",14,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":14},
+                              "selected": ["get",["state","flags"],14],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],14],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-15",
+                            "props": {
+                              "text": ["get",["state","labels"],15],
+                              "visible": ["<",15,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":15},
+                              "selected": ["get",["state","flags"],15],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],15],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-16",
+                            "props": {
+                              "text": ["get",["state","labels"],16],
+                              "visible": ["<",16,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":16},
+                              "selected": ["get",["state","flags"],16],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],16],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-17",
+                            "props": {
+                              "text": ["get",["state","labels"],17],
+                              "visible": ["<",17,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":17},
+                              "selected": ["get",["state","flags"],17],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],17],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-18",
+                            "props": {
+                              "text": ["get",["state","labels"],18],
+                              "visible": ["<",18,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":18},
+                              "selected": ["get",["state","flags"],18],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],18],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "card-19",
+                            "props": {
+                              "text": ["get",["state","labels"],19],
+                              "visible": ["<",19,["len",["state","hand"]]],
+                              "action": "toggle",
+                              "args": {"index":19},
+                              "selected": ["get",["state","flags"],19],
+                              "enabled": ["==",["state","phase"],"play"],
+                              "color": ["if",["get",["state","red"],19],"#B02B3D","#182D37"],
+                              "background": "#FFFCF4",
+                              "borderColor": "#EFE9D9",
+                              "selectedBackground": "#FFF1CF",
+                              "selectedBorderColor": "#F8AD32",
+                              "size": 23,
+                              "bold": true,
+                              "radius": 7,
+                              "lift": 11,
+                              "shadow": true
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "wrap",
+                    "props": {"align":"center","gap":18,"visible":["!",["==",["len",["state","hand"]],0]]},
+                    "children": [
+                      {
+                        "type": "label",
+                        "props": {
+                          "text": ["+",["if",["==",["state","phase"],"bid"],"我的手牌",["if",["==",["state","landlord"],0],"我  ·  地主","我  ·  农民"]],"    ",["+",["str",["len",["state","hand"]]]," 张"]],
+                          "size": 14,
+                          "color": ["if",["==",["state","landlord"],0],"#FAD08A","#FFF9E9"],
+                          "bold": true,
+                          "align": "center"
+                        }
+                      },
+                      {"type":"label","props":{"text":["+","已选 ",["+",["str",["len",["state","selected"]]]," 张"]],"size":14,"color":"#FAD08A","bold":true,"align":"center","visible":[">",["len",["state","selected"]],0]}},
+                      {
+                        "type": "label",
+                        "id": "action-0",
+                        "props": {"text":["+","上手  ",["get",["state","actions"],0]],"size":13,"color":"#C5DBCE","align":"center","visible":["&&",["!",["==",["state","phase"],"bid"]],["!=",["get",["state","actions"],0],"待出牌"],["!",["==",["state","lead"],0]]]}
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "new": {
+      "type": "column",
+      "children": [
+        {"type":"label","props":{"text":"选择电脑难度","size":22,"bold":true,"align":"center"}},
+        {"type":"label","props":{"text":["+","当前：",["if",["==",["state","mode"],"easy"],"简单",["if",["==",["state","mode"],"hard"],"困难","标准"]],"  ·  两位电脑使用相同难度"],"size":14,"align":"center"}},
+        {"type":"label","props":{"text":"@new","size":14,"align":"center"}},
+        {
+          "type": "wrap",
+          "props": {"align":"center","gap":0,"itemWidth":246},
+          "children": [
+            {
+              "type": "button",
+              "id": "mode-easy",
+              "props": {
+                "text": "简单  ·  偏好小牌",
+                "action": "deal",
+                "args": {"mode":"easy"},
+                "dismiss": true,
+                "selected": ["==",["state","mode"],"easy"],
+                "style": ["if",["==",["state","mode"],"easy"],"primary","outline"],
+                "size": 15,
+                "radius": 11,
+                "bold": true,
+                "selectedBackground": "#235749",
+                "selectedBorderColor": "#235749",
+                "selectedColor": "#FFF9E9"
+              }
+            }
+          ]
+        },
+        {
+          "type": "wrap",
+          "props": {"align":"center","gap":0,"itemWidth":246},
+          "children": [
+            {
+              "type": "button",
+              "id": "mode-normal",
+              "props": {
+                "text": "标准  ·  保留牌型",
+                "action": "deal",
+                "args": {"mode":"normal"},
+                "dismiss": true,
+                "selected": ["==",["state","mode"],"normal"],
+                "style": ["if",["==",["state","mode"],"normal"],"primary","outline"],
+                "size": 15,
+                "radius": 11,
+                "bold": true,
+                "selectedBackground": "#235749",
+                "selectedBorderColor": "#235749",
+                "selectedColor": "#FFF9E9"
+              }
+            }
+          ]
+        },
+        {
+          "type": "wrap",
+          "props": {"align":"center","gap":0,"itemWidth":246},
+          "children": [
+            {
+              "type": "button",
+              "id": "mode-hard",
+              "props": {
+                "text": "困难  ·  配合与拦截",
+                "action": "deal",
+                "args": {"mode":"hard"},
+                "dismiss": true,
+                "selected": ["==",["state","mode"],"hard"],
+                "style": ["if",["==",["state","mode"],"hard"],"primary","outline"],
+                "size": 15,
+                "radius": 11,
+                "bold": true,
+                "selectedBackground": "#235749",
+                "selectedBorderColor": "#235749",
+                "selectedColor": "#FFF9E9"
+              }
+            }
+          ]
+        },
+        {"type":"button","id":"cancel-new","props":{"text":"取消","dismiss":true}}
+      ],
+      "props": {"gap":13,"align":"center"}
+    },
+    "history": {
+      "type": "column",
+      "children": [
+        {"type":"label","props":{"text":"牌局记录","size":22,"bold":true,"align":"center"}},
+        {"type":"label","props":{"text":"@history","size":13,"align":"center"}},
+        {"type":"label","id":"record","props":{"text":"$history","size":15,"align":"start"}},
+        {"type":"button","id":"close-history","props":{"text":"返回牌桌","dismiss":true,"style":"primary","borderColor":"#235749","background":"#235749","color":"#FFF9E9","bold":true,"radius":11}}
+      ],
+      "props": {"gap":14,"align":"center"}
+    },
+    "guide": {
+      "type": "column",
+      "children": [
+        {"type":"label","props":{"text":"三人斗地主","size":22,"bold":true,"align":"center"}},
+        {"type":"label","props":{"text":"@rules","size":15,"align":"start"}},
+        {"type":"label","props":{"text":"@rank","size":15,"align":"start"}},
+        {"type":"label","props":{"text":"@types","size":15,"align":"start"}},
+        {"type":"label","props":{"text":"@follow","size":15,"align":"start"}},
+        {"type":"label","props":{"text":"@score","size":14,"align":"start"}},
+        {"type":"button","id":"close-guide","props":{"text":"返回牌桌","dismiss":true,"style":"primary","borderColor":"#235749","background":"#235749","color":"#FFF9E9","bold":true,"radius":11}}
+      ],
+      "props": {"gap":14,"align":"center"}
+    }
+  },
+  "background": "#182320",
+  "chrome": "#182320",
+  "images": {"lan":"seat-lan.png","man":"seat-man.png","back":"river-back.png"}
+}

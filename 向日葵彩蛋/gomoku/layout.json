@@ -1,0 +1,501 @@
+{
+  "version": 1,
+  "maxHeight": 650,
+  "id": "gomoku",
+  "title": "松间 · 五子棋",
+  "start": "main",
+  "script": "main.json",
+  "strings": "strings.json",
+  "pages": {
+    "main": {
+      "type": "split",
+      "children": [
+        {
+          "type": "canvas",
+          "id": "board",
+          "size": 15,
+          "grid": true,
+          "coordinates": true,
+          "action": "play",
+          "stars": [
+            48,
+            56,
+            112,
+            168,
+            176
+          ],
+          "cells": "$board",
+          "last": "$last",
+          "highlights": [
+            "if",
+            [
+              ">=",
+              [
+                "state",
+                "hint"
+              ],
+              0
+            ],
+            [
+              "list",
+              [
+                "state",
+                "hint"
+              ]
+            ],
+            [
+              "state",
+              "winning"
+            ]
+          ],
+          "background": "#E7C58F",
+          "line": "#744C2A",
+          "palette": {
+            "1": "#172329",
+            "2": "#FFFEF7"
+          }
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "gap": 12,
+          "children": [
+            {
+              "type": "panel",
+              "background": "#163D39",
+              "padding": 18,
+              "child": {
+                "type": "column",
+                "align": "center",
+                "gap": 7,
+                "children": [
+                  {
+                    "type": "label",
+                    "text": "十五路  /  自由规则",
+                    "size": 12,
+                    "color": "#EED3AC",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": "$status",
+                    "size": 23,
+                    "color": "#FFFDF6",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": "$summary",
+                    "size": 14,
+                    "color": "#DFEEE8"
+                  },
+                  {
+                    "type": "label",
+                    "text": "$track",
+                    "size": 13,
+                    "color": "#B9D9CD"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "wrap",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "button",
+                  "text": "新对局",
+                  "id": "new",
+                  "action": "settings",
+                  "dialog": "match",
+                  "style": "primary"
+                },
+                {
+                  "type": "button",
+                  "text": "重新开始",
+                  "id": "again",
+                  "dialog": "reset",
+                  "enabled": "$canUndo"
+                }
+              ]
+            },
+            {
+              "type": "wrap",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "button",
+                  "text": "悔棋",
+                  "id": "undo",
+                  "action": "undo",
+                  "enabled": "$canUndo"
+                },
+                {
+                  "type": "button",
+                  "text": "提示一步",
+                  "id": "hint",
+                  "action": "suggest",
+                  "enabled": [
+                    "==",
+                    [
+                      "state",
+                      "outcome"
+                    ],
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "wrap",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "button",
+                  "text": "棋谱",
+                  "id": "record",
+                  "window": "notation"
+                },
+                {
+                  "type": "button",
+                  "text": "规则",
+                  "id": "guide",
+                  "page": "rules"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sideWidth": 254,
+      "breakpoint": 675,
+      "gap": 20
+    },
+    "rules": {
+      "type": "column",
+      "align": "center",
+      "gap": 12,
+      "children": [
+        {
+          "type": "label",
+          "text": "落子规则",
+          "size": 24,
+          "bold": true
+        },
+        {
+          "type": "label",
+          "text": "@rules",
+          "size": 16
+        },
+        {
+          "type": "label",
+          "text": "@notes",
+          "size": 15
+        },
+        {
+          "type": "button",
+          "text": "回到棋盘",
+          "page": "main",
+          "style": "primary"
+        }
+      ]
+    },
+    "notation": {
+      "type": "column",
+      "align": "center",
+      "gap": 12,
+      "children": [
+        {
+          "type": "label",
+          "text": "本局棋谱",
+          "size": 24,
+          "bold": true
+        },
+        {
+          "type": "label",
+          "text": "$summary",
+          "size": 15
+        },
+        {
+          "type": "label",
+          "text": "$track",
+          "size": 15
+        },
+        {
+          "type": "label",
+          "text": "$status",
+          "size": 18,
+          "bold": true
+        },
+        {
+          "type": "label",
+          "text": "$notation",
+          "size": 16
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "match": {
+      "type": "column",
+      "align": "center",
+      "gap": 12,
+      "children": [
+        {
+          "type": "label",
+          "text": "新对局",
+          "size": 24,
+          "bold": true
+        },
+        {
+          "type": "label",
+          "text": "选择对手",
+          "size": 15,
+          "bold": true
+        },
+        {
+          "type": "wrap",
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "text": "简单",
+              "id": "mode-easy",
+              "action": "select",
+              "args": {
+                "mode": "easy",
+                "human": "$draftHuman"
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "draftMode"
+                ],
+                "easy"
+              ]
+            },
+            {
+              "type": "button",
+              "text": "标准",
+              "id": "mode-normal",
+              "action": "select",
+              "args": {
+                "mode": "normal",
+                "human": "$draftHuman"
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "draftMode"
+                ],
+                "normal"
+              ]
+            },
+            {
+              "type": "button",
+              "text": "困难",
+              "id": "mode-hard",
+              "action": "select",
+              "args": {
+                "mode": "hard",
+                "human": "$draftHuman"
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "draftMode"
+                ],
+                "hard"
+              ]
+            },
+            {
+              "type": "button",
+              "text": "双人",
+              "id": "mode-local",
+              "action": "select",
+              "args": {
+                "mode": "local",
+                "human": "$draftHuman"
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "draftMode"
+                ],
+                "local"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": [
+            "if",
+            [
+              "==",
+              [
+                "state",
+                "draftMode"
+              ],
+              "easy"
+            ],
+            "电脑偏重进攻，适合熟悉规则。",
+            [
+              "if",
+              [
+                "==",
+                [
+                  "state",
+                  "draftMode"
+                ],
+                "normal"
+              ],
+              "电脑兼顾连线与防守。",
+              [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "draftMode"
+                  ],
+                  "hard"
+                ],
+                "电脑会寻找并封堵双重威胁。",
+                "两人同机对弈，轮流落子。"
+              ]
+            ]
+          ],
+          "size": 14
+        },
+        {
+          "type": "wrap",
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "text": "执黑先行",
+              "id": "side-1",
+              "action": "select",
+              "args": {
+                "mode": "$draftMode",
+                "human": 1
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "draftHuman"
+                ],
+                1
+              ]
+            },
+            {
+              "type": "button",
+              "text": "执白后行",
+              "id": "side-2",
+              "action": "select",
+              "args": {
+                "mode": "$draftMode",
+                "human": 2
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "draftHuman"
+                ],
+                2
+              ]
+            }
+          ],
+          "visible": [
+            "!=",
+            [
+              "state",
+              "draftMode"
+            ],
+            "local"
+          ]
+        },
+        {
+          "type": "label",
+          "text": "开始新对局会清空当前棋谱。",
+          "size": 13,
+          "visible": [
+            ">",
+            [
+              "state",
+              "moves"
+            ],
+            0
+          ]
+        },
+        {
+          "type": "wrap",
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "text": "取消",
+              "dismiss": true
+            },
+            {
+              "type": "button",
+              "text": "开始对局",
+              "id": "confirm",
+              "action": "configure",
+              "args": {
+                "mode": "$draftMode",
+                "human": "$draftHuman"
+              },
+              "dismiss": true,
+              "style": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    "reset": {
+      "type": "column",
+      "align": "center",
+      "gap": 12,
+      "children": [
+        {
+          "type": "label",
+          "text": "重新开始？",
+          "size": 22,
+          "bold": true
+        },
+        {
+          "type": "label",
+          "text": "保留当前对手和执子方式，清空棋盘与棋谱。",
+          "size": 15
+        },
+        {
+          "type": "wrap",
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "text": "取消",
+              "dismiss": true
+            },
+            {
+              "type": "button",
+              "text": "确认重开",
+              "id": "reset",
+              "action": "restart",
+              "dismiss": true,
+              "style": "primary"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

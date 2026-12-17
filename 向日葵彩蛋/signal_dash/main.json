@@ -1,0 +1,631 @@
+{
+  "state": {"running":false,"mode":"ready","best":[0,0,0,0,0,0],"fast":[0,0,0,0,0,0],"level":0,"stars":0},
+  "functions": {
+    "load": {
+      "params": ["route"],
+      "body": [
+        ["set","level",["var","route"]],
+        [
+          "set",
+          "course",
+          [
+            "get",
+            [
+              "list",
+              [
+                "map",
+                "title",
+                "雾港初航",
+                "advice",
+                "跑近楼沿再跳；踩上白旗屋顶，摔落便从那里再出发。",
+                "sign",
+                "潮声停了，港塔终于收到今夜第一份报平安。",
+                "roofs",
+                [
+                  "list",
+                  ["list",0,165,220,0],
+                  ["list",225,350,205,0],
+                  ["list",425,555,220,2],
+                  ["list",625,725,185,0],
+                  ["list",785,885,205,0],
+                  ["list",960,1100,220,0]
+                ],
+                "seals",
+                ["list",["list",185,140],["list",650,172],["list",900,122]],
+                "gates",
+                ["list"],
+                "rings",
+                ["list"],
+                "end",
+                1075,
+                "paper",
+                "#FFA15E",
+                "sky",
+                "#142746",
+                "haze",
+                "#2B516B"
+              ],
+              [
+                "map",
+                "title",
+                "断桥速递",
+                "advice",
+                "宽缝上空再冲刺，落地补满。疾冲时高度暂时不变。",
+                "sign",
+                "断桥这头的车票，赶上了彼岸那班末班汽渡。",
+                "roofs",
+                [
+                  "list",
+                  ["list",0,160,221,0],
+                  ["list",300,445,210,0],
+                  ["list",595,750,217,2],
+                  ["list",900,1020,198,0],
+                  ["list",1170,1300,211,0],
+                  ["list",1390,1510,190,0]
+                ],
+                "seals",
+                ["list",["list",330,197],["list",820,135],["list",1205,198]],
+                "gates",
+                ["list"],
+                "rings",
+                ["list"],
+                "end",
+                1485,
+                "paper",
+                "#FFB94F",
+                "sky",
+                "#212145",
+                "haze",
+                "#42436E"
+              ],
+              [
+                "map",
+                "title",
+                "云顶跳板",
+                "advice",
+                "落在蓝色双箭头上会弹高；到最高处前后向右冲，才能够到高楼。",
+                "sign",
+                "屋顶花园收到了种子。风一吹，城里就有了春天。",
+                "roofs",
+                [
+                  "list",
+                  ["list",0,150,230,0],
+                  ["list",210,300,230,1],
+                  ["list",395,510,126,0],
+                  ["list",600,710,205,2],
+                  ["list",785,875,205,1],
+                  ["list",995,1090,120,0],
+                  ["list",1160,1255,169,0],
+                  ["list",1335,1450,212,0]
+                ],
+                "seals",
+                ["list",["list",415,113],["list",1030,107],["list",1200,156]],
+                "gates",
+                ["list"],
+                "rings",
+                ["list"],
+                "end",
+                1425,
+                "paper",
+                "#FF9D7C",
+                "sky",
+                "#142C41",
+                "haze",
+                "#225067"
+              ],
+              [
+                "map",
+                "title",
+                "偏振街垒",
+                "advice",
+                "红色电幕碰到就会失手。离红幕两三步时冲刺，可以穿透。",
+                "sign",
+                "旧电台亮起一线橘光，失联的街巷重新听见彼此。",
+                "roofs",
+                [
+                  "list",
+                  ["list",0,280,215,0],
+                  ["list",350,530,202,0],
+                  ["list",600,740,218,2],
+                  ["list",790,1055,205,0],
+                  ["list",1125,1260,186,0],
+                  ["list",1320,1550,205,0]
+                ],
+                "gates",
+                ["list",170,480,937,1440],
+                "seals",
+                ["list",["list",210,202],["list",935,192],["list",1300,102]],
+                "rings",
+                ["list"],
+                "end",
+                1525,
+                "paper",
+                "#FF908A",
+                "sky",
+                "#301F41",
+                "haze",
+                "#58365A"
+              ],
+              [
+                "map",
+                "title",
+                "海上中继",
+                "advice",
+                "跳起后冲进青环，亮起白芯便能再冲一次。每环只补一次。",
+                "sign",
+                "浮标又在黑水中回闪，返航的人不用等到天明。",
+                "roofs",
+                ["list",["list",0,170,228,0],["list",390,530,228,0],["list",605,760,209,2],["list",985,1120,209,0],["list",1345,1470,220,0]],
+                "rings",
+                ["list",["list",270,160],["list",860,141],["list",1220,141]],
+                "seals",
+                ["list",["list",450,215],["list",1025,196],["list",1400,207]],
+                "gates",
+                ["list"],
+                "end",
+                1445,
+                "paper",
+                "#FCB855",
+                "sky",
+                "#112744",
+                "haze",
+                "#21516F"
+              ],
+              [
+                "map",
+                "title",
+                "破晓长信",
+                "advice",
+                "先借弹板登上高层，冲过电幕。最后一缝让青环接力，抵达灯塔。",
+                "sign",
+                "一封折好的长信落进塔窗，破晓的第一束光顺着屋脊回到了起点。",
+                "roofs",
+                [
+                  "list",
+                  ["list",0,158,227,0],
+                  ["list",220,320,227,1],
+                  ["list",430,680,130,0],
+                  ["list",744,850,177,0],
+                  ["list",922,1065,214,2],
+                  ["list",1290,1415,214,0],
+                  ["list",1490,1740,196,0],
+                  ["list",1815,1930,218,0]
+                ],
+                "gates",
+                ["list",580,1620],
+                "rings",
+                ["list",["list",1165,146]],
+                "seals",
+                ["list",["list",480,117],["list",1345,201],["list",1860,205]],
+                "end",
+                1905,
+                "paper",
+                "#FFCE64",
+                "sky",
+                "#2F2550",
+                "haze",
+                "#694660"
+              ]
+            ],
+            ["state","level"]
+          ]
+        ],
+        ["call","fresh",false,false]
+      ]
+    },
+    "status": {"params":["kind"],"body":[["set","mode",["var","kind"]],["set","running",["==",["state","mode"],"run"]]]},
+    "fresh": {
+      "params": ["manual","start"],
+      "body": [
+        ["set","manual",["var","manual"]],
+        ["set","cpX",40],
+        ["set","cpY",["get",["get",["get",["state","course"],"roofs"],0],2]],
+        ["set","checkpoint",false],
+        ["set","cpSeals",["fill",3,false]],
+        ["set","cpCount",0],
+        ["set","faults",0],
+        ["set","ticks",0],
+        ["set","endGrade",0],
+        ["call","spawn",["var","start"]]
+      ]
+    },
+    "spawn": {
+      "params": ["start"],
+      "body": [
+        ["set","x",["state","cpX"]],
+        ["set","y",["state","cpY"]],
+        ["set","vy",0],
+        ["set","facing",1],
+        ["set","dash",0],
+        ["set","boost",true],
+        ["set","buffer",0],
+        ["set","dashBuffer",0],
+        ["set","ground",true],
+        ["set","coyote",3],
+        ["set","bounce",0],
+        ["set","rings",["fill",["len",["get",["state","course"],"rings"]],false]],
+        ["set","seals",["list",["get",["state","cpSeals"],0],["get",["state","cpSeals"],1],["get",["state","cpSeals"],2]]],
+        ["set","count",["state","cpCount"]],
+        ["set","hint",["if",["state","checkpoint"],"已回到白旗 · 出发",["get",["state","course"],"advice"]]],
+        ["call","status",["if",["var","start"],["if",["state","manual"],"practice","run"],"ready"]],
+        ["call","paint"]
+      ]
+    },
+    "land": {
+      "params": ["oldY"],
+      "body": [
+        ["set","ground",false],
+        [
+          "if",
+          [">=",["state","vy"],0],
+          [
+            [
+              "for",
+              "i",
+              0,
+              ["len",["get",["state","course"],"roofs"]],
+              [
+                ["let","block",["get",["get",["state","course"],"roofs"],["var","i"]]],
+                ["if",["||",["<",["state","x"],["-",["get",["var","block"],0],3]],[">",["state","x"],["+",["get",["var","block"],1],3]],[">",["var","oldY"],["get",["var","block"],2]],["<",["state","y"],["get",["var","block"],2]]],[["continue"]],[]],
+                ["set","y",["get",["var","block"],2]],
+                ["set","vy",0],
+                ["set","boost",true],
+                ["set","ground",true],
+                ["if",["==",["get",["var","block"],3],1],[["set","ground",false],["set","vy",-16],["set","coyote",0],["set","bounce",11],["set","hint","弹板升空！在高处按 X 冲过楼沿。"]],[]],
+                [
+                  "if",
+                  ["&&",["==",["get",["var","block"],3],2],["!",["state","checkpoint"]]],
+                  [
+                    ["set","checkpoint",true],
+                    ["set","cpX",["+",["get",["var","block"],0],30]],
+                    ["set","cpY",["get",["var","block"],2]],
+                    ["set","cpCount",["state","count"]],
+                    ["set","cpSeals",["list",["get",["state","seals"],0],["get",["state","seals"],1],["get",["state","seals"],2]]],
+                    ["set","hint","白旗已亮 · 失手从这里继续"]
+                  ],
+                  []
+                ],
+                ["break"]
+              ]
+            ]
+          ],
+          []
+        ],
+        ["set","coyote",["if",["state","ground"],3,["max",0,["-",["state","coyote"],1]]]]
+      ]
+    },
+    "lose": {"params":["reason"],"body":[["set","faults",["+",["state","faults"],1]],["set","hint",["var","reason"]],["call","status","failed"]]},
+    "deliver": {
+      "params": [],
+      "body": [
+        ["call","status","won"],
+        ["set","hint",["get",["state","course"],"sign"]],
+        ["if",["state","manual"],[["return"]],[]],
+        ["set","endGrade",["if",["==",["state","count"],3],["if",["==",["state","faults"],0],3,2],1]],
+        ["if",[">",["state","endGrade"],["get",["state","best"],["state","level"]]],[["set","stars",["+",["state","stars"],["-",["state","endGrade"],["get",["state","best"],["state","level"]]]]],["put",["state","best"],["state","level"],["state","endGrade"]]],[]],
+        ["if",["||",["==",["get",["state","fast"],["state","level"]],0],["<",["state","ticks"],["get",["state","fast"],["state","level"]]]],[["put",["state","fast"],["state","level"],["state","ticks"]]],[]]
+      ]
+    },
+    "touch": {
+      "params": [],
+      "body": [
+        [
+          "for",
+          "i",
+          0,
+          ["len",["get",["state","course"],"rings"]],
+          [
+            ["if",["get",["state","rings"],["var","i"]],[["continue"]],[]],
+            ["let","block",["get",["get",["state","course"],"rings"],["var","i"]]],
+            ["if",["&&",["!",["state","boost"]],["<=",["abs",["-",["state","x"],["get",["var","block"],0]]],15],["<=",["abs",["-",["-",["state","y"],8],["get",["var","block"],1]]],24]],[["set","boost",true],["put",["state","rings"],["var","i"],true],["set","hint","回充成功 · 可以再冲一次"]],[]]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          3,
+          [
+            ["if",["get",["state","seals"],["var","i"]],[["continue"]],[]],
+            ["let","block",["get",["get",["state","course"],"seals"],["var","i"]]],
+            ["if",["&&",["<=",["abs",["-",["state","x"],["get",["var","block"],0]]],12],["<=",["abs",["-",["-",["state","y"],8],["get",["var","block"],1]]],15]],[["put",["state","seals"],["var","i"],true],["set","count",["+",["state","count"],1]]],[]]
+          ]
+        ]
+      ]
+    },
+    "step": {
+      "params": ["move","jump","dashPress"],
+      "body": [
+        ["set","ticks",["+",["state","ticks"],1]],
+        ["set","bounce",["max",0,["-",["state","bounce"],1]]],
+        ["if",["var","jump"],[["set","buffer",4]],[]],
+        ["if",["var","dashPress"],[["set","dashBuffer",4]],[]],
+        [
+          "if",
+          ["!",[">",["state","dash"],0]],
+          [
+            ["if",["!",["==",["var","move"],0]],[["set","facing",["var","move"]]],[]],
+            ["if",["&&",[">",["state","buffer"],0],[">",["state","coyote"],0]],[["set","buffer",0],["set","vy",-12],["set","ground",false],["set","coyote",0]],[]],
+            ["if",["&&",[">",["state","dashBuffer"],0],["state","boost"]],[["set","dashBuffer",0],["set","boost",false],["set","dash",5]],[]]
+          ],
+          []
+        ],
+        ["set","buffer",["max",0,["-",["state","buffer"],1]]],
+        ["set","dashBuffer",["max",0,["-",["state","dashBuffer"],1]]],
+        ["let","safe",[">",["state","dash"],0]],
+        ["let","oldY",["state","y"]],
+        ["set","x",["min",["+",["get",["state","course"],"end"],18],["max",5,["+",["state","x"],["if",["var","safe"],["*",15,["state","facing"]],["*",5,["var","move"]]]]]]],
+        [
+          "if",
+          ["var","safe"],
+          [["set","dash",["+",["state","dash"],-1]],["set","ground",false]],
+          [
+            ["set","y",["+",["state","y"],["state","vy"]]],
+            ["set","vy",["min",14,["+",["state","vy"],1]]],
+            ["call","land",["var","oldY"]],
+            ["for","i",0,["len",["get",["state","course"],"gates"]],[["if",["<=",["abs",["-",["state","x"],["get",["get",["state","course"],"gates"],["var","i"]]]],11],[["call","lose","碰到电幕 · 在幕前两三步冲刺穿过"],["return"]],[]]]]
+          ]
+        ],
+        ["if",[">=",["state","y"],278],[["call","lose","落入潮水 · 靠近边沿再起跳，空中可冲刺"],["return"]],[]],
+        ["call","touch"],
+        ["if",["&&",["state","ground"],[">=",["state","x"],["get",["state","course"],"end"]]],[["call","deliver"]],[]]
+      ]
+    },
+    "paint": {
+      "params": [],
+      "body": [
+        ["set","art",["list"]],
+        ["set","camera",["max",0,["min",["-",["state","x"],85],["-",["get",["state","course"],"end"],410]]]],
+        ["call","harbor"],
+        ["call","terrain"],
+        ["call","tokens"],
+        ["call","bird"],
+        ["call","hud"]
+      ]
+    },
+    "harbor": {
+      "params": [],
+      "body": [
+        ["push",["state","art"],["map","type","rect","x",-1,"y",-1,"color",["get",["state","course"],"sky"],"w",47,"h",33]],
+        ["push",["state","art"],["map","type","rect","x",-1,"y",11,"color",["get",["state","course"],"haze"],"w",47,"h",18]],
+        ["push",["state","art"],["map","type","rect","x",-1,"y",17,"color","#C9837E","w",47,"h",7]],
+        ["push",["state","art"],["map","type","circle","x",38,"y",7.5,"color",["get",["state","course"],"haze"],"r",5.6]],
+        ["push",["state","art"],["map","type","circle","x",38,"y",7.5,"color",["get",["state","course"],"paper"],"r",4.25]],
+["push",["state","art"],["map","type","line","x",33,"y",9,"color",["get",["state","course"],"haze"],"x2",43,"y2",9,"width",0.2]],
+        ["push",["state","art"],["map","type","line","x",33,"y",10,"color",["get",["state","course"],"haze"],"x2",43,"y2",10,"width",0.4]],
+        ["push",["state","art"],["map","type","line","x",33,"y",10.9,"color",["get",["state","course"],"haze"],"x2",43,"y2",10.9,"width",0.5]],
+        ["push",["state","art"],["map","type","circle","x",4,"y",4,"color","#6DA4BE","r",0.085]],
+        ["push",["state","art"],["map","type","circle","x",13,"y",8,"color","#B6DDEF","r",0.12]],
+        ["push",["state","art"],["map","type","circle","x",19,"y",3,"color","#6DA4BE","r",0.085]],
+        ["push",["state","art"],["map","type","circle","x",8,"y",10,"color","#B6DDEF","r",0.12]],
+        ["push",["state","art"],["map","type","circle","x",2,"y",11,"color","#6DA4BE","r",0.085]],
+        ["push",["state","art"],["map","type","circle","x",15,"y",5,"color","#B6DDEF","r",0.12]],
+        [
+          "for",
+          "i",
+          0,
+          9,
+          [
+            ["let","u",["-",["*",["var","i"],6],["/",["state","camera"],50]]],
+            ["let","bx",["-",["%",["+",["var","u"],6],54],6]],
+            ["let","by",["get",["list",13,18,10,16,13,15,11,17,13,10],["var","i"]]],
+            ["push",["state","art"],["map","type","rect","x",["var","bx"],"y",["var","by"],"color","#20344D","w",5.8,"h",21]],
+            ["push",["state","art"],["map","type","rect","x",["+",["var","bx"],0.45],"y",["+",["var","by"],0.6],"color",["if",["==",["var","i"],2],"#FFD175","#5A7291"],"w",2,"h",0.22]],
+            ["push",["state","art"],["map","type","rect","x",["+",["var","bx"],1.3],"y",["-",["var","by"],0.6],"color","#20344D","w",2,"h",0.6]]
+          ]
+        ],
+        ["push",["state","art"],["map","type","rect","x",-1,"y",27.6,"color","#112640","w",48,"h",6]],
+        ["push",["state","art"],["map","type","line","x",-1,"y",27.5,"color","#4A9FC7","x2",47,"y2",27.5,"width",0.22]],
+        ["push",["state","art"],["map","type","line","x",2,"y",28.3,"color","#337399","x2",9,"y2",28.3,"width",0.16]],
+        ["push",["state","art"],["map","type","line","x",35,"y",28.8,"color","#337399","x2",41,"y2",28.8,"width",0.16]]
+      ]
+    },
+    "terrain": {
+      "params": [],
+      "body": [
+        [
+          "for",
+          "i",
+          0,
+          ["len",["get",["state","course"],"roofs"]],
+          [
+            ["let","block",["get",["get",["state","course"],"roofs"],["var","i"]]],
+            ["let","bx",["/",["-",["get",["var","block"],0],["state","camera"]],10]],
+            ["let","by",["/",["get",["var","block"],2],10]],
+            ["let","bw",["/",["-",["get",["var","block"],1],["get",["var","block"],0]],10]],
+            ["if",["||",[">",["var","bx"],46],["<",["+",["var","bx"],["var","bw"]],-1]],[["continue"]],[]],
+            ["let","col",["if",["==",["get",["var","block"],3],1],"#6FBFFF",["if",["==",["get",["var","block"],3],2],"#58FAD6","#AEC3CC"]]],
+            ["push",["state","art"],["map","type","rect","x",["var","bx"],"y",["var","by"],"color","#0B1629","w",["var","bw"],"h",["-",27.5,["var","by"]]]],
+            ["push",["state","art"],["map","type","rect","x",["var","bx"],"y",["var","by"],"color",["var","col"],"w",["var","bw"],"h",0.33]],
+            ["push",["state","art"],["map","type","rect","x",["var","bx"],"y",["+",["var","by"],0.45],"color","#29485D","w",["var","bw"],"h",0.34]],
+            ["push",["state","art"],["map","type","rect","x",["+",["var","bx"],0.55],"y",["+",["var","by"],1.3],"color",["var","col"],"w",1.1,"h",0.35]],
+            ["push",["state","art"],["map","type","rect","x",["+",["var","bx"],2.05],"y",["+",["var","by"],1.3],"color","#395775","w",0.38,"h",0.35]],
+            ["let","mid",["+",["var","bx"],["*",["var","bw"],0.5]]],
+            [
+              "if",
+              ["==",["get",["var","block"],3],1],
+              [
+                ["push",["state","art"],["map","type","line","x",["-",["var","mid"],1.4],"y",["-",["var","by"],0.6],"color","#6FBFFF","x2",["var","mid"],"y2",["-",["var","by"],1.4],"width",0.35]],
+                ["push",["state","art"],["map","type","line","x",["var","mid"],"y",["-",["var","by"],1.4],"color","#6FBFFF","x2",["+",["var","mid"],1.4],"y2",["-",["var","by"],0.6],"width",0.35]],
+                ["push",["state","art"],["map","type","line","x",["-",["var","mid"],1.4],"y",["-",["var","by"],1.6],"color","#6FBFFF","x2",["var","mid"],"y2",["-",["var","by"],2.4],"width",0.35]],
+                ["push",["state","art"],["map","type","line","x",["var","mid"],"y",["-",["var","by"],2.4],"color","#6FBFFF","x2",["+",["var","mid"],1.4],"y2",["-",["var","by"],1.6],"width",0.35]]
+              ],
+              []
+            ],
+            [
+              "if",
+              ["==",["get",["var","block"],3],2],
+              [
+                ["push",["state","art"],["map","type","line","x",["var","mid"],"y",["var","by"],"color","#F5FAFF","x2",["var","mid"],"y2",["-",["var","by"],4],"width",0.14]],
+                ["push",["state","art"],["map","type","rect","x",["var","mid"],"y",["-",["var","by"],4],"color",["if",["state","checkpoint"],"#58FAD6","#F5FAFF"],"w",2.4,"h",1.45]]
+              ],
+              []
+            ],
+            [
+              "if",
+              ["==",["var","i"],["-",["len",["get",["state","course"],"roofs"]],1]],
+              [
+                ["let","u",["/",["-",["get",["state","course"],"end"],["state","camera"]],10]],
+                ["push",["state","art"],["map","type","line","x",["var","u"],"y",["var","by"],"color","#FFD175","x2",["var","u"],"y2",["-",["var","by"],5],"width",0.32]],
+                ["push",["state","art"],["map","type","circle","x",["var","u"],"y",["-",["var","by"],5.4],"color","#FFD175","r",1.2,"width",0.19,"stroke",true]],
+                ["push",["state","art"],["map","type","circle","x",["var","u"],"y",["-",["var","by"],5.4],"color","#F5FAFF","r",0.56]],
+                ["push",["state","art"],["map","type","text","x",["var","u"],"y",["-",["var","by"],8],"color","#FFD175","text","投递","fontSize",1.18]]
+              ],
+              []
+            ]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          ["len",["get",["state","course"],"gates"]],
+          [
+            ["let","bx",["/",["-",["get",["get",["state","course"],"gates"],["var","i"]],["state","camera"]],10]],
+            ["if",["||",["<",["var","bx"],-1],[">",["var","bx"],46]],[["continue"]],[]],
+            ["push",["state","art"],["map","type","line","x",["var","bx"],"y",3,"color","#8B3654","x2",["var","bx"],"y2",22,"width",1.1]],
+            ["push",["state","art"],["map","type","line","x",["var","bx"],"y",3,"color","#FF5C70","x2",["var","bx"],"y2",22,"width",0.35]],
+            ["push",["state","art"],["map","type","line","x",["-",["var","bx"],0.65],"y",6,"color","#F5FAFF","x2",["+",["var","bx"],0.65],"y2",4.6,"width",0.18]],
+            ["push",["state","art"],["map","type","line","x",["+",["var","bx"],0.65],"y",4.6,"color","#FF5C70","x2",["var","bx"],"y2",7,"width",0.18]],
+            ["push",["state","art"],["map","type","line","x",["-",["var","bx"],0.65],"y",11,"color","#F5FAFF","x2",["+",["var","bx"],0.65],"y2",9.6,"width",0.18]],
+            ["push",["state","art"],["map","type","line","x",["+",["var","bx"],0.65],"y",9.6,"color","#FF5C70","x2",["var","bx"],"y2",12,"width",0.18]],
+            ["push",["state","art"],["map","type","line","x",["-",["var","bx"],0.65],"y",16,"color","#F5FAFF","x2",["+",["var","bx"],0.65],"y2",14.6,"width",0.18]],
+            ["push",["state","art"],["map","type","line","x",["+",["var","bx"],0.65],"y",14.6,"color","#FF5C70","x2",["var","bx"],"y2",17,"width",0.18]]
+          ]
+        ]
+      ]
+    },
+    "tokens": {
+      "params": [],
+      "body": [
+        [
+          "for",
+          "i",
+          0,
+          ["len",["get",["state","course"],"rings"]],
+          [
+            ["let","block",["get",["get",["state","course"],"rings"],["var","i"]]],
+            ["let","bx",["/",["-",["get",["var","block"],0],["state","camera"]],10]],
+            ["let","by",["/",["get",["var","block"],1],10]],
+            ["if",["||",["<",["var","bx"],-2],[">",["var","bx"],47]],[["continue"]],[]],
+            ["push",["state","art"],["map","type","circle","x",["var","bx"],"y",["var","by"],"color",["if",["get",["state","rings"],["var","i"]],"#527585","#58FAD6"],"r",1.8,"width",0.24,"stroke",true]],
+            [
+              "if",
+              ["!",["get",["state","rings"],["var","i"]]],
+              [
+                ["push",["state","art"],["map","type","circle","x",["var","bx"],"y",["var","by"],"color","#F5FAFF","r",0.65]],
+                ["push",["state","art"],["map","type","line","x",["-",["var","bx"],2.5],"y",["var","by"],"color","#58FAD6","x2",["-",["var","bx"],1.6],"y2",["var","by"],"width",0.22]]
+              ],
+              []
+            ]
+          ]
+        ],
+        [
+          "for",
+          "i",
+          0,
+          3,
+          [
+            ["if",["get",["state","seals"],["var","i"]],[["continue"]],[]],
+            ["let","block",["get",["get",["state","course"],"seals"],["var","i"]]],
+            ["let","bx",["/",["-",["get",["var","block"],0],["state","camera"]],10]],
+            ["let","by",["/",["get",["var","block"],1],10]],
+            ["if",["||",["<",["var","bx"],-2],[">",["var","bx"],47]],[["continue"]],[]],
+            ["push",["state","art"],["map","type","circle","x",["var","bx"],"y",["var","by"],"color","#92523C","r",1.05]],
+            ["push",["state","art"],["map","type","circle","x",["var","bx"],"y",["var","by"],"color","#FFD175","r",0.91,"width",0.225,"stroke",true]],
+            ["push",["state","art"],["map","type","rect","x",["-",["var","bx"],0.36],"y",["-",["var","by"],0.42],"color","#FFD175","w",0.72,"h",0.84]]
+          ]
+        ]
+      ]
+    },
+    "bird": {
+      "params": [],
+      "body": [
+        ["let","px",["/",["-",["state","x"],["state","camera"]],10]],
+        ["let","py",["/",["state","y"],10]],
+        ["let","stride",["if",["&&",["state","ground"],["<",["%",["state","ticks"],8],4]],0.52,0.19]],
+        [
+          "if",
+          ["||",[">",["state","dash"],0],[">",["state","bounce"],0]],
+          [
+            ["push",["state","art"],["map","type","line","x",["+",["var","px"],["*",-3.4,["state","facing"]]],"y",["+",["var","py"],-0.35],"color","#58FAD6","x2",["+",["var","px"],["*",-0.55,["state","facing"]]],"y2",["+",["var","py"],-0.35],"width",0.12]],
+            ["push",["state","art"],["map","type","line","x",["+",["var","px"],["*",-5,["state","facing"]]],"y",["+",["var","py"],-1.45],"color","#6FBFFF","x2",["+",["var","px"],["*",-0.67,["state","facing"]]],"y2",["+",["var","py"],-1.45],"width",0.16]]
+          ],
+          []
+        ],
+        ["push",["state","art"],["map","type","line","x",["+",["var","px"],["*",-2,["state","facing"]]],"y",["+",["var","py"],-1.32],"color","#FF7754","x2",["+",["var","px"],["*",-1.12,["state","facing"]]],"y2",["+",["var","py"],-0.94],"width",0.33]],
+        ["push",["state","art"],["map","type","line","x",["+",["var","px"],["*",-1.12,["state","facing"]]],"y",["+",["var","py"],-0.94],"color","#FF7754","x2",["var","px"],"y2",["+",["var","py"],-1.12],"width",0.33]],
+        ["push",["state","art"],["map","type","line","x",["var","px"],"y",["+",["var","py"],-0.62],"color","#FFD175","x2",["+",["var","px"],["*",["var","stride"],["state","facing"]]],"y2",["var","py"],"width",0.26]],
+        ["push",["state","art"],["map","type","line","x",["var","px"],"y",["+",["var","py"],-0.62],"color","#FFD175","x2",["+",["var","px"],["*",["*",-1,["var","stride"]],["state","facing"]]],"y2",["var","py"],"width",0.26]],
+        ["push",["state","art"],["map","type","circle","x",["var","px"],"y",["+",["var","py"],-1.18],"color","#09213B","r",0.91]],
+        ["push",["state","art"],["map","type","circle","x",["var","px"],"y",["+",["var","py"],-1.18],"color","#F5FAFF","r",0.82]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","px"],["*",0.16,["state","facing"]]],"y",["+",["var","py"],-1.42],"color","#102332","r",0.48]],
+        ["push",["state","art"],["map","type","circle","x",["+",["var","px"],["*",0.31,["state","facing"]]],"y",["+",["var","py"],-1.47],"color",["if",["state","boost"],"#58FAD6","#F5FAFF"],"r",0.12]],
+        ["push",["state","art"],["map","type","line","x",["+",["var","px"],["*",0.66,["state","facing"]]],"y",["+",["var","py"],-1.22],"color","#FFD175","x2",["+",["var","px"],["*",1.12,["state","facing"]]],"y2",["+",["var","py"],-1.15],"width",0.29]],
+        ["push",["state","art"],["map","type","rect","x",["-",["+",["var","px"],["*",-0.75,["state","facing"]]],0.42],"y",["+",["var","py"],-1.31],"color","#FF8059","w",0.72,"h",0.77]],
+        ["push",["state","art"],["map","type","line","x",["+",["var","px"],["*",-0.6,["state","facing"]]],"y",["+",["var","py"],-0.89],"color","#F0663F","x2",["+",["var","px"],["*",0.65,["state","facing"]]],"y2",["+",["var","py"],-0.89],"width",0.23]]
+      ]
+    },
+    "hud": {
+      "params": [],
+      "body": [
+        ["push",["state","art"],["map","type","rect","x",-1,"y",-1,"color","#0F1B30","w",48,"h",3.35]],
+        ["push",["state","art"],["map","type","text","x",3,"y",0.8,"color","#F5FAFF","text",["+","0",["str",["+",["state","level"],1]]," / 06"],"fontSize",1.04]],
+        ["push",["state","art"],["map","type","rect","x",6,"y",0.59,"color","#40516C","w",33,"h",0.36]],
+        ["push",["state","art"],["map","type","rect","x",6,"y",0.59,"color","#58FAD6","w",["*",["/",["min",["state","x"],["get",["state","course"],"end"]],["get",["state","course"],"end"]],33],"h",0.36]],
+        ["push",["state","art"],["map","type","circle","x",40.5,"y",0.8,"color",["if",["get",["state","seals"],0],"#FFD175","#506078"],"r",0.48]],
+        ["push",["state","art"],["map","type","circle","x",42.15,"y",0.8,"color",["if",["get",["state","seals"],1],"#FFD175","#506078"],"r",0.48]],
+        ["push",["state","art"],["map","type","circle","x",43.8,"y",0.8,"color",["if",["get",["state","seals"],2],"#FFD175","#506078"],"r",0.48]],
+        ["push",["state","art"],["map","type","text","x",3.9,"y",30,"color",["if",["state","boost"],"#58FAD6","#9CB6CE"],"text",["if",["state","boost"],"X  可冲刺","X  待充能"],"fontSize",1.14]],
+        ["push",["state","art"],["map","type","text","x",40.8,"y",30,"color",["if",["state","checkpoint"],"#58FAD6","#F5FAFF"],"text",["if",["state","checkpoint"],"已存白旗","起点保护"],"fontSize",1.05]],
+        [
+          "push",
+          ["state","art"],
+          [
+            "map",
+            "type",
+            "text",
+            "x",
+            22.6,
+            "y",
+            30,
+            "color",
+            "#FFD175",
+            "text",
+["if",["==",["state","mode"],"failed"],"失 手",["if",["==",["state","mode"],"won"],"送 达",["if",["==",["state","mode"],"paused"],"暂 停",["if",["==",["state","mode"],"practice"],"逐 拍",["+",["str",["~/",["state","ticks"],30]],".",["str",["~/",["%",["state","ticks"],30],3]]," s"]]]]],
+            "fontSize",
+            1.24
+          ]
+        ]
+      ]
+    }
+  },
+  "handlers": {
+    "init": [["call","load",0]],
+    "frame": [
+      ["if",["!",["state","running"]],[["return"]],[]],
+      ["let","move",["-",["if",["==",["arg","right"],true],1,0],["if",["==",["arg","left"],true],1,0]]],
+      ["for","i",0,["if",["==",["arg","steps"],2],2,1],[["call","step",["var","move"],["&&",["==",["var","i"],0],["==",["arg","jumpPressed"],true]],["&&",["==",["var","i"],0],["==",["arg","dashPressed"],true]]],["if",["!",["state","running"]],[["break"]],[]]]],
+      ["call","paint"]
+    ],
+    "step": [
+      ["if",["!",["==",["state","mode"],"practice"]],[["return"]],[]],
+      ["let","move",["if",["==",["arg","move"],-1],-1,["if",["==",["arg","move"],1],1,0]]],
+      ["for","i",0,5,[["call","step",["var","move"],["&&",["==",["var","i"],0],["==",["arg","jump"],true]],["&&",["==",["var","i"],0],["==",["arg","dash"],true]]],["if",["!",["==",["state","mode"],"practice"]],[["break"]],[]]]],
+      ["call","paint"]
+    ],
+    "start": [["if",["==",["state","mode"],"ready"],[["call","fresh",false,true]],[]]],
+    "practice": [["if",["==",["state","mode"],"ready"],[["call","fresh",true,true]],[]]],
+    "pause": [["if",["==",["state","mode"],"run"],[["call","status","paused"]],[]]],
+    "resume": [["if",["==",["state","mode"],"paused"],[["call","status","run"]],[]]],
+    "retry": [["if",["==",["state","mode"],"failed"],[["call","spawn",true]],[]]],
+    "again": [
+      ["if",["||",["==",["state","mode"],"won"],["==",["state","mode"],"failed"],["==",["state","mode"],"paused"],["==",["state","mode"],"practice"]],[["call","fresh",["state","manual"],true]],[]]
+    ],
+    "home": [["call","fresh",false,false]],
+    "next": [["if",["==",["state","mode"],"won"],[["call","load",["%",["+",["state","level"],1],6]]],[]]],
+    "choose": [
+      ["if",["==",["state","mode"],"ready"],[["for","i",0,6,[["if",["==",["arg","level"],["var","i"]],[["call","load",["var","i"]],["break"]],[]]]]],[]]
+    ]
+  }
+}
