@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 3,
+  "id": "workspace-probe",
+  "title": "工位试验台 · 指针和项目文件",
+  "presentation": {
+    "mode": "workspace",
+    "aspectRatio": "4:3"
+  },
+  "script": "main.json",
+  "pointerInput": true,
+  "projectFiles": true,
+  "root": {
+    "type": "column",
+    "gap": 12,
+    "children": [
+      {
+        "type": "label",
+        "text": "工位试验台 / 指针与项目文件",
+        "size": 27,
+        "bold": true
+      },
+      {
+        "type": "label",
+        "text": "在画布拖动留下轨迹，滚轮切换网格倍率。项目按钮操作下方的演示项目。"
+      },
+      {
+        "type": "canvas",
+        "id": "inkProbe",
+        "size": [
+          "get",
+          [
+            "list",
+            8,
+            12,
+            16,
+            20,
+            24
+          ],
+          [
+            "state",
+            "zoom"
+          ]
+        ],
+        "rows": [
+          "get",
+          [
+            "list",
+            6,
+            9,
+            12,
+            15,
+            18
+          ],
+          [
+            "state",
+            "zoom"
+          ]
+        ],
+        "pointerAction": "ink",
+        "items": "$shapes",
+        "background": "#162033",
+        "maxSize": 480
+      },
+      {
+        "type": "label",
+        "text": [
+          "+",
+          [
+            "str",
+            [
+              "state",
+              "count"
+            ]
+          ],
+          " 次事件 / 滚轮步数 ",
+          [
+            "str",
+            [
+              "state",
+              "wheel"
+            ]
+          ],
+          " / 网格级 ",
+          [
+            "str",
+            [
+              "+",
+              [
+                "state",
+                "zoom"
+              ],
+              1
+            ]
+          ],
+          "/5"
+        ]
+      },
+      {
+        "type": "row",
+        "gap": 8,
+        "children": [
+          {
+            "type": "button",
+            "text": "校验打开",
+            "fileCommand": "openProject",
+            "action": "replaceProject",
+            "id": "openProject"
+          },
+          {
+            "type": "button",
+            "text": "另存项目",
+            "fileCommand": "saveProject",
+            "fileData": "$project",
+            "id": "saveProject"
+          },
+          {
+            "type": "button",
+            "text": "导出 PNG",
+            "fileCommand": "exportPng",
+            "fileData": "$project",
+            "fileFrame": 0,
+            "id": "exportPng"
+          },
+          {
+            "type": "button",
+            "text": "清画布",
+            "action": "clear",
+            "id": "clear"
+          }
+        ]
+      }
+    ]
+  }
+}

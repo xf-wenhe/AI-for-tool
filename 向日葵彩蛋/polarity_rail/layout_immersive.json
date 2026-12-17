@@ -1,0 +1,1553 @@
+{
+  "schemaVersion": 3,
+  "id": "polarity_rail_immersive",
+  "title": "逆轨夜行 · 磁轨终班车 · 沉浸版",
+  "script": "main.json",
+  "playfield": true,
+  "start": "main",
+  "presentation": {
+    "mode": "immersive",
+    "aspectRatio": "1:1",
+    "fit": "contain",
+    "scrollable": false,
+    "pauseAction": "pause"
+  },
+  "padding": 10,
+  "background": "#151929",
+  "chrome": "#151929",
+  "accent": "#FFD784",
+  "pages": {
+    "main": {
+      "type": "column",
+      "align": "center",
+      "gap": 5,
+      "children": [
+        {
+          "type": "column",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            {
+              "type": "label",
+              "text": "磁轨终班车  /  逆轨夜行",
+              "size": 30,
+              "color": "#F4F5FD",
+              "align": "center",
+              "bold": true,
+              "id": "masthead"
+            },
+            {
+              "type": "label",
+              "text": [
+                "+",
+                "线路 ",
+                [
+                  "str",
+                  [
+                    "+",
+                    [
+                      "state",
+                      "level"
+                    ],
+                    1
+                  ]
+                ],
+                "  ·  ",
+                [
+                  "get",
+                  [
+                    "list",
+                    "灯火始发",
+                    "跨江索桥",
+                    "云中窄门",
+                    "换相总站",
+                    "两江风廊",
+                    "海上信标",
+                    "日出环线"
+                  ],
+                  [
+                    "state",
+                    "level"
+                  ]
+                ]
+              ],
+              "size": 26,
+              "color": "#FFD784",
+              "align": "center",
+              "bold": true,
+              "id": "route-title"
+            },
+            {
+              "type": "label",
+              "text": [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "pause"
+                ],
+                "已暂停 · Enter 继续",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "mode"
+                    ],
+                    "lost"
+                  ],
+                  "列车停运 · 可从中继重试",
+                  [
+                    "if",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "won"
+                    ],
+                    "列车到站",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "mode"
+                        ],
+                        "step"
+                      ],
+                      "逐拍练习 · 不计入成绩",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "state",
+                            "mode"
+                          ],
+                          "run"
+                        ],
+                        "自动行车中",
+                        "选择线路，或按 Enter 开始"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "size": 23,
+              "color": "#F4F5FD",
+              "align": "center",
+              "id": "status"
+            }
+          ]
+        },
+        {
+          "type": "wrap",
+          "align": "center",
+          "gap": 6,
+          "children": [
+            {
+              "type": "button",
+              "id": "go",
+              "text": "前行",
+              "action": "tap",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "kind": "go"
+              }
+            },
+            {
+              "type": "button",
+              "id": "flip",
+              "text": "翻轨",
+              "action": "tap",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "kind": "flip"
+              }
+            },
+            {
+              "type": "button",
+              "id": "both",
+              "text": "悬翻",
+              "action": "tap",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "kind": "both"
+              }
+            },
+            {
+              "type": "button",
+              "id": "fine",
+              "text": "微移",
+              "action": "tap",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "kind": "fine"
+              }
+            },
+            {
+              "type": "button",
+              "id": "arm",
+              "text": "蓄悬 / 释放",
+              "action": "tap",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "kind": "arm"
+              }
+            }
+          ],
+          "visible": [
+            "==",
+            [
+              "state",
+              "mode"
+            ],
+            "step"
+          ]
+        },
+        {
+          "type": "wrap",
+          "align": "center",
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "id": "start",
+              "text": "发车",
+              "action": "start",
+              "bold": true,
+              "size": 28,
+              "background": "#FFD784",
+              "color": "#281C17",
+              "borderColor": "#FFD784",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ],
+              "args": {}
+            },
+            {
+              "type": "button",
+              "id": "practice",
+              "text": "逐拍练习",
+              "action": "practice",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ],
+              "args": {}
+            },
+            {
+              "type": "button",
+              "id": "pause",
+              "text": "暂停 Esc",
+              "action": "pause",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "run"
+              ],
+              "args": {}
+            },
+            {
+              "type": "button",
+              "id": "resume",
+              "text": "继续 Enter",
+              "action": "resume",
+              "bold": true,
+              "size": 28,
+              "background": "#FFD784",
+              "color": "#281C17",
+              "borderColor": "#FFD784",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "pause"
+              ],
+              "args": {}
+            },
+            {
+              "type": "button",
+              "id": "retry",
+              "text": [
+                "if",
+                [
+                  "state",
+                  "checkpoint"
+                ],
+                "中继重试",
+                "再试一次"
+              ],
+              "action": "retry",
+              "bold": true,
+              "size": 28,
+              "background": "#FFD784",
+              "color": "#281C17",
+              "borderColor": "#FFD784",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "lost"
+              ],
+              "args": {}
+            },
+            {
+              "type": "button",
+              "id": "next",
+              "text": [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "level"
+                  ],
+                  6
+                ],
+                "返回首站",
+                "下一站"
+              ],
+              "action": "next",
+              "bold": true,
+              "size": 28,
+              "background": "#FFD784",
+              "color": "#281C17",
+              "borderColor": "#FFD784",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "won"
+              ],
+              "args": {}
+            },
+            {
+              "type": "button",
+              "id": "restart",
+              "text": "整站重开",
+              "action": "restart",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "visible": [
+                "||",
+                [
+                  "||",
+                  [
+                    "||",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "pause"
+                    ],
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "lost"
+                    ]
+                  ],
+                  [
+                    "==",
+                    [
+                      "state",
+                      "mode"
+                    ],
+                    "step"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "won"
+                ]
+              ],
+              "args": {}
+            },
+            {
+              "type": "button",
+              "id": "home",
+              "text": "回线路图",
+              "action": "home",
+              "bold": true,
+              "size": 28,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "visible": [
+                "||",
+                [
+                  "||",
+                  [
+                    "||",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "pause"
+                    ],
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "lost"
+                    ]
+                  ],
+                  [
+                    "==",
+                    [
+                      "state",
+                      "mode"
+                    ],
+                    "step"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "won"
+                ]
+              ],
+              "args": {}
+            }
+          ]
+        },
+        {
+          "type": "canvas",
+          "id": "scene",
+          "size": 48,
+          "rows": 27,
+          "maxSize": [
+            "if",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "ready"
+            ],
+            650,
+            690
+          ],
+          "background": "#151929",
+          "items": "$art",
+          "label": "逆轨夜行 · 行车区"
+        },
+        {
+          "type": "grid",
+          "align": "center",
+          "gap": 6,
+          "children": [
+            {
+              "type": "button",
+              "id": "level0",
+              "text": [
+                "+",
+                "1 灯火始发",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "medals"
+                        ],
+                        0
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "medals"
+                            ],
+                            0
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "medals"
+                              ],
+                              0
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "select",
+              "bold": true,
+              "size": 21,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "level": 0
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                0
+              ],
+              "selectedBackground": "#535F7D",
+              "selectedColor": "#F4F5FD",
+              "selectedBorderColor": "#FFD784",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level1",
+              "text": [
+                "+",
+                "2 跨江索桥",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "medals"
+                        ],
+                        1
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "medals"
+                            ],
+                            1
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "medals"
+                              ],
+                              1
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "select",
+              "bold": true,
+              "size": 21,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "level": 1
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                1
+              ],
+              "selectedBackground": "#535F7D",
+              "selectedColor": "#F4F5FD",
+              "selectedBorderColor": "#FFD784",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level2",
+              "text": [
+                "+",
+                "3 云中窄门",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "medals"
+                        ],
+                        2
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "medals"
+                            ],
+                            2
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "medals"
+                              ],
+                              2
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "select",
+              "bold": true,
+              "size": 21,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "level": 2
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                2
+              ],
+              "selectedBackground": "#535F7D",
+              "selectedColor": "#F4F5FD",
+              "selectedBorderColor": "#FFD784",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level3",
+              "text": [
+                "+",
+                "4 换相总站",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "medals"
+                        ],
+                        3
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "medals"
+                            ],
+                            3
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "medals"
+                              ],
+                              3
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "select",
+              "bold": true,
+              "size": 21,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "level": 3
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                3
+              ],
+              "selectedBackground": "#535F7D",
+              "selectedColor": "#F4F5FD",
+              "selectedBorderColor": "#FFD784",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level4",
+              "text": [
+                "+",
+                "5 两江风廊",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "medals"
+                        ],
+                        4
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "medals"
+                            ],
+                            4
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "medals"
+                              ],
+                              4
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "select",
+              "bold": true,
+              "size": 21,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "level": 4
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                4
+              ],
+              "selectedBackground": "#535F7D",
+              "selectedColor": "#F4F5FD",
+              "selectedBorderColor": "#FFD784",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level5",
+              "text": [
+                "+",
+                "6 海上信标",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "medals"
+                        ],
+                        5
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "medals"
+                            ],
+                            5
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "medals"
+                              ],
+                              5
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "select",
+              "bold": true,
+              "size": 21,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "level": 5
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                5
+              ],
+              "selectedBackground": "#535F7D",
+              "selectedColor": "#F4F5FD",
+              "selectedBorderColor": "#FFD784",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level6",
+              "text": [
+                "+",
+                "7 日出环线",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "medals"
+                        ],
+                        6
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "medals"
+                            ],
+                            6
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "medals"
+                              ],
+                              6
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "select",
+              "bold": true,
+              "size": 21,
+              "background": "#212B42",
+              "color": "#F4F5FD",
+              "borderColor": "#535F7D",
+              "radius": 11,
+              "args": {
+                "level": 6
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                6
+              ],
+              "selectedBackground": "#535F7D",
+              "selectedColor": "#F4F5FD",
+              "selectedBorderColor": "#FFD784",
+              "lift": 2
+            }
+          ],
+          "visible": [
+            "==",
+            [
+              "state",
+              "mode"
+            ],
+            "ready"
+          ],
+          "columns": 3,
+          "minWidth": 145
+        },
+        {
+          "type": "label",
+          "text": [
+            "+",
+            "✦ 星票 ",
+            [
+              "str",
+              [
+                "state",
+                "count"
+              ]
+            ],
+            "/3    重试 ",
+            [
+              "str",
+              [
+                "state",
+                "retries"
+              ]
+            ],
+            "    全线 ",
+            [
+              "str",
+              [
+                "state",
+                "total"
+              ]
+            ],
+            "/21"
+          ],
+          "size": 23,
+          "color": "#F4F5FD",
+          "align": "center",
+          "id": "route-stats",
+          "visible": [
+            "||",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "run"
+            ],
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "pause"
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "text": [
+            "if",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "lost"
+            ],
+            [
+              "state",
+              "status"
+            ],
+            [
+              "if",
+              [
+                "state",
+                "practice"
+              ],
+              "练习到达 · 没有计入成绩",
+              [
+                "+",
+                "✦ 星票 ",
+                [
+                  "str",
+                  [
+                    "state",
+                    "count"
+                  ]
+                ],
+                "/3    重试 ",
+                [
+                  "str",
+                  [
+                    "state",
+                    "retries"
+                  ]
+                ],
+                "    全线 ",
+                [
+                  "str",
+                  [
+                    "state",
+                    "total"
+                  ]
+                ],
+                "/21"
+              ]
+            ]
+          ],
+          "size": 24,
+          "color": "#CBD2E6",
+          "align": "center",
+          "visible": [
+            "||",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "lost"
+            ],
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "won"
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "text": "过一扇门，带一盏灯回家。全线 21 盏灯已点亮。",
+          "size": 24,
+          "color": "#FFD784",
+          "align": "center",
+          "visible": [
+            "&&",
+            [
+              "||",
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ],
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "won"
+              ]
+            ],
+            [
+              "==",
+              [
+                "state",
+                "total"
+              ],
+              21
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "text": "空格翻轨 · X 蓄悬 · A/D 改速 · F11 切换",
+          "size": 23,
+          "color": "#CBD2E6",
+          "align": "center",
+          "visible": [
+            "||",
+            [
+              "||",
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ],
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "run"
+              ]
+            ],
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "pause"
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "size": 23,
+          "color": "#CBD2E6",
+          "align": "center",
+          "visible": [
+            "==",
+            [
+              "state",
+              "mode"
+            ],
+            "step"
+          ],
+          "text": "前行四拍，微移一拍。悬翻会蓄悬并切换轨道。"
+        }
+      ]
+    }
+  }
+}

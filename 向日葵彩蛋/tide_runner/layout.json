@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 3,
+  "id": "tide_runner",
+  "title": "潮线潜行   /   白鲸来信",
+  "script": "main.json",
+  "playfield": true,
+  "start": "main",
+  "maxHeight": 610,
+  "padding": 10,
+  "background": "#0B2030",
+  "chrome": "#0B2030",
+  "accent": "#86EAD3",
+  "pages": {
+    "main": {
+      "type": "split",
+      "children": [
+        {
+          "type": "column",
+          "gap": 8,
+          "children": [
+            {
+              "type": "column",
+              "gap": 2,
+              "children": [
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "gap": 7,
+                  "minWidth": 82,
+                  "visible": ["==",["state","mode"],"ready"],
+                  "children": [{"type":"button","id":"start","text":"出航 · 键盘","action":"start","compact":true,"bold":true,"size":14,"color":"#0B2030","background":"#86EAD3","borderColor":"#86EAD3","radius":9},{"type":"button","id":"practice","text":"逐拍练习","action":"practice","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9}]
+                },
+                {"type":"button","id":"pause","text":"暂停航行","action":"pause","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"visible":["state","running"]},
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "gap": 7,
+                  "minWidth": 82,
+                  "visible": ["==",["state","mode"],"paused"],
+                  "children": [{"type":"button","id":"resume","text":"继续","action":"resume","compact":true,"bold":true,"size":14,"color":"#0B2030","background":"#86EAD3","borderColor":"#86EAD3","radius":9},{"type":"button","id":"rewind","text":"重新开始","action":"again","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9}]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "gap": 7,
+                  "minWidth": 82,
+                  "visible": ["==",["state","mode"],"failed"],
+                  "children": [{"type":"button","id":"retry","text":["if",["state","checkpoint"],"补给点重试","再试一次"],"action":"retry","compact":true,"bold":true,"size":14,"color":"#0B2030","background":"#86EAD3","borderColor":"#86EAD3","radius":9},{"type":"button","id":"restart","text":"重新开始","action":"again","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9}]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "gap": 7,
+                  "minWidth": 82,
+                  "visible": ["==",["state","mode"],"won"],
+                  "children": [{"type":"button","id":"next","text":["if",["==",["state","level"],6],"回浅湾","下一航段"],"action":"next","compact":true,"bold":true,"size":14,"color":"#0B2030","background":"#86EAD3","borderColor":"#86EAD3","radius":9},{"type":"button","id":"again","text":"重玩本关","action":"again","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9}]
+                },
+                {
+                  "type": "grid",
+                  "columns": 3,
+                  "gap": 7,
+                  "minWidth": 65,
+                  "visible": ["==",["state","mode"],"practice"],
+                  "children": [
+                    {"type":"button","id":"climb","text":"右上","action":"step","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"args":{"dir":1,"rise":true}},
+                    {"type":"button","id":"trim","text":"定深右行","action":"step","compact":true,"bold":true,"size":14,"color":"#0B2030","background":"#86EAD3","borderColor":"#86EAD3","radius":9,"args":{"dir":1,"rise":true,"dive":true}},
+                    {"type":"button","id":"sink","text":"右下","action":"step","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"args":{"dir":1,"dive":true}},
+                    {"type":"button","id":"back","text":"后退","action":"step","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"args":{"dir":-1}},
+                    {"type":"button","id":"coast","text":"右漂","action":"step","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"args":{"dir":1}},
+                    {"type":"button","id":"hold","text":"等待","action":"step","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"args":{"dir":0,"rise":true,"dive":true}},
+                    {"type":"button","id":"surface","text":"上浮","action":"step","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"args":{"dir":0,"rise":true}},
+                    {"type":"button","id":"reset","text":"从头练","action":"again","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9},
+                    {"type":"button","id":"dive","text":"下潜","action":"step","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"args":{"dir":0,"dive":true}}
+                  ]
+                },
+                {"type":"button","id":"home","text":"回航线图","action":"home","compact":true,"bold":true,"size":14,"color":"#EBFBF8","background":"#183C4F","borderColor":"#2A4B5B","radius":9,"visible":["||",["==",["state","mode"],"paused"],["==",["state","mode"],"practice"],["==",["state","mode"],"failed"],["==",["state","mode"],"won"],["==",["state","mode"],"logbook"]]}
+              ]
+            },
+            {"type":"canvas","id":"scene","size":48,"rows":28,"maxSize":730,"items":["state","art"],"background":"#194970","label":"向右驶过珊瑚门，收集三颗珍珠，穿过气泡柱到达港口"},
+            {"type":"label","text":["if",["==",["state","mode"],"practice"],"练习不计星 · 水流和浮力仍有效","← → 航行　空格升　X 潜　双键定深"],"color":"#86EAD3","size":14,"bold":true}
+          ]
+        },
+        {
+          "type": "panel",
+          "background": "#102D3E",
+          "borderColor": "#234758",
+          "radius": 14,
+          "padding": 12,
+          "child": {
+            "type": "column",
+            "gap": 0,
+            "children": [
+              {
+                "type": "column",
+                "gap": 8,
+                "children": [
+                  {"type":"label","text":["+","0",["str",["+",["state","level"],1]],"   ",["get",["state","course"],"title"]],"color":"#EBFBF8","size":22,"bold":true},
+                  {"type":"label","text":["+","珍珠 ",["str",["state","count"]]," / 3      遇险 ",["str",["state","faults"]],"      星图 ",["str",["state","stars"]]," / 21"],"color":"#95B6C4","size":13,"bold":true},
+                  {
+                    "type": "label",
+                    "text": ["if",["==",["state","mode"],"won"],["if",["state","manual"],"试航成功 · 不计星",["+","抵达港口    ",["get",["list","···","★··","★★·","★★★"],["state","grade"]]]],["if",["==",["state","mode"],"failed"],"遇险 · 等待救援",["if",["==",["state","mode"],"practice"],"练习 · 每拍 0.2 秒",["if",["==",["state","mode"],"paused"],"已暂停",["if",["==",["state","mode"],"run"],["if",["<",["*",["state","air"],5],["get",["state","course"],"tank"]],"氧气低 · 快上浮",["if",["state","checkpoint"],"返航 · 补给点已记录","寻找气泡柱"]],"向右驶向金色港灯"]]]]],
+                    "color": ["if",["==",["state","mode"],"failed"],"#FFA589","#FFD587"],
+                    "size": 16,
+                    "bold": true
+                  },
+                  {"type":"label","text":["state","hint"],"color":"#EBFBF8","size":14,"bold":false},
+                  {"type":"label","text":["if",["state","manual"],"右漂会缓升；定深右行可保持深度。水流仍会把你推走。","A / D 左右　空格上浮　X 下潜\n空格 + X 定深，松手缓慢上浮。"],"color":"#86EAD3","size":14,"bold":true},
+                  {"type":"label","text":"贴近水面补氧，气泡柱可存档。收齐三珠得两星，再零遇险得三星。","color":"#95B6C4","size":13,"bold":false},
+                  {"type":"label","text":["+","无伤最快   ",["if",["==",["get",["state","quick"],["state","level"]],0],"暂无纪录",["+",["str",["~/",["get",["state","quick"],["state","level"]],30]],".",["str",["~/",["%",["get",["state","quick"],["state","level"]],30],3]]," 秒"]]],"color":"#95B6C4","size":13,"bold":true},
+                  {"type":"label","text":"白鲸的海图已点亮。你带回了全部 21 颗星。","color":"#FFD587","size":14,"bold":true,"visible":["==",["state","stars"],21]},
+                  {
+                    "type": "grid",
+                    "columns": 2,
+                    "gap": 7,
+                    "minWidth": 103,
+                    "visible": ["==",["state","mode"],"ready"],
+                    "children": [
+                      {
+                        "type": "button",
+                        "id": "route0",
+                        "text": ["+","01  鲸落浅湾\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],0]]],
+                        "action": "choose",
+                        "compact": true,
+                        "bold": true,
+                        "size": 13,
+                        "color": "#EBFBF8",
+                        "background": "#183C4F",
+                        "borderColor": "#2A4B5B",
+                        "radius": 9,
+                        "args": {"level":0},
+                        "selected": ["==",["state","level"],0],
+                        "selectedColor": "#86EAD3",
+                        "selectedBackground": "#15514F",
+                        "selectedBorderColor": "#86EAD3"
+                      },
+                      {
+                        "type": "button",
+                        "id": "route1",
+                        "text": ["+","02  海藻快车\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],1]]],
+                        "action": "choose",
+                        "compact": true,
+                        "bold": true,
+                        "size": 13,
+                        "color": "#EBFBF8",
+                        "background": "#183C4F",
+                        "borderColor": "#2A4B5B",
+                        "radius": 9,
+                        "args": {"level":1},
+                        "selected": ["==",["state","level"],1],
+                        "selectedColor": "#86EAD3",
+                        "selectedBackground": "#15514F",
+                        "selectedBorderColor": "#86EAD3"
+                      },
+                      {
+                        "type": "button",
+                        "id": "route2",
+                        "text": ["+","03  倒流峡谷\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],2]]],
+                        "action": "choose",
+                        "compact": true,
+                        "bold": true,
+                        "size": 13,
+                        "color": "#EBFBF8",
+                        "background": "#183C4F",
+                        "borderColor": "#2A4B5B",
+                        "radius": 9,
+                        "args": {"level":2},
+                        "selected": ["==",["state","level"],2],
+                        "selectedColor": "#86EAD3",
+                        "selectedBackground": "#15514F",
+                        "selectedBorderColor": "#86EAD3"
+                      },
+                      {
+                        "type": "button",
+                        "id": "route3",
+                        "text": ["+","04  呼吸的门\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],3]]],
+                        "action": "choose",
+                        "compact": true,
+                        "bold": true,
+                        "size": 13,
+                        "color": "#EBFBF8",
+                        "background": "#183C4F",
+                        "borderColor": "#2A4B5B",
+                        "radius": 9,
+                        "args": {"level":3},
+                        "selected": ["==",["state","level"],3],
+                        "selectedColor": "#86EAD3",
+                        "selectedBackground": "#15514F",
+                        "selectedBorderColor": "#86EAD3"
+                      },
+                      {
+                        "type": "button",
+                        "id": "route4",
+                        "text": ["+","05  蓝烟浮井\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],4]]],
+                        "action": "choose",
+                        "compact": true,
+                        "bold": true,
+                        "size": 13,
+                        "color": "#EBFBF8",
+                        "background": "#183C4F",
+                        "borderColor": "#2A4B5B",
+                        "radius": 9,
+                        "args": {"level":4},
+                        "selected": ["==",["state","level"],4],
+                        "selectedColor": "#86EAD3",
+                        "selectedBackground": "#15514F",
+                        "selectedBorderColor": "#86EAD3"
+                      },
+                      {
+                        "type": "button",
+                        "id": "route5",
+                        "text": ["+","06  沉钟迷航\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],5]]],
+                        "action": "choose",
+                        "compact": true,
+                        "bold": true,
+                        "size": 13,
+                        "color": "#EBFBF8",
+                        "background": "#183C4F",
+                        "borderColor": "#2A4B5B",
+                        "radius": 9,
+                        "args": {"level":5},
+                        "selected": ["==",["state","level"],5],
+                        "selectedColor": "#86EAD3",
+                        "selectedBackground": "#15514F",
+                        "selectedBorderColor": "#86EAD3"
+                      },
+                      {
+                        "type": "button",
+                        "id": "route6",
+                        "text": ["+","07  白鲸回廊\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],6]]],
+                        "action": "choose",
+                        "compact": true,
+                        "bold": true,
+                        "size": 13,
+                        "color": "#EBFBF8",
+                        "background": "#183C4F",
+                        "borderColor": "#2A4B5B",
+                        "radius": 9,
+                        "args": {"level":6},
+                        "selected": ["==",["state","level"],6],
+                        "selectedColor": "#86EAD3",
+                        "selectedBackground": "#15514F",
+                        "selectedBorderColor": "#86EAD3"
+                      },
+                      {"type":"button","id":"logbook","text":"海航日志","action":"logbook","compact":true,"bold":true,"size":14,"color":"#0B2030","background":"#86EAD3","borderColor":"#86EAD3","radius":9}
+                    ]
+                  }
+                ],
+                "visible": ["!",["==",["state","mode"],"logbook"]]
+              },
+              {
+                "type": "column",
+                "gap": 8,
+                "children": [
+                  {"type":"label","text":"白鲸来信","color":"#FFD587","size":21,"bold":true},
+                  {"type":"label","text":"正式航行每抵达一个港口，就会收到一封海底来信。","color":"#86EAD3","size":13,"bold":true},
+                  {"type":"label","text":["if",[">",["get",["state","best"],0],0],"01   鲸落浅湾\\n鲸须上挂着一盏灯。那是海面最后一班渡轮。","01   鲸落浅湾 · 未送达"],"color":"#EBFBF8","size":14,"bold":false},
+                  {"type":"label","text":["if",[">",["get",["state","best"],1],0],"02   海藻快车\\n红藻林传出沙沙的掌声，一群小鱼跟着你回了家。","02   海藻快车 · 未送达"],"color":"#EBFBF8","size":14,"bold":false},
+                  {"type":"label","text":["if",[">",["get",["state","best"],2],0],"03   倒流峡谷\\n录音里有一阵笑声。原来山谷会把你的气泡送回来。","03   倒流峡谷 · 未送达"],"color":"#EBFBF8","size":14,"bold":false},
+                  {"type":"label","text":["if",[">",["get",["state","best"],3],0],"04   呼吸的门\\n旧船坞里沉睡的铜铃，终于又响过一次。","04   呼吸的门 · 未送达"],"color":"#EBFBF8","size":14,"bold":false},
+                  {"type":"label","text":["if",[">",["get",["state","best"],4],0],"05   蓝烟浮井\\n浮井托起一座透明的伞。水母把小艇当成了星星。","05   蓝烟浮井 · 未送达"],"color":"#EBFBF8","size":14,"bold":false},
+                  {"type":"label","text":["if",[">",["get",["state","best"],5],0],"06   沉钟迷航\\n有一张明信片正漂往北方，地址写的是春天。","06   沉钟迷航 · 未送达"],"color":"#EBFBF8","size":14,"bold":false},
+                  {"type":"label","text":["if",[">",["get",["state","best"],6],0],"07   白鲸回廊\\n白鲸浮出海面。三道回声正排成一列，像码头的灯。","07   白鲸回廊 · 未送达"],"color":"#EBFBF8","size":14,"bold":false}
+                ],
+                "visible": ["==",["state","mode"],"logbook"]
+              }
+            ]
+          }
+        }
+      ],
+      "gap": 12,
+      "sideWidth": 280,
+      "breakpoint": 670
+    }
+  }
+}

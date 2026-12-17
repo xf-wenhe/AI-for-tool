@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "seed": 23,
+  "setup": [],
+  "repeat": 250,
+  "events": [
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 1,
+            "index": 17
+          },
+          {
+            "type": "move",
+            "x": 2,
+            "y": 1,
+            "index": 18
+          },
+          {
+            "type": "up",
+            "x": 2,
+            "y": 1,
+            "index": 18
+          }
+        ]
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "wheel",
+            "x": 2,
+            "y": 1,
+            "index": 18,
+            "delta": -3
+          }
+        ]
+      }
+    },
+    {
+      "action": "clear",
+      "args": {}
+    }
+  ]
+}

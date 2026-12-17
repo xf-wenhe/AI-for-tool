@@ -1,0 +1,1533 @@
+{
+  "schemaVersion": 3,
+  "id": "afterlight-dojo",
+  "title": "潮灯道场 · Afterlight Dojo",
+  "script": "main.json",
+  "playfield": true,
+  "logicHz": 60,
+  "spriteScene": true,
+  "presentation": {
+    "mode": "immersive",
+    "aspectRatio": "16:10",
+    "fit": "contain",
+    "fullscreen": true,
+    "hideTitleBar": true,
+    "scrollable": false,
+    "pauseAction": "pause"
+  },
+  "background": "#0D1928",
+  "chrome": "#0D1928",
+  "accent": "#9FE7CD",
+  "padding": 18,
+  "images": {
+    "fighter_rill": "rill_atlas.png",
+    "fighter_kestrel": "kestrel_atlas.png",
+    "stage_afterlight": "afterlight_stage.png"
+  },
+  "root": {
+    "type": "split",
+    "breakpoint": 720,
+    "sideWidth": 324,
+    "gap": 16,
+    "children": [
+      {
+        "type": "column",
+        "gap": 9,
+        "children": [
+          {
+            "type": "panel",
+            "background": "#15263A",
+            "borderColor": "#274558",
+            "radius": 14,
+            "padding": 10,
+            "child": {
+              "type": "column",
+              "gap": 3,
+              "children": [
+                {
+                  "type": "grid",
+                  "columns": 3,
+                  "minWidth": 0,
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": [
+                        "+",
+                        "1P",
+                        "   ",
+                        [
+                          "str",
+                          [
+                            "if",
+                            [
+                              "==",
+                              [
+                                "state",
+                                "pick1"
+                              ],
+                              "rill"
+                            ],
+                            "溪翎",
+                            "隼烛"
+                          ]
+                        ]
+                      ],
+                      "size": 19,
+                      "color": "#ACF1DA",
+                      "bold": true,
+                      "id": "player1"
+                    },
+                    {
+                      "type": "label",
+                      "text": [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "state",
+                            "play"
+                          ],
+                          "training"
+                        ],
+                        "训练\n不计时",
+                        [
+                          "+",
+                          "第 ",
+                          [
+                            "str",
+                            [
+                              "state",
+                              "stageRound"
+                            ]
+                          ],
+                          " 局\n",
+                          [
+                            "str",
+                            [
+                              "state",
+                              "seconds"
+                            ]
+                          ],
+                          " 秒"
+                        ]
+                      ],
+                      "size": 20,
+                      "color": "#F7E2B7",
+                      "bold": true,
+                      "align": "center",
+                      "id": "clock"
+                    },
+                    {
+                      "type": "label",
+                      "text": [
+                        "+",
+                        [
+                          "str",
+                          [
+                            "if",
+                            [
+                              "==",
+                              [
+                                "state",
+                                "play"
+                              ],
+                              "training"
+                            ],
+                            "陪练",
+                            [
+                              "if",
+                              [
+                                "==",
+                                [
+                                  "state",
+                                  "play"
+                                ],
+                                "solo"
+                              ],
+                              "电脑",
+                              "2P"
+                            ]
+                          ]
+                        ],
+                        "   ",
+                        [
+                          "str",
+                          [
+                            "if",
+                            [
+                              "==",
+                              [
+                                "state",
+                                "pick2"
+                              ],
+                              "rill"
+                            ],
+                            "溪翎",
+                            "隼烛"
+                          ]
+                        ]
+                      ],
+                      "size": 19,
+                      "color": "#FFC38C",
+                      "bold": true,
+                      "align": "center",
+                      "id": "player2"
+                    }
+                  ]
+                },
+                {
+                  "type": "canvas",
+                  "id": "meters",
+                  "size": 48,
+                  "rows": 2,
+                  "maxSize": 920,
+                  "background": "#15263A",
+                  "items": [
+                    "list",
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      0.6,
+                      "y",
+                      0.09,
+                      "w",
+                      21.1,
+                      "h",
+                      0.5,
+                      "color",
+                      "#2B4650"
+                    ],
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      25.7,
+                      "y",
+                      0.09,
+                      "w",
+                      21.1,
+                      "h",
+                      0.5,
+                      "color",
+                      "#4E3A45"
+                    ],
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      0.6,
+                      "y",
+                      0.09,
+                      "w",
+                      [
+                        "*",
+                        0.209,
+                        [
+                          "max",
+                          0,
+                          [
+                            "min",
+                            100,
+                            [
+                              "state",
+                              "p1Hp"
+                            ]
+                          ]
+                        ]
+                      ],
+                      "h",
+                      0.5,
+                      "color",
+                      "#9FE7CD"
+                    ],
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      [
+                        "-",
+                        46.8,
+                        [
+                          "*",
+                          0.209,
+                          [
+                            "max",
+                            0,
+                            [
+                              "min",
+                              100,
+                              [
+                                "state",
+                                "p2Hp"
+                              ]
+                            ]
+                          ]
+                        ]
+                      ],
+                      "y",
+                      0.09,
+                      "w",
+                      [
+                        "*",
+                        0.209,
+                        [
+                          "max",
+                          0,
+                          [
+                            "min",
+                            100,
+                            [
+                              "state",
+                              "p2Hp"
+                            ]
+                          ]
+                        ]
+                      ],
+                      "h",
+                      0.5,
+                      "color",
+                      "#F5AB74"
+                    ],
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      0.6,
+                      "y",
+                      0.85,
+                      "w",
+                      21.1,
+                      "h",
+                      0.2,
+                      "color",
+                      "#2B4650"
+                    ],
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      25.7,
+                      "y",
+                      0.85,
+                      "w",
+                      21.1,
+                      "h",
+                      0.2,
+                      "color",
+                      "#4E3A45"
+                    ],
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      0.6,
+                      "y",
+                      0.85,
+                      "w",
+                      [
+                        "*",
+                        0.209,
+                        [
+                          "max",
+                          0,
+                          [
+                            "min",
+                            100,
+                            [
+                              "state",
+                              "p1Meter"
+                            ]
+                          ]
+                        ]
+                      ],
+                      "h",
+                      0.2,
+                      "color",
+                      "#4EB0D2"
+                    ],
+                    [
+                      "map",
+                      "type",
+                      "rect",
+                      "x",
+                      [
+                        "-",
+                        46.8,
+                        [
+                          "*",
+                          0.209,
+                          [
+                            "max",
+                            0,
+                            [
+                              "min",
+                              100,
+                              [
+                                "state",
+                                "p2Meter"
+                              ]
+                            ]
+                          ]
+                        ]
+                      ],
+                      "y",
+                      0.85,
+                      "w",
+                      [
+                        "*",
+                        0.209,
+                        [
+                          "max",
+                          0,
+                          [
+                            "min",
+                            100,
+                            [
+                              "state",
+                              "p2Meter"
+                            ]
+                          ]
+                        ]
+                      ],
+                      "h",
+                      0.2,
+                      "color",
+                      "#FFC36B"
+                    ]
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 3,
+                  "minWidth": 0,
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": [
+                        "+",
+                        "生命 ",
+                        [
+                          "str",
+                          [
+                            "state",
+                            "p1Hp"
+                          ]
+                        ],
+                        "\n势能",
+                        [
+                          "str",
+                          [
+                            "state",
+                            "p1Meter"
+                          ]
+                        ],
+                        "·",
+                        [
+                          "str",
+                          [
+                            "state",
+                            "p1Wins"
+                          ]
+                        ],
+                        "胜"
+                      ],
+                      "size": 14,
+                      "color": "#A8DAD4"
+                    },
+                    {
+                      "type": "label",
+                      "text": [
+                        "if",
+                        [
+                          "||",
+                          [
+                            ">",
+                            [
+                              "state",
+                              "p1Combo"
+                            ],
+                            1
+                          ],
+                          [
+                            ">",
+                            [
+                              "state",
+                              "p2Combo"
+                            ],
+                            1
+                          ]
+                        ],
+                        [
+                          "+",
+                          [
+                            "str",
+                            [
+                              "state",
+                              "p1Combo"
+                            ]
+                          ],
+                          " / ",
+                          [
+                            "str",
+                            [
+                              "state",
+                              "p2Combo"
+                            ]
+                          ],
+                          " 连击"
+                        ],
+                        "潮灯 / 对局"
+                      ],
+                      "size": 14,
+                      "color": "#ECB77D",
+                      "bold": true,
+                      "align": "center"
+                    },
+                    {
+                      "type": "label",
+                      "text": [
+                        "+",
+                        "生命 ",
+                        [
+                          "str",
+                          [
+                            "state",
+                            "p2Hp"
+                          ]
+                        ],
+                        "\n势能",
+                        [
+                          "str",
+                          [
+                            "state",
+                            "p2Meter"
+                          ]
+                        ],
+                        "·",
+                        [
+                          "str",
+                          [
+                            "state",
+                            "p2Wins"
+                          ]
+                        ],
+                        "胜"
+                      ],
+                      "size": 14,
+                      "color": "#E3BEA9",
+                      "align": "center"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "panel",
+            "background": "#15263A",
+            "borderColor": "#274558",
+            "radius": 14,
+            "padding": 6,
+            "child": {
+              "type": "canvas",
+              "id": "arena",
+              "size": 48,
+              "rows": 27,
+              "maxSize": 928,
+              "background": "#121F30",
+              "sprites": true,
+              "items": "$art",
+              "label": "潮灯道场。青绿缀光的是溪翎，暖铜披肩的是隼烛。两人可以换边，顶部显示双方体力。"
+            }
+          },
+          {
+            "type": "panel",
+            "background": "#15263A",
+            "borderColor": "#274558",
+            "radius": 14,
+            "padding": 10,
+            "child": {
+              "type": "column",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "label",
+                  "text": [
+                    "if",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "live"
+                    ],
+                    [
+                      "state",
+                      "status"
+                    ],
+                    "指令 / INPUT"
+                  ],
+                  "size": 18,
+                  "color": "#DDF6E9",
+                  "bold": true,
+                  "id": "fight-status"
+                },
+                {
+                  "type": "label",
+                  "text": "A/D 移动 · W 跳 · S 蹲 · J 轻 K 重 L 波 · I 防 · U 闪 O 爆发",
+                  "size": 14,
+                  "color": "#B4CED7"
+                },
+                {
+                  "type": "label",
+                  "text": [
+                    "if",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "play"
+                      ],
+                      "local"
+                    ],
+                    "2P：方向键移动、跳和蹲；数字键盘 1轻 2重 3波 4防 5闪 6爆发。",
+                    "折脉：L 直接用，或快速 ↓ → 朝前 → J。O 爆发消耗 65 势能。"
+                  ],
+                  "size": 13,
+                  "color": "#A7C3CC"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "background": "#15263A",
+        "borderColor": "#274558",
+        "radius": 14,
+        "padding": 16,
+        "child": {
+          "type": "column",
+          "gap": 8,
+          "children": [
+            {
+              "type": "label",
+              "text": "AFTERLIGHT / 01",
+              "size": 12,
+              "color": "#83D9C8",
+              "bold": true
+            },
+            {
+              "type": "label",
+              "text": "潮灯道场",
+              "size": 30,
+              "color": "#F5F1D8",
+              "bold": true,
+              "id": "dojo-title"
+            },
+            {
+              "type": "label",
+              "text": [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "ready"
+                ],
+                "在灯火熄灭前，连赢两局。",
+                [
+                  "state",
+                  "status"
+                ]
+              ],
+              "size": 17,
+              "color": "#CCE3E6",
+              "id": "stage-status"
+            },
+            {
+              "type": "column",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "grid",
+                  "columns": 1,
+                  "minWidth": 0,
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "start",
+                      "text": "开场 / START",
+                      "action": "start",
+                      "compact": false,
+                      "bold": true,
+                      "size": 16,
+                      "radius": 8,
+                      "color": "#142832",
+                      "background": "#9DE3CD",
+                      "borderColor": "#A6F2D5",
+                      "disabledColor": "#9DB0B7",
+                      "disabledBackground": "#203244"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "gap": 3,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": "对局",
+                      "size": 13,
+                      "color": "#A8CED2",
+                      "bold": true
+                    },
+                    {
+                      "type": "grid",
+                      "columns": 3,
+                      "minWidth": 0,
+                      "gap": 7,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "solo",
+                          "text": "单人",
+                          "action": "selectMode",
+                          "compact": true,
+                          "bold": true,
+                          "size": 16,
+                          "radius": 8,
+                          "color": "#E6F6F1",
+                          "background": "#1C3549",
+                          "borderColor": "#416173",
+                          "disabledColor": "#9DB0B7",
+                          "disabledBackground": "#203244",
+                          "args": {
+                            "play": "solo"
+                          },
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "play"
+                            ],
+                            "solo"
+                          ],
+                          "selectedBackground": "#255B62",
+                          "selectedColor": "#C3F6E5",
+                          "selectedBorderColor": "#83DDCB"
+                        },
+                        {
+                          "type": "button",
+                          "id": "local",
+                          "text": "双人",
+                          "action": "selectMode",
+                          "compact": true,
+                          "bold": true,
+                          "size": 16,
+                          "radius": 8,
+                          "color": "#E6F6F1",
+                          "background": "#1C3549",
+                          "borderColor": "#416173",
+                          "disabledColor": "#9DB0B7",
+                          "disabledBackground": "#203244",
+                          "args": {
+                            "play": "local"
+                          },
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "play"
+                            ],
+                            "local"
+                          ],
+                          "selectedBackground": "#255B62",
+                          "selectedColor": "#C3F6E5",
+                          "selectedBorderColor": "#83DDCB"
+                        },
+                        {
+                          "type": "button",
+                          "id": "training",
+                          "text": "训练",
+                          "action": "selectMode",
+                          "compact": true,
+                          "bold": true,
+                          "size": 16,
+                          "radius": 8,
+                          "color": "#E6F6F1",
+                          "background": "#1C3549",
+                          "borderColor": "#416173",
+                          "disabledColor": "#9DB0B7",
+                          "disabledBackground": "#203244",
+                          "args": {
+                            "play": "training"
+                          },
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "play"
+                            ],
+                            "training"
+                          ],
+                          "selectedBackground": "#255B62",
+                          "selectedColor": "#C3F6E5",
+                          "selectedBorderColor": "#83DDCB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "gap": 3,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": "1P 角色",
+                      "size": 13,
+                      "color": "#A8CED2",
+                      "bold": true
+                    },
+                    {
+                      "type": "grid",
+                      "columns": 2,
+                      "minWidth": 0,
+                      "gap": 7,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "p1-rill",
+                          "text": "溪翎",
+                          "action": "selectFighter",
+                          "compact": true,
+                          "bold": true,
+                          "size": 16,
+                          "radius": 8,
+                          "color": "#E6F6F1",
+                          "background": "#1C3549",
+                          "borderColor": "#416173",
+                          "disabledColor": "#9DB0B7",
+                          "disabledBackground": "#203244",
+                          "args": {
+                            "id": "rill",
+                            "slot": 1
+                          },
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "pick1"
+                            ],
+                            "rill"
+                          ],
+                          "selectedBackground": "#255B62",
+                          "selectedColor": "#C3F6E5",
+                          "selectedBorderColor": "#83DDCB"
+                        },
+                        {
+                          "type": "button",
+                          "id": "p1-kestrel",
+                          "text": "隼烛",
+                          "action": "selectFighter",
+                          "compact": true,
+                          "bold": true,
+                          "size": 16,
+                          "radius": 8,
+                          "color": "#E6F6F1",
+                          "background": "#1C3549",
+                          "borderColor": "#416173",
+                          "disabledColor": "#9DB0B7",
+                          "disabledBackground": "#203244",
+                          "args": {
+                            "id": "kestrel",
+                            "slot": 1
+                          },
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "pick1"
+                            ],
+                            "kestrel"
+                          ],
+                          "selectedBackground": "#255B62",
+                          "selectedColor": "#C3F6E5",
+                          "selectedBorderColor": "#83DDCB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "gap": 3,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": "2P / 陪练",
+                      "size": 13,
+                      "color": "#A8CED2",
+                      "bold": true
+                    },
+                    {
+                      "type": "grid",
+                      "columns": 2,
+                      "minWidth": 0,
+                      "gap": 7,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "p2-rill",
+                          "text": "溪翎",
+                          "action": "selectFighter",
+                          "compact": true,
+                          "bold": true,
+                          "size": 16,
+                          "radius": 8,
+                          "color": "#E6F6F1",
+                          "background": "#1C3549",
+                          "borderColor": "#416173",
+                          "disabledColor": "#9DB0B7",
+                          "disabledBackground": "#203244",
+                          "args": {
+                            "id": "rill",
+                            "slot": 2
+                          },
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "pick2"
+                            ],
+                            "rill"
+                          ],
+                          "selectedBackground": "#255B62",
+                          "selectedColor": "#C3F6E5",
+                          "selectedBorderColor": "#83DDCB"
+                        },
+                        {
+                          "type": "button",
+                          "id": "p2-kestrel",
+                          "text": "隼烛",
+                          "action": "selectFighter",
+                          "compact": true,
+                          "bold": true,
+                          "size": 16,
+                          "radius": 8,
+                          "color": "#E6F6F1",
+                          "background": "#1C3549",
+                          "borderColor": "#416173",
+                          "disabledColor": "#9DB0B7",
+                          "disabledBackground": "#203244",
+                          "args": {
+                            "id": "kestrel",
+                            "slot": 2
+                          },
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "pick2"
+                            ],
+                            "kestrel"
+                          ],
+                          "selectedBackground": "#255B62",
+                          "selectedColor": "#C3F6E5",
+                          "selectedBorderColor": "#83DDCB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "gap": 0,
+                  "children": [
+                    {
+                      "type": "column",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "label",
+                          "text": "电脑强度",
+                          "size": 13,
+                          "color": "#A8CED2",
+                          "bold": true
+                        },
+                        {
+                          "type": "grid",
+                          "columns": 3,
+                          "minWidth": 0,
+                          "gap": 7,
+                          "children": [
+                            {
+                              "type": "button",
+                              "id": "easy",
+                              "text": "入门",
+                              "action": "selectDifficulty",
+                              "compact": true,
+                              "bold": true,
+                              "size": 16,
+                              "radius": 8,
+                              "color": "#E6F6F1",
+                              "background": "#1C3549",
+                              "borderColor": "#416173",
+                              "disabledColor": "#9DB0B7",
+                              "disabledBackground": "#203244",
+                              "args": {
+                                "difficulty": "easy"
+                              },
+                              "selected": [
+                                "==",
+                                [
+                                  "state",
+                                  "difficulty"
+                                ],
+                                "easy"
+                              ],
+                              "selectedBackground": "#255B62",
+                              "selectedColor": "#C3F6E5",
+                              "selectedBorderColor": "#83DDCB"
+                            },
+                            {
+                              "type": "button",
+                              "id": "normal",
+                              "text": "标准",
+                              "action": "selectDifficulty",
+                              "compact": true,
+                              "bold": true,
+                              "size": 16,
+                              "radius": 8,
+                              "color": "#E6F6F1",
+                              "background": "#1C3549",
+                              "borderColor": "#416173",
+                              "disabledColor": "#9DB0B7",
+                              "disabledBackground": "#203244",
+                              "args": {
+                                "difficulty": "normal"
+                              },
+                              "selected": [
+                                "==",
+                                [
+                                  "state",
+                                  "difficulty"
+                                ],
+                                "normal"
+                              ],
+                              "selectedBackground": "#255B62",
+                              "selectedColor": "#C3F6E5",
+                              "selectedBorderColor": "#83DDCB"
+                            },
+                            {
+                              "type": "button",
+                              "id": "hard",
+                              "text": "强手",
+                              "action": "selectDifficulty",
+                              "compact": true,
+                              "bold": true,
+                              "size": 16,
+                              "radius": 8,
+                              "color": "#E6F6F1",
+                              "background": "#1C3549",
+                              "borderColor": "#416173",
+                              "disabledColor": "#9DB0B7",
+                              "disabledBackground": "#203244",
+                              "args": {
+                                "difficulty": "hard"
+                              },
+                              "selected": [
+                                "==",
+                                [
+                                  "state",
+                                  "difficulty"
+                                ],
+                                "hard"
+                              ],
+                              "selectedBackground": "#255B62",
+                              "selectedColor": "#C3F6E5",
+                              "selectedBorderColor": "#83DDCB"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "visible": [
+                    "==",
+                    [
+                      "state",
+                      "play"
+                    ],
+                    "solo"
+                  ]
+                },
+                {
+                  "type": "label",
+                  "text": "双人要数字小键盘。没有也可玩单人或训练。",
+                  "size": 13,
+                  "color": "#AAC7D0"
+                }
+              ],
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ]
+            },
+            {
+              "type": "column",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "grid",
+                  "columns": 1,
+                  "minWidth": 0,
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "pause",
+                      "text": "暂停 / Esc",
+                      "action": "pause",
+                      "compact": true,
+                      "bold": true,
+                      "size": 16,
+                      "radius": 8,
+                      "color": "#E6F6F1",
+                      "background": "#1C3549",
+                      "borderColor": "#416173",
+                      "disabledColor": "#9DB0B7",
+                      "disabledBackground": "#203244"
+                    }
+                  ]
+                },
+                {
+                  "type": "label",
+                  "text": [
+                    "if",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "play"
+                      ],
+                      "training"
+                    ],
+                    "训练无计时 · 可暂停调整陪练。",
+                    "两局获胜 · 体力耗尽或时间到判定。"
+                  ],
+                  "size": 14,
+                  "color": "#A9CBD1"
+                }
+              ],
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "live"
+              ]
+            },
+            {
+              "type": "column",
+              "gap": 7,
+              "children": [
+                {
+                  "type": "grid",
+                  "columns": 1,
+                  "minWidth": 0,
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "resume",
+                      "text": "继续 / Enter",
+                      "action": "resume",
+                      "compact": false,
+                      "bold": true,
+                      "size": 16,
+                      "radius": 8,
+                      "color": "#142832",
+                      "background": "#9DE3CD",
+                      "borderColor": "#A6F2D5",
+                      "disabledColor": "#9DB0B7",
+                      "disabledBackground": "#203244"
+                    },
+                    {
+                      "type": "button",
+                      "id": "home",
+                      "text": "回到准备区",
+                      "action": "home",
+                      "compact": true,
+                      "bold": true,
+                      "size": 16,
+                      "radius": 8,
+                      "color": "#E6F6F1",
+                      "background": "#1C3549",
+                      "borderColor": "#416173",
+                      "disabledColor": "#9DB0B7",
+                      "disabledBackground": "#203244"
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "minWidth": 0,
+                  "gap": 7,
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "boxes",
+                      "text": [
+                        "if",
+                        [
+                          "state",
+                          "showBoxes"
+                        ],
+                        "隐藏判定框",
+                        "显示判定框"
+                      ],
+                      "action": "toggleBoxes",
+                      "compact": true,
+                      "bold": true,
+                      "size": 16,
+                      "radius": 8,
+                      "color": "#E6F6F1",
+                      "background": "#1C3549",
+                      "borderColor": "#416173",
+                      "disabledColor": "#9DB0B7",
+                      "disabledBackground": "#203244"
+                    },
+                    {
+                      "type": "button",
+                      "id": "training-reset",
+                      "text": "重置训练",
+                      "action": "trainingReset",
+                      "compact": true,
+                      "bold": true,
+                      "size": 16,
+                      "radius": 8,
+                      "color": "#E6F6F1",
+                      "background": "#1C3549",
+                      "borderColor": "#416173",
+                      "disabledColor": "#9DB0B7",
+                      "disabledBackground": "#203244"
+                    }
+                  ],
+                  "visible": [
+                    "==",
+                    [
+                      "state",
+                      "play"
+                    ],
+                    "training"
+                  ]
+                },
+                {
+                  "type": "column",
+                  "gap": 0,
+                  "children": [
+                    {
+                      "type": "column",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "label",
+                          "text": "陪练行为",
+                          "size": 13,
+                          "color": "#A8CED2",
+                          "bold": true
+                        },
+                        {
+                          "type": "grid",
+                          "columns": 3,
+                          "minWidth": 0,
+                          "gap": 7,
+                          "children": [
+                            {
+                              "type": "button",
+                              "id": "dummy-still",
+                              "text": "静止",
+                              "action": "selectDummy",
+                              "compact": true,
+                              "bold": true,
+                              "size": 16,
+                              "radius": 8,
+                              "color": "#E6F6F1",
+                              "background": "#1C3549",
+                              "borderColor": "#416173",
+                              "disabledColor": "#9DB0B7",
+                              "disabledBackground": "#203244",
+                              "args": {
+                                "behavior": "still"
+                              },
+                              "selected": [
+                                "==",
+                                [
+                                  "state",
+                                  "dummy"
+                                ],
+                                "still"
+                              ],
+                              "selectedBackground": "#255B62",
+                              "selectedColor": "#C3F6E5",
+                              "selectedBorderColor": "#83DDCB"
+                            },
+                            {
+                              "type": "button",
+                              "id": "dummy-guard",
+                              "text": "格挡",
+                              "action": "selectDummy",
+                              "compact": true,
+                              "bold": true,
+                              "size": 16,
+                              "radius": 8,
+                              "color": "#E6F6F1",
+                              "background": "#1C3549",
+                              "borderColor": "#416173",
+                              "disabledColor": "#9DB0B7",
+                              "disabledBackground": "#203244",
+                              "args": {
+                                "behavior": "guard"
+                              },
+                              "selected": [
+                                "==",
+                                [
+                                  "state",
+                                  "dummy"
+                                ],
+                                "guard"
+                              ],
+                              "selectedBackground": "#255B62",
+                              "selectedColor": "#C3F6E5",
+                              "selectedBorderColor": "#83DDCB"
+                            },
+                            {
+                              "type": "button",
+                              "id": "dummy-counter",
+                              "text": "回击",
+                              "action": "selectDummy",
+                              "compact": true,
+                              "bold": true,
+                              "size": 16,
+                              "radius": 8,
+                              "color": "#E6F6F1",
+                              "background": "#1C3549",
+                              "borderColor": "#416173",
+                              "disabledColor": "#9DB0B7",
+                              "disabledBackground": "#203244",
+                              "args": {
+                                "behavior": "counter"
+                              },
+                              "selected": [
+                                "==",
+                                [
+                                  "state",
+                                  "dummy"
+                                ],
+                                "counter"
+                              ],
+                              "selectedBackground": "#255B62",
+                              "selectedColor": "#C3F6E5",
+                              "selectedBorderColor": "#83DDCB"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "visible": [
+                    "==",
+                    [
+                      "state",
+                      "play"
+                    ],
+                    "training"
+                  ]
+                }
+              ],
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "paused"
+              ]
+            },
+            {
+              "type": "grid",
+              "columns": 1,
+              "minWidth": 0,
+              "gap": 7,
+              "children": [
+                {
+                  "type": "button",
+                  "id": "next-round",
+                  "text": "下一局 / Enter",
+                  "action": "nextRound",
+                  "compact": false,
+                  "bold": true,
+                  "size": 16,
+                  "radius": 8,
+                  "color": "#142832",
+                  "background": "#9DE3CD",
+                  "borderColor": "#A6F2D5",
+                  "disabledColor": "#9DB0B7",
+                  "disabledBackground": "#203244"
+                },
+                {
+                  "type": "button",
+                  "id": "round-home",
+                  "text": "回到准备区",
+                  "action": "home",
+                  "compact": true,
+                  "bold": true,
+                  "size": 16,
+                  "radius": 8,
+                  "color": "#E6F6F1",
+                  "background": "#1C3549",
+                  "borderColor": "#416173",
+                  "disabledColor": "#9DB0B7",
+                  "disabledBackground": "#203244"
+                }
+              ],
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "roundEnd"
+              ]
+            },
+            {
+              "type": "grid",
+              "columns": 1,
+              "minWidth": 0,
+              "gap": 7,
+              "children": [
+                {
+                  "type": "button",
+                  "id": "rematch",
+                  "text": "再来一场 / Enter",
+                  "action": "rematch",
+                  "compact": false,
+                  "bold": true,
+                  "size": 16,
+                  "radius": 8,
+                  "color": "#142832",
+                  "background": "#9DE3CD",
+                  "borderColor": "#A6F2D5",
+                  "disabledColor": "#9DB0B7",
+                  "disabledBackground": "#203244"
+                },
+                {
+                  "type": "button",
+                  "id": "result-home",
+                  "text": "回到准备区",
+                  "action": "home",
+                  "compact": true,
+                  "bold": true,
+                  "size": 16,
+                  "radius": 8,
+                  "color": "#E6F6F1",
+                  "background": "#1C3549",
+                  "borderColor": "#416173",
+                  "disabledColor": "#9DB0B7",
+                  "disabledBackground": "#203244"
+                }
+              ],
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "result"
+              ]
+            },
+            {
+              "type": "grid",
+              "columns": 1,
+              "minWidth": 0,
+              "gap": 7,
+              "children": [
+                {
+                  "type": "button",
+                  "id": "toggle-effects",
+                  "text": [
+                    "if",
+                    [
+                      "state",
+                      "reducedEffects"
+                    ],
+                    "特效：精简",
+                    "特效：标准"
+                  ],
+                  "action": "toggleEffects",
+                  "compact": true,
+                  "bold": true,
+                  "size": 16,
+                  "radius": 8,
+                  "color": "#E6F6F1",
+                  "background": "#1C3549",
+                  "borderColor": "#416173",
+                  "disabledColor": "#9DB0B7",
+                  "disabledBackground": "#203244"
+                }
+              ],
+              "visible": [
+                "||",
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "ready"
+                ],
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "paused"
+                ]
+              ]
+            },
+            {
+              "type": "label",
+              "text": "↑↓ 选择 · Enter 确认 · Esc 暂停 · F11 切换范围",
+              "size": 13,
+              "color": "#A7C3CC"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

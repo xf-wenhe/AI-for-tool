@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from jobs import cli, git, history, local_file, mask, previous, run, save, snapshot
+from providers import Route, DEFAULT, direct, MODEL
 
 TARGETS = ('未提交改动', '最近提交')
 MODELS = ('Codex', 'Claude')
@@ -20,30 +21,52 @@ RULE = """你是只读代码审查员。仅依据下方资料审查每个补丁�
 """
 
 
-def invoke(model, payload, cancel=None):
+def routed_call(route, payload, cancel=None, probe=False):
+    api = route.provider.api
+    if api in ('qoder','workbuddy','codebuddy'):
+        from review_cli import call
+        return call(route,payload,cancel,probe)
+    if api not in ('codex','claude'):
+        return direct(route, payload, probe)
     # No project path or working tree is exposed as the CLI working directory.
     with tempfile.TemporaryDirectory(prefix='relay-review-') as work:
-        if model == 'Codex':
+        if api == 'codex':
             output = Path(work) / 'answer.txt'
             cmd = [*cli('codex'), 'exec', '--ignore-user-config', '--ephemeral', '--skip-git-repo-check',
                    '--sandbox', 'read-only', '--disable', 'shell_tool', '--disable', 'apps',
                    '--disable', 'plugins', '--disable', 'multi_agent', '-c', 'web_search="disabled"',
-                   '--color', 'never', '-o', str(output), '-']
-        elif model == 'Claude':
-            cmd = [*cli('claude'), '-p', '--tools', '', '--strict-mcp-config', '--no-session-persistence',
-                   '--permission-mode', 'dontAsk', '--output-format', 'text', '--setting-sources', 'user']
+                   '--color', 'never', '-o', str(output), '--model',route.model]
+            if route.effort != DEFAULT:
+                cmd += ['-c', 'model_reasoning_effort='+json.dumps(route.effort)]
+            cmd.append('-')
         else:
-            raise ValueError('未知模型')
-        code, text, err = run(work, cmd, stdin=payload, timeout=480, cancel=cancel, check=False)
+            cmd = [*cli('claude'), '-p', '--tools', '', '--strict-mcp-config', '--no-session-persistence',
+                   '--permission-mode', 'dontAsk', '--output-format','json','--setting-sources','local',
+                   '--model',route.model]
+            if route.effort != DEFAULT:
+                cmd += ['--effort',route.effort]
+        code, text, err = run(work, cmd, stdin=payload, timeout=60 if probe else 480, cancel=cancel,
+                              check=False, isolated=api)
         if code:
-            raise RuntimeError(f'CLI 退出 {code} ' + mask(err or text)[-460:])
-        if model == 'Codex':
-            text = output.read_text(encoding='utf8')
-        text = re.sub(r'^' + chr(96)*3 + r'(?:json)?\s*|\s*' + chr(96)*3 + r'$', '', text.strip(), flags=re.I)
-        try:
-            return json.loads(text)
-        except ValueError:
-            raise ValueError('模型未返回 JSON。' + mask(text[:130])) from None
+            raise RuntimeError(f'{api} CLI 退出 {code}，请检查官方账号登录、模型与推理强度。')
+        if api == 'codex':
+            return output.read_text(encoding='utf8'), ''
+        obj = json.loads(text)
+        if obj.get('is_error'):
+            raise RuntimeError('Claude 官方账号调用失败，请检查独立登录态。')
+        actual = next(iter(obj.get('modelUsage') or {}),'')
+        return obj['result'], actual if MODEL.fullmatch(actual) else ''
+
+
+def invoke(route, payload, cancel=None):
+    text, actual = routed_call(route, payload, cancel)
+    text = re.sub(r'^' + chr(96)*3 + r'(?:json)?\s*|\s*' + chr(96)*3 + r'$', '', text.strip(), flags=re.I)
+    try:
+        data = json.loads(text)
+        data['reported_model'] = actual
+        return data
+    except (ValueError,TypeError):
+        raise ValueError('模型未返回合法 JSON 审查结果') from None
 
 
 def validate(obj, batch):
@@ -184,8 +207,11 @@ def track(prior, results, models, paths):
 
 
 def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke):
-    models = list(dict.fromkeys(models))
-    if not models or not set(models) <= set(MODELS) or not plan['batches']:
+    routes = {r.label if isinstance(r,Route) else r:r for r in models}
+    if reviewer is invoke and not all(isinstance(r, Route) for r in routes.values()):
+        raise ValueError('请明确选择供应商、模型与强度')
+    models = list(routes)
+    if not models or not plan['batches']:
         raise ValueError('没有可派发的模型或补丁。')
     if snapshot(plan['root']) != plan['snap']:
         raise ValueError('代码已变化，未发送，请重新预览。')
@@ -198,7 +224,10 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke):
         if cancel and cancel.is_set():
             raise RuntimeError('已取消')
         notify(f'{m}  审查第 {i+1}/{len(plan["batches"])} 批…')
-        return validate(reviewer(m, plan['payloads'][i], cancel), plan['batches'][i])
+        response = reviewer(routes[m], plan['payloads'][i], cancel)
+        if cancel and cancel.is_set():
+            raise RuntimeError('已取消')
+        return validate(response, plan['batches'][i])
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         tasks = {pool.submit(worker,m,i):(m,i) for i in range(len(plan['batches'])) for m in models}
@@ -224,6 +253,11 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke):
     for m in models:
         n = len(cover[m])
         lines.append(f'{m}    可审 {len(paths)}    已审 {n}    跳过 {len(paths)-n}    覆盖率 {n/len(paths):.1%}')
+        actual = sorted({s['reported_model'] for k,s in successes if k==m and s.get('reported_model')})
+        if actual:
+            lines.append('  审查响应模型  ' + ', '.join(actual))
+        if m in plan.get('preflight',{}):
+            lines.append('  派发前  ' + plan['preflight'][m])
         for i in sorted(set(paths)-cover[m]):
             lines.append(f"  {paths[i]}  {reasons[m].get(i, '模型未确认覆盖')}")
     lines += failures + ['', '问题与复验跟踪']
@@ -242,5 +276,5 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke):
     lines += ['', describe(plan)]
     out = '\n'.join(lines)
     return out, save(plan['folder'], dict(stale=stale, complete=complete, issues=issues,
-        snapshot=plan['snap'], scope=plan['target'], successes=successes, failures=failures,
+        snapshot=plan['snap'], scope=plan['target'], preflight=plan.get('preflight',{}), successes=successes, failures=failures,
         coverage={m:sorted(v) for m,v in cover.items()}, files=paths, excluded=plan['preview']['excluded_files']), out)

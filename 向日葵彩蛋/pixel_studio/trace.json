@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "seed": 23,
+  "repeat": 30,
+  "setup": [
+    {
+      "action": "newProject",
+      "args": {
+        "size": 48
+      }
+    },
+    {
+      "action": "addLayer",
+      "args": {}
+    },
+    {
+      "action": "dupFrame",
+      "args": {}
+    }
+  ],
+  "events": [
+    {
+      "action": "color",
+      "args": {
+        "index": 1
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 0,
+            "index": 1
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 0,
+            "index": 23
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 0,
+            "index": 47
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 0,
+            "index": 47
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    },
+    {
+      "action": "color",
+      "args": {
+        "index": 4
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 3,
+            "index": 145
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 3,
+            "index": 167
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 3,
+            "index": 191
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 3,
+            "index": 191
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    },
+    {
+      "action": "color",
+      "args": {
+        "index": 7
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 6,
+            "index": 289
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 6,
+            "index": 311
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 6,
+            "index": 335
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 6,
+            "index": 335
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    },
+    {
+      "action": "color",
+      "args": {
+        "index": 10
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 9,
+            "index": 433
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 9,
+            "index": 455
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 9,
+            "index": 479
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 9,
+            "index": 479
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    },
+    {
+      "action": "color",
+      "args": {
+        "index": 13
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 12,
+            "index": 577
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 12,
+            "index": 599
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 12,
+            "index": 623
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 12,
+            "index": 623
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    },
+    {
+      "action": "color",
+      "args": {
+        "index": 1
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 15,
+            "index": 721
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 15,
+            "index": 743
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 15,
+            "index": 767
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 15,
+            "index": 767
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    },
+    {
+      "action": "color",
+      "args": {
+        "index": 4
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 18,
+            "index": 865
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 18,
+            "index": 887
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 18,
+            "index": 911
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 18,
+            "index": 911
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    },
+    {
+      "action": "color",
+      "args": {
+        "index": 7
+      }
+    },
+    {
+      "action": "ink",
+      "args": {
+        "events": [
+          {
+            "type": "down",
+            "x": 1,
+            "y": 21,
+            "index": 1009
+          },
+          {
+            "type": "move",
+            "x": 23,
+            "y": 21,
+            "index": 1031
+          },
+          {
+            "type": "move",
+            "x": 47,
+            "y": 21,
+            "index": 1055
+          },
+          {
+            "type": "up",
+            "x": 47,
+            "y": 21,
+            "index": 1055
+          }
+        ]
+      }
+    },
+    {
+      "action": "undo",
+      "args": {}
+    },
+    {
+      "action": "redo",
+      "args": {}
+    }
+  ]
+}

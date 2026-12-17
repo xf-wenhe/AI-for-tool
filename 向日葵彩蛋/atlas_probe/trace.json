@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "seed": 23,
+  "setup": [
+    {
+      "action": "start",
+      "args": {}
+    }
+  ],
+  "repeat": 250,
+  "events": [
+    {
+      "action": "frame",
+      "args": {
+        "steps": 1,
+        "left": false,
+        "right": true
+      }
+    },
+    {
+      "action": "frame",
+      "args": {
+        "steps": 2,
+        "left": true,
+        "right": false
+      }
+    },
+    {
+      "action": "cameraToggle",
+      "args": {}
+    },
+    {
+      "action": "frame",
+      "args": {
+        "steps": 1,
+        "left": false,
+        "right": false
+      }
+    }
+  ]
+}

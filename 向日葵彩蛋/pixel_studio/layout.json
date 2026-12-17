@@ -1,0 +1,4746 @@
+{
+  "schemaVersion": 3,
+  "id": "lumen-pixel-studio",
+  "title": "LUMEN · 像素工坊",
+  "script": "main.json",
+  "pointerInput": true,
+  "projectFiles": true,
+  "background": "#0A1723",
+  "chrome": "#0D1B28",
+  "accent": "#73E2BC",
+  "padding": 10,
+  "presentation": {
+    "mode": "workspace",
+    "aspectRatio": "1:1",
+    "fit": "contain",
+    "scrollable": false
+  },
+  "root": {
+    "type": "column",
+    "gap": 8,
+    "children": [
+      {
+        "type": "column",
+        "gap": 0,
+        "children": [
+          {
+            "type": "label",
+            "text": "LUMEN  /  像素工坊",
+            "size": 30,
+            "color": "#E9FBF6",
+            "bold": true
+          },
+          {
+            "type": "label",
+            "text": "PIXEL STUDIO   /   逐格编辑  ·  本地工程   ·   透明 PNG",
+            "size": 12,
+            "color": "#7DDFC5",
+            "bold": true
+          }
+        ]
+      },
+      {
+        "type": "split",
+        "gap": 10,
+        "children": [
+          {
+            "type": "column",
+            "gap": 5,
+            "children": [
+              {
+                "type": "grid",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "pen",
+                    "text": "画笔",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "selected": [
+                      "==",
+                      [
+                        "state",
+                        "tool"
+                      ],
+                      "pen"
+                    ],
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "tool",
+                    "args": {
+                      "value": "pen"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "erase",
+                    "text": "橡皮",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "selected": [
+                      "==",
+                      [
+                        "state",
+                        "tool"
+                      ],
+                      "erase"
+                    ],
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "tool",
+                    "args": {
+                      "value": "erase"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "sample",
+                    "text": "吸管",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "selected": [
+                      "==",
+                      [
+                        "state",
+                        "tool"
+                      ],
+                      "sample"
+                    ],
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "tool",
+                    "args": {
+                      "value": "sample"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "pan",
+                    "text": "平移",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "selected": [
+                      "==",
+                      [
+                        "state",
+                        "tool"
+                      ],
+                      "pan"
+                    ],
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "tool",
+                    "args": {
+                      "value": "pan"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "undo",
+                    "text": "撤销",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "enabled": [
+                      "&&",
+                      [
+                        "!",
+                        [
+                          "state",
+                          "previewing"
+                        ]
+                      ],
+                      [
+                        ">=",
+                        [
+                          "len",
+                          [
+                            "state",
+                            "undo"
+                          ]
+                        ],
+                        1
+                      ]
+                    ],
+                    "action": "undo"
+                  },
+                  {
+                    "type": "button",
+                    "id": "redo",
+                    "text": "重做",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "enabled": [
+                      "&&",
+                      [
+                        "!",
+                        [
+                          "state",
+                          "previewing"
+                        ]
+                      ],
+                      [
+                        ">=",
+                        [
+                          "len",
+                          [
+                            "state",
+                            "redo"
+                          ]
+                        ],
+                        1
+                      ]
+                    ],
+                    "action": "redo"
+                  },
+                  {
+                    "type": "button",
+                    "id": "grid",
+                    "text": "网格",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "selected": [
+                      "state",
+                      "grid"
+                    ],
+                    "action": "grid"
+                  },
+                  {
+                    "type": "button",
+                    "id": "onion",
+                    "text": "洋葱皮",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "selected": [
+                      "state",
+                      "onion"
+                    ],
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "onion"
+                  }
+                ],
+                "columns": 4
+              },
+              {
+                "type": "canvas",
+                "id": "pixelBoard",
+                "size": "$viewN",
+                "rows": "$viewN",
+                "maxSize": 424,
+                "background": "#0B1826",
+                "line": "#6295A5",
+                "grid": [
+                  "state",
+                  "grid"
+                ],
+                "cells": "$cells",
+                "palette": "$displayPalette",
+                "pointerAction": "ink",
+                "enabled": [
+                  "!",
+                  [
+                    "state",
+                    "previewing"
+                  ]
+                ],
+                "cellStyle": "pixel",
+                "pixelPlayback": "$previewData"
+              },
+              {
+                "type": "row",
+                "gap": 5,
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "zoom-in",
+                    "text": "放大",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "zoom",
+                    "args": {
+                      "delta": -1
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "zoom-out",
+                    "text": "缩小",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "zoom",
+                    "args": {
+                      "delta": 1
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "fit",
+                    "text": "适合",
+                    "compact": true,
+                    "size": 14,
+                    "color": "#E2F2EF",
+                    "background": "#223647",
+                    "borderColor": "#345262",
+                    "selectedColor": "#13212A",
+                    "selectedBackground": "#6CE5C0",
+                    "selectedBorderColor": "#86F5D5",
+                    "enabled": [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    "action": "fit"
+                  },
+                  {
+                    "type": "label",
+                    "text": [
+                      "+",
+                      "放大级 ",
+                      [
+                        "str",
+                        [
+                          "+",
+                          [
+                            "state",
+                            "zoom"
+                          ],
+                          1
+                        ]
+                      ],
+                      "  / 4"
+                    ],
+                    "size": 12,
+                    "color": "#CADDDF",
+                    "bold": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "gap": 6,
+            "children": [
+              {
+                "type": "panel",
+                "child": {
+                  "type": "column",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": "色板",
+                      "size": 16,
+                      "color": "#73E0BE",
+                      "bold": true
+                    },
+                    {
+                      "type": "label",
+                      "text": "吸管从当前画布取色",
+                      "size": 12,
+                      "color": "#ABC2C8",
+                      "bold": false
+                    },
+                    {
+                      "type": "grid",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "color1",
+                          "text": "1",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#FFFFFF",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              1
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  1,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#FFFFFF",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              1
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  1,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            1
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            1
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 1
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color2",
+                          "text": "2",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#FFFFFF",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              2
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  2,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#FFFFFF",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              2
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  2,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            2
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            2
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 2
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color3",
+                          "text": "3",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#FFFFFF",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              3
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  3,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#FFFFFF",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              3
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  3,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            3
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            3
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 3
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color4",
+                          "text": "4",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#FFFFFF",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              4
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  4,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#FFFFFF",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              4
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  4,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            4
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            4
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 4
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color5",
+                          "text": "5",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              5
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  5,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              5
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  5,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            5
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            5
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 5
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color6",
+                          "text": "6",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              6
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  6,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              6
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  6,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            6
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            6
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 6
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color7",
+                          "text": "7",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              7
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  7,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              7
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  7,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            7
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            7
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 7
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color8",
+                          "text": "8",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              8
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  8,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              8
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  8,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            8
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            8
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 8
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color9",
+                          "text": "9",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#FFFFFF",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              9
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  9,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#FFFFFF",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              9
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  9,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            9
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            9
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 9
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color10",
+                          "text": "10",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#FFFFFF",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              10
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  10,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#FFFFFF",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              10
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  10,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            10
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            10
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 10
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color11",
+                          "text": "11",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#FFFFFF",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              11
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  11,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#FFFFFF",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              11
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  11,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            11
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            11
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 11
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color12",
+                          "text": "12",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              12
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  12,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              12
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  12,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            12
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            12
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 12
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color13",
+                          "text": "13",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              13
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  13,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              13
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  13,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            13
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            13
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 13
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color14",
+                          "text": "14",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              14
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  14,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              14
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  14,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            14
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            14
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 14
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "color15",
+                          "text": "15",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#13212A",
+                          "background": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              15
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  15,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": [
+                            "if",
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "palette"
+                                ]
+                              ],
+                              15
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ],
+                              [
+                                "-",
+                                [
+                                  "min",
+                                  15,
+                                  [
+                                    "len",
+                                    [
+                                      "get",
+                                      [
+                                        "state",
+                                        "project"
+                                      ],
+                                      "palette"
+                                    ]
+                                  ]
+                                ],
+                                1
+                              ]
+                            ],
+                            "#102231"
+                          ],
+                          "selectedBorderColor": "#FFFFFF",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "palette"
+                              ]
+                            ],
+                            15
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "selected"
+                            ],
+                            15
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "color",
+                          "args": {
+                            "index": 15
+                          }
+                        }
+                      ],
+                      "columns": 5
+                    },
+                    {
+                      "type": "grid",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "kit0",
+                          "text": "微光",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "palette",
+                          "args": {
+                            "index": 0
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "kit1",
+                          "text": "岩彩",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "palette",
+                          "args": {
+                            "index": 1
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "kit2",
+                          "text": "街机",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "palette",
+                          "args": {
+                            "index": 2
+                          }
+                        }
+                      ],
+                      "columns": 3
+                    }
+                  ]
+                },
+                "padding": 10,
+                "radius": 12,
+                "background": "#102231",
+                "borderColor": "#284453"
+              },
+              {
+                "type": "panel",
+                "child": {
+                  "type": "column",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": "图层",
+                      "size": 16,
+                      "color": "#73E0BE",
+                      "bold": true
+                    },
+                    {
+                      "type": "label",
+                      "text": "上层覆盖下层 · 最多 4 层",
+                      "size": 12,
+                      "color": "#ABC2C8",
+                      "bold": false
+                    },
+                    {
+                      "type": "grid",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "layer0",
+                          "text": [
+                            "+",
+                            [
+                              "if",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "get",
+                                    [
+                                      "state",
+                                      "project"
+                                    ],
+                                    "layers"
+                                  ],
+                                  [
+                                    "min",
+                                    0,
+                                    [
+                                      "-",
+                                      [
+                                        "len",
+                                        [
+                                          "get",
+                                          [
+                                            "state",
+                                            "project"
+                                          ],
+                                          "layers"
+                                        ]
+                                      ],
+                                      1
+                                    ]
+                                  ]
+                                ],
+                                "visible"
+                              ],
+                              "●  ",
+                              "○  "
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "layers"
+                                ],
+                                [
+                                  "min",
+                                  0,
+                                  [
+                                    "-",
+                                    [
+                                      "len",
+                                      [
+                                        "get",
+                                        [
+                                          "state",
+                                          "project"
+                                        ],
+                                        "layers"
+                                      ]
+                                    ],
+                                    1
+                                  ]
+                                ]
+                              ],
+                              "name"
+                            ]
+                          ],
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "layers"
+                              ]
+                            ],
+                            1
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "layerIndex"
+                            ],
+                            0
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "selectLayer",
+                          "args": {
+                            "index": 0
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "layer1",
+                          "text": [
+                            "+",
+                            [
+                              "if",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "get",
+                                    [
+                                      "state",
+                                      "project"
+                                    ],
+                                    "layers"
+                                  ],
+                                  [
+                                    "min",
+                                    1,
+                                    [
+                                      "-",
+                                      [
+                                        "len",
+                                        [
+                                          "get",
+                                          [
+                                            "state",
+                                            "project"
+                                          ],
+                                          "layers"
+                                        ]
+                                      ],
+                                      1
+                                    ]
+                                  ]
+                                ],
+                                "visible"
+                              ],
+                              "●  ",
+                              "○  "
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "layers"
+                                ],
+                                [
+                                  "min",
+                                  1,
+                                  [
+                                    "-",
+                                    [
+                                      "len",
+                                      [
+                                        "get",
+                                        [
+                                          "state",
+                                          "project"
+                                        ],
+                                        "layers"
+                                      ]
+                                    ],
+                                    1
+                                  ]
+                                ]
+                              ],
+                              "name"
+                            ]
+                          ],
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "layers"
+                              ]
+                            ],
+                            2
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "layerIndex"
+                            ],
+                            1
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "selectLayer",
+                          "args": {
+                            "index": 1
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "layer2",
+                          "text": [
+                            "+",
+                            [
+                              "if",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "get",
+                                    [
+                                      "state",
+                                      "project"
+                                    ],
+                                    "layers"
+                                  ],
+                                  [
+                                    "min",
+                                    2,
+                                    [
+                                      "-",
+                                      [
+                                        "len",
+                                        [
+                                          "get",
+                                          [
+                                            "state",
+                                            "project"
+                                          ],
+                                          "layers"
+                                        ]
+                                      ],
+                                      1
+                                    ]
+                                  ]
+                                ],
+                                "visible"
+                              ],
+                              "●  ",
+                              "○  "
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "layers"
+                                ],
+                                [
+                                  "min",
+                                  2,
+                                  [
+                                    "-",
+                                    [
+                                      "len",
+                                      [
+                                        "get",
+                                        [
+                                          "state",
+                                          "project"
+                                        ],
+                                        "layers"
+                                      ]
+                                    ],
+                                    1
+                                  ]
+                                ]
+                              ],
+                              "name"
+                            ]
+                          ],
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "layers"
+                              ]
+                            ],
+                            3
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "layerIndex"
+                            ],
+                            2
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "selectLayer",
+                          "args": {
+                            "index": 2
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "layer3",
+                          "text": [
+                            "+",
+                            [
+                              "if",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "get",
+                                    [
+                                      "state",
+                                      "project"
+                                    ],
+                                    "layers"
+                                  ],
+                                  [
+                                    "min",
+                                    3,
+                                    [
+                                      "-",
+                                      [
+                                        "len",
+                                        [
+                                          "get",
+                                          [
+                                            "state",
+                                            "project"
+                                          ],
+                                          "layers"
+                                        ]
+                                      ],
+                                      1
+                                    ]
+                                  ]
+                                ],
+                                "visible"
+                              ],
+                              "●  ",
+                              "○  "
+                            ],
+                            [
+                              "get",
+                              [
+                                "get",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "layers"
+                                ],
+                                [
+                                  "min",
+                                  3,
+                                  [
+                                    "-",
+                                    [
+                                      "len",
+                                      [
+                                        "get",
+                                        [
+                                          "state",
+                                          "project"
+                                        ],
+                                        "layers"
+                                      ]
+                                    ],
+                                    1
+                                  ]
+                                ]
+                              ],
+                              "name"
+                            ]
+                          ],
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "visible": [
+                            ">=",
+                            [
+                              "len",
+                              [
+                                "get",
+                                [
+                                  "state",
+                                  "project"
+                                ],
+                                "layers"
+                              ]
+                            ],
+                            4
+                          ],
+                          "selected": [
+                            "==",
+                            [
+                              "state",
+                              "layerIndex"
+                            ],
+                            3
+                          ],
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "selectLayer",
+                          "args": {
+                            "index": 3
+                          }
+                        }
+                      ],
+                      "columns": 2
+                    },
+                    {
+                      "type": "grid",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "layer-add",
+                          "text": "＋",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "&&",
+                            [
+                              "!",
+                              [
+                                "state",
+                                "previewing"
+                              ]
+                            ],
+                            [
+                              "<",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "layers"
+                                ]
+                              ],
+                              4
+                            ]
+                          ],
+                          "action": "addLayer"
+                        },
+                        {
+                          "type": "button",
+                          "id": "layer-show",
+                          "text": "显隐",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "layerVisible"
+                        },
+                        {
+                          "type": "button",
+                          "id": "layer-up",
+                          "text": "上移",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "moveLayer",
+                          "args": {
+                            "delta": 1
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "layer-down",
+                          "text": "下移",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "moveLayer",
+                          "args": {
+                            "delta": -1
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "layer-drop",
+                          "text": "删除",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "enabled": [
+                            "&&",
+                            [
+                              "!",
+                              [
+                                "state",
+                                "previewing"
+                              ]
+                            ],
+                            [
+                              ">=",
+                              [
+                                "len",
+                                [
+                                  "get",
+                                  [
+                                    "state",
+                                    "project"
+                                  ],
+                                  "layers"
+                                ]
+                              ],
+                              2
+                            ]
+                          ],
+                          "action": "dropLayer"
+                        }
+                      ],
+                      "columns": 3
+                    }
+                  ]
+                },
+                "padding": 10,
+                "radius": 12,
+                "background": "#102231",
+                "borderColor": "#284453"
+              },
+              {
+                "type": "panel",
+                "child": {
+                  "type": "column",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "label",
+                      "text": "工程",
+                      "size": 16,
+                      "color": "#73E0BE",
+                      "bold": true
+                    },
+                    {
+                      "type": "label",
+                      "text": "透明背景 / 保留分层",
+                      "size": 12,
+                      "color": "#ABC2C8",
+                      "bold": false
+                    },
+                    {
+                      "type": "grid",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "button",
+                          "id": "doc-new",
+                          "text": "新建",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "dialog": "newProjectMenu",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ]
+                        },
+                        {
+                          "type": "button",
+                          "id": "doc-open",
+                          "text": "打开",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "fileCommand": "openProject",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ],
+                          "action": "replaceProject"
+                        },
+                        {
+                          "type": "button",
+                          "id": "doc-save",
+                          "text": "保存",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "fileCommand": "saveProject",
+                          "fileData": "$project",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ]
+                        },
+                        {
+                          "type": "button",
+                          "id": "doc-png",
+                          "text": "当前帧 PNG",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "fileCommand": "exportPng",
+                          "fileData": "$project",
+                          "fileFrame": "$frameIndex",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ]
+                        },
+                        {
+                          "type": "button",
+                          "id": "doc-sheet",
+                          "text": "图集 PNG",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "fileCommand": "exportAtlasPng",
+                          "fileData": "$project",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ]
+                        },
+                        {
+                          "type": "button",
+                          "id": "doc-meta",
+                          "text": "帧表 JSON",
+                          "compact": true,
+                          "size": 14,
+                          "color": "#E2F2EF",
+                          "background": "#223647",
+                          "borderColor": "#345262",
+                          "selectedColor": "#13212A",
+                          "selectedBackground": "#6CE5C0",
+                          "selectedBorderColor": "#86F5D5",
+                          "fileCommand": "exportAtlasMetadata",
+                          "fileData": "$project",
+                          "enabled": [
+                            "!",
+                            [
+                              "state",
+                              "previewing"
+                            ]
+                          ]
+                        }
+                      ],
+                      "columns": 2
+                    }
+                  ]
+                },
+                "padding": 10,
+                "radius": 12,
+                "background": "#102231",
+                "borderColor": "#284453"
+              }
+            ]
+          }
+        ],
+        "sideWidth": 224,
+        "breakpoint": 560
+      },
+      {
+        "type": "panel",
+        "child": {
+          "type": "column",
+          "gap": 4,
+          "children": [
+            {
+              "type": "row",
+              "gap": 5,
+              "children": [
+                {
+                  "type": "label",
+                  "text": "时间轴",
+                  "size": 17,
+                  "color": "#72E5BF",
+                  "bold": true
+                },
+                {
+                  "type": "label",
+                  "text": [
+                    "if",
+                    [
+                      "state",
+                      "previewing"
+                    ],
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "previewData"
+                        ],
+                        null
+                      ],
+                      [
+                        "+",
+                        "手动预览 ",
+                        [
+                          "str",
+                          [
+                            "+",
+                            [
+                              "state",
+                              "previewFrame"
+                            ],
+                            1
+                          ]
+                        ],
+                        " / ",
+                        [
+                          "str",
+                          [
+                            "len",
+                            [
+                              "get",
+                              [
+                                "state",
+                                "project"
+                              ],
+                              "frames"
+                            ]
+                          ]
+                        ]
+                      ],
+                      "循环预览 · 编辑帧保持不变"
+                    ],
+                    [
+                      "+",
+                      "帧 ",
+                      [
+                        "str",
+                        [
+                          "+",
+                          [
+                            "state",
+                            "frameIndex"
+                          ],
+                          1
+                        ]
+                      ],
+                      " / ",
+                      [
+                        "str",
+                        [
+                          "len",
+                          [
+                            "get",
+                            [
+                              "state",
+                              "project"
+                            ],
+                            "frames"
+                          ]
+                        ]
+                      ],
+                      "　·　",
+                      [
+                        "str",
+                        [
+                          "get",
+                          [
+                            "get",
+                            [
+                              "get",
+                              [
+                                "state",
+                                "project"
+                              ],
+                              "frames"
+                            ],
+                            [
+                              "state",
+                              "frameIndex"
+                            ]
+                          ],
+                          "durationMs"
+                        ]
+                      ],
+                      " ms"
+                    ]
+                  ],
+                  "size": 13,
+                  "color": "#CADDDF",
+                  "bold": false
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "gap": 3,
+              "children": [
+                {
+                  "type": "button",
+                  "id": "frame0",
+                  "text": "1",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    1
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    0
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 0
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame1",
+                  "text": "2",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    2
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    1
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 1
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame2",
+                  "text": "3",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    3
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    2
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 2
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame3",
+                  "text": "4",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    4
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    3
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 3
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame4",
+                  "text": "5",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    5
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    4
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 4
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame5",
+                  "text": "6",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    6
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    5
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 5
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame6",
+                  "text": "7",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    7
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    6
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 6
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame7",
+                  "text": "8",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    8
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    7
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 7
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame8",
+                  "text": "9",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    9
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    8
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 8
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame9",
+                  "text": "10",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    10
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    9
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 9
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame10",
+                  "text": "11",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    11
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    10
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 10
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame11",
+                  "text": "12",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    ">=",
+                    [
+                      "len",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "frames"
+                      ]
+                    ],
+                    12
+                  ],
+                  "selected": [
+                    "==",
+                    [
+                      "state",
+                      "frameIndex"
+                    ],
+                    11
+                  ],
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "selectFrame",
+                  "args": {
+                    "index": 11
+                  }
+                }
+              ],
+              "columns": 12
+            },
+            {
+              "type": "wrap",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "button",
+                  "id": "frame-add",
+                  "text": "新帧",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "enabled": [
+                    "&&",
+                    [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    [
+                      "<",
+                      [
+                        "len",
+                        [
+                          "get",
+                          [
+                            "state",
+                            "project"
+                          ],
+                          "frames"
+                        ]
+                      ],
+                      12
+                    ]
+                  ],
+                  "action": "addFrame"
+                },
+                {
+                  "type": "button",
+                  "id": "frame-dup",
+                  "text": "复制",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "enabled": [
+                    "&&",
+                    [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    [
+                      "<",
+                      [
+                        "len",
+                        [
+                          "get",
+                          [
+                            "state",
+                            "project"
+                          ],
+                          "frames"
+                        ]
+                      ],
+                      12
+                    ]
+                  ],
+                  "action": "dupFrame"
+                },
+                {
+                  "type": "button",
+                  "id": "frame-drop",
+                  "text": "删除帧",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "enabled": [
+                    "&&",
+                    [
+                      "!",
+                      [
+                        "state",
+                        "previewing"
+                      ]
+                    ],
+                    [
+                      ">=",
+                      [
+                        "len",
+                        [
+                          "get",
+                          [
+                            "state",
+                            "project"
+                          ],
+                          "frames"
+                        ]
+                      ],
+                      2
+                    ]
+                  ],
+                  "action": "dropFrame"
+                },
+                {
+                  "type": "button",
+                  "id": "frame-fast",
+                  "text": "−40ms",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "duration",
+                  "args": {
+                    "delta": -40
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "frame-slow",
+                  "text": "＋40ms",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "enabled": [
+                    "!",
+                    [
+                      "state",
+                      "previewing"
+                    ]
+                  ],
+                  "action": "duration",
+                  "args": {
+                    "delta": 40
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "preview",
+                  "text": [
+                    "if",
+                    [
+                      "state",
+                      "previewing"
+                    ],
+                    "返回编辑",
+                    "预览动画"
+                  ],
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "selected": [
+                    "state",
+                    "previewing"
+                  ],
+                  "action": "preview"
+                },
+                {
+                  "type": "button",
+                  "id": "play",
+                  "text": "播放",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    "&&",
+                    [
+                      "state",
+                      "previewing"
+                    ],
+                    [
+                      ">=",
+                      [
+                        "len",
+                        [
+                          "get",
+                          [
+                            "state",
+                            "project"
+                          ],
+                          "frames"
+                        ]
+                      ],
+                      2
+                    ]
+                  ],
+                  "action": "play"
+                },
+                {
+                  "type": "button",
+                  "id": "preview-back",
+                  "text": "上一帧",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    "state",
+                    "previewing"
+                  ],
+                  "action": "previewStep",
+                  "args": {
+                    "delta": -1
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "preview-forward",
+                  "text": "下一帧",
+                  "compact": true,
+                  "size": 14,
+                  "color": "#E2F2EF",
+                  "background": "#223647",
+                  "borderColor": "#345262",
+                  "selectedColor": "#13212A",
+                  "selectedBackground": "#6CE5C0",
+                  "selectedBorderColor": "#86F5D5",
+                  "visible": [
+                    "state",
+                    "previewing"
+                  ],
+                  "action": "previewStep",
+                  "args": {
+                    "delta": 1
+                  }
+                }
+              ],
+              "align": "start"
+            }
+          ]
+        },
+        "padding": 10,
+        "radius": 12,
+        "background": "#102231",
+        "borderColor": "#284453"
+      },
+      {
+        "type": "label",
+        "id": "studio-status",
+        "text": [
+          "+",
+          [
+            "str",
+            [
+              "get",
+              [
+                "state",
+                "project"
+              ],
+              "width"
+            ]
+          ],
+          " × ",
+          [
+            "str",
+            [
+              "get",
+              [
+                "state",
+                "project"
+              ],
+              "height"
+            ]
+          ],
+          " px　·　",
+          [
+            "str",
+            [
+              "*",
+              [
+                "floor",
+                [
+                  "/",
+                  [
+                    "+",
+                    [
+                      "*",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "width"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "project"
+                        ],
+                        "height"
+                      ]
+                    ],
+                    6
+                  ],
+                  7
+                ]
+              ],
+              [
+                "len",
+                [
+                  "get",
+                  [
+                    "state",
+                    "project"
+                  ],
+                  "frames"
+                ]
+              ],
+              [
+                "len",
+                [
+                  "get",
+                  [
+                    "state",
+                    "project"
+                  ],
+                  "layers"
+                ]
+              ]
+            ]
+          ],
+          " / 1500  容量　·　",
+          [
+            "state",
+            "note"
+          ]
+        ],
+        "size": 12,
+        "color": "#CADDDF",
+        "bold": false
+      }
+    ]
+  },
+  "dialogs": {
+    "newProjectMenu": {
+      "type": "column",
+      "gap": 7,
+      "children": [
+        {
+          "type": "label",
+          "text": "新建空白画布",
+          "size": 16,
+          "color": "#73E0BE",
+          "bold": true
+        },
+        {
+          "type": "label",
+          "text": "先保存已有工程。新建可以撤销。",
+          "size": 12,
+          "color": "#ABC2C8",
+          "bold": false
+        },
+        {
+          "type": "grid",
+          "gap": 4,
+          "children": [
+            {
+              "type": "button",
+              "id": "new8",
+              "text": "8 × 8",
+              "compact": true,
+              "size": 14,
+              "color": "#E2F2EF",
+              "background": "#223647",
+              "borderColor": "#345262",
+              "selectedColor": "#13212A",
+              "selectedBackground": "#6CE5C0",
+              "selectedBorderColor": "#86F5D5",
+              "dismiss": true,
+              "action": "newProject",
+              "args": {
+                "size": 8
+              }
+            },
+            {
+              "type": "button",
+              "id": "new16",
+              "text": "16 × 16",
+              "compact": true,
+              "size": 14,
+              "color": "#E2F2EF",
+              "background": "#223647",
+              "borderColor": "#345262",
+              "selectedColor": "#13212A",
+              "selectedBackground": "#6CE5C0",
+              "selectedBorderColor": "#86F5D5",
+              "dismiss": true,
+              "action": "newProject",
+              "args": {
+                "size": 16
+              }
+            },
+            {
+              "type": "button",
+              "id": "new24",
+              "text": "24 × 24",
+              "compact": true,
+              "size": 14,
+              "color": "#E2F2EF",
+              "background": "#223647",
+              "borderColor": "#345262",
+              "selectedColor": "#13212A",
+              "selectedBackground": "#6CE5C0",
+              "selectedBorderColor": "#86F5D5",
+              "dismiss": true,
+              "action": "newProject",
+              "args": {
+                "size": 24
+              }
+            },
+            {
+              "type": "button",
+              "id": "new32",
+              "text": "32 × 32",
+              "compact": true,
+              "size": 14,
+              "color": "#E2F2EF",
+              "background": "#223647",
+              "borderColor": "#345262",
+              "selectedColor": "#13212A",
+              "selectedBackground": "#6CE5C0",
+              "selectedBorderColor": "#86F5D5",
+              "dismiss": true,
+              "action": "newProject",
+              "args": {
+                "size": 32
+              }
+            },
+            {
+              "type": "button",
+              "id": "new48",
+              "text": "48 × 48",
+              "compact": true,
+              "size": 14,
+              "color": "#E2F2EF",
+              "background": "#223647",
+              "borderColor": "#345262",
+              "selectedColor": "#13212A",
+              "selectedBackground": "#6CE5C0",
+              "selectedBorderColor": "#86F5D5",
+              "dismiss": true,
+              "action": "newProject",
+              "args": {
+                "size": 48
+              }
+            }
+          ],
+          "columns": 3
+        },
+        {
+          "type": "button",
+          "id": "new-cancel",
+          "text": "取消",
+          "compact": true,
+          "size": 14,
+          "color": "#E2F2EF",
+          "background": "#223647",
+          "borderColor": "#345262",
+          "selectedColor": "#13212A",
+          "selectedBackground": "#6CE5C0",
+          "selectedBorderColor": "#86F5D5",
+          "dismiss": true
+        }
+      ]
+    }
+  }
+}

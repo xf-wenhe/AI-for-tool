@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 3,
+  "id": "atlas-probe",
+  "title": "图集验收 · 双色信标",
+  "spriteScene": true,
+  "playfield": true,
+  "logicHz": 60,
+  "presentation": {
+    "mode": "immersive",
+    "aspectRatio": "16:9",
+    "fit": "contain"
+  },
+  "images": {
+    "proofAtlas": "atlas.png"
+  },
+  "script": "main.json",
+  "root": {
+    "type": "column",
+    "gap": 6,
+    "children": [
+      {
+        "type": "label",
+        "text": "双色信标 / 图集验收",
+        "size": 28,
+        "bold": true
+      },
+      {
+        "type": "label",
+        "text": "开始后按 A / D 移动，画幅右上标记固定；F11 切换内容区，Esc 暂停。",
+        "size": 16
+      },
+      {
+        "type": "button",
+        "text": "启动步进",
+        "action": "start",
+        "id": "start"
+      },
+      {
+        "type": "button",
+        "text": "切换镜头",
+        "action": "cameraToggle",
+        "id": "cameraToggle"
+      },
+      {
+        "type": "button",
+        "id": "stop",
+        "text": "停止步进",
+        "action": "stop"
+      },
+      {
+        "type": "label",
+        "text": [
+          "str",
+          [
+            "state",
+            "sampleCounter"
+          ]
+        ]
+      },
+      {
+        "type": "canvas",
+        "id": "atlasMove",
+        "sprites": true,
+        "size": 32,
+        "rows": 10,
+        "pixels": 820,
+        "camera": "$camera",
+        "items": "$items"
+      },
+      {
+        "type": "canvas",
+        "id": "atlasStatic",
+        "sprites": true,
+        "size": 32,
+        "rows": 5,
+        "pixels": 410,
+        "items": [
+          {
+            "type": "sprite",
+            "src": "proofAtlas",
+            "source": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "x": 2,
+            "y": 0,
+            "w": 4,
+            "h": 4
+          },
+          {
+            "type": "sprite",
+            "src": "proofAtlas",
+            "source": [
+              16,
+              0,
+              16,
+              16
+            ],
+            "x": 24,
+            "y": 0,
+            "w": 4,
+            "h": 4,
+            "space": "screen",
+            "layer": 2,
+            "mirrorX": true,
+            "opacity": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

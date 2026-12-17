@@ -1,0 +1,977 @@
+{
+  "schemaVersion": 3,
+  "script": "main.json",
+  "playfield": true,
+  "background": "#0D172B",
+  "chrome": "#0D172B",
+  "accent": "#B3F6CB",
+  "dialogs": {
+    "guide": {
+      "type": "panel",
+      "child": {
+        "type": "column",
+        "align": "center",
+        "gap": 9,
+        "children": [
+          {
+            "type": "label",
+            "align": "center",
+            "text": "雪场手册",
+            "size": 20,
+            "color": "#B3F6CB",
+            "bold": true
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "自动下滑。用左右方向键或 A / D 挑线路，速度过慢时用 X 或 Shift 收身。靠近设施、道标下方出现绿线时按空格。漏过一段也能继续。",
+            "size": 13,
+            "color": "#EDF7FA",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "J 跳台 / N 雪包：空中按左右转体，按住 X 抓板并减缓转速。落地时要对齐到最接近的 180°，不对齐会摔倒。",
+            "size": 13,
+            "color": "#EDF7FA",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "R 滑杆：起跳上杆，左右微调，让底部重心点留在绿色一带。后半段可再次按空格，跳下杆另接动作。",
+            "size": 13,
+            "color": "#EDF7FA",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "干净落地、抓板与连续成功都会加分；重复同一动作会扣分，极夜脊的重复扣分更重。练习版放宽容错，不计正式纪录。",
+            "size": 13,
+            "color": "#EDF7FA",
+            "bold": false
+          },
+          {
+            "type": "label",
+            "align": "center",
+            "text": "暂停或弹窗时不推进；关闭模块后成绩清空。",
+            "size": 12,
+            "color": "#9AB7CF",
+            "bold": false
+          },
+          {
+            "type": "grid",
+            "align": "center",
+            "columns": 1,
+            "minWidth": 100,
+            "gap": 6,
+            "children": [
+              {
+                "type": "button",
+                "id": "dismiss",
+                "text": "回到雪场",
+                "compact": false,
+                "size": 14,
+                "bold": true,
+                "color": "#132941",
+                "background": "#B3F6CB",
+                "borderColor": "#B3F6CB",
+                "selectedBackground": "#275655",
+                "selectedBorderColor": "#84DFBA",
+                "selectedColor": "#B3F6CB",
+                "disabledColor": "#91ABC0",
+                "disabledBackground": "#152942",
+                "radius": 10,
+                "dismiss": true
+              }
+            ]
+          }
+        ]
+      },
+      "padding": 13,
+      "background": "#14233C",
+      "borderColor": "#355576",
+      "radius": 15
+    }
+  },
+  "id": "snowridge-immersive",
+  "title": "雪脊公园 · 沉浸雪道",
+  "presentation": {
+    "mode": "immersive",
+    "aspectRatio": "16:10",
+    "fit": "contain",
+    "fullscreen": true,
+    "hideTitleBar": true,
+    "scrollable": false,
+    "pauseAction": "pause"
+  },
+  "padding": 18,
+  "start": "main",
+  "pages": {
+    "main": {
+      "type": "split",
+      "breakpoint": 720,
+      "sideWidth": 326,
+      "gap": 18,
+      "children": [
+        {
+          "type": "column",
+          "gap": 10,
+          "children": [
+            {
+              "type": "panel",
+              "background": "#152841",
+              "borderColor": "#28405C",
+              "padding": 14,
+              "radius": 14,
+              "child": {
+                "type": "column",
+                "gap": 3,
+                "children": [
+                  {
+                    "type": "label",
+                    "text": [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "phase"
+                        ],
+                        1
+                      ],
+                      [
+                        "if",
+                        [
+                          "state",
+                          "paused"
+                        ],
+                        "雪道已暂停",
+                        "SNOWRIDGE / 计时下滑"
+                      ],
+                      [
+                        "state",
+                        "near"
+                      ]
+                    ],
+                    "size": 15,
+                    "color": "#B3F6CB",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": [
+                      "get",
+                      [
+                        "state",
+                        "names"
+                      ],
+                      [
+                        "state",
+                        "course"
+                      ]
+                    ],
+                    "size": 31,
+                    "color": "#FFFFFF",
+                    "bold": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "panel",
+              "background": "#203851",
+              "borderColor": "#28405C",
+              "padding": 8,
+              "radius": 14,
+              "child": {
+                "type": "canvas",
+                "id": "slope",
+                "label": "雪脊公园赛道，左和右调刃，空格起跳，X 加速或抓板",
+                "enabled": false,
+                "size": 39,
+                "rows": 21,
+                "maxSize": 880,
+                "items": "$items",
+                "background": "#8CB8D2"
+              }
+            },
+            {
+              "type": "panel",
+              "background": "#14243C",
+              "borderColor": "#28405C",
+              "padding": 14,
+              "radius": 14,
+              "child": {
+                "type": "column",
+                "gap": 2,
+                "children": [
+                  {
+                    "type": "label",
+                    "text": "实时控板",
+                    "size": 15,
+                    "color": "#B3F6CB",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "text": "← / → 调刃    空格 跳跃    X 加速 / 抓板",
+                    "size": 16,
+                    "color": "#DAE8F5"
+                  },
+                  {
+                    "type": "label",
+                    "text": "Esc 暂停  ·  ↑↓ 选项 / Enter 确认",
+                    "size": 16,
+                    "color": "#DAE8F5"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "background": "#14243C",
+          "borderColor": "#28405C",
+          "padding": 16,
+          "radius": 14,
+          "child": {
+            "type": "column",
+            "gap": 8,
+            "children": [
+              {
+                "type": "label",
+                "text": "雪道控制台",
+                "size": 27,
+                "color": "#FFFFFF",
+                "bold": true
+              },
+              {
+                "type": "label",
+                "align": "center",
+                "text": [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "phase"
+                    ],
+                    1
+                  ],
+                  [
+                    "+",
+                    [
+                      "str",
+                      [
+                        "state",
+                        "score"
+                      ]
+                    ],
+                    " 分",
+                    [
+                      "str",
+                      [
+                        "if",
+                        [
+                          ">",
+                          [
+                            "state",
+                            "combo"
+                          ],
+                          1
+                        ],
+                        [
+                          "+",
+                          "   ·   连续 ",
+                          [
+                            "str",
+                            [
+                              "state",
+                              "combo"
+                            ]
+                          ],
+                          " 次"
+                        ],
+                        ""
+                      ]
+                    ]
+                  ],
+                  [
+                    "if",
+                    [
+                      ">",
+                      [
+                        "get",
+                        [
+                          "state",
+                          "best"
+                        ],
+                        [
+                          "state",
+                          "course"
+                        ]
+                      ],
+                      0
+                    ],
+                    [
+                      "+",
+                      "最佳  ",
+                      [
+                        "str",
+                        [
+                          "get",
+                          [
+                            "state",
+                            "best"
+                          ],
+                          [
+                            "state",
+                            "course"
+                          ]
+                        ]
+                      ],
+                      " 分  ·  ",
+                      [
+                        "str",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "未获奖牌",
+                            "铜牌",
+                            "银牌",
+                            "金牌"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "ranks"
+                            ],
+                            [
+                              "state",
+                              "course"
+                            ]
+                          ]
+                        ]
+                      ]
+                    ],
+                    "你在这条雪道还没有纪录。"
+                  ]
+                ],
+                "size": 24,
+                "color": "#EDF7FA",
+                "bold": true,
+                "id": "score"
+              },
+              {
+                "type": "label",
+                "align": "center",
+                "text": [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "phase"
+                    ],
+                    1
+                  ],
+                  [
+                    "state",
+                    "near"
+                  ],
+                  [
+                    "if",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "phase"
+                      ],
+                      2
+                    ],
+                    "终点  ·  成绩已结算",
+                    "先选雪道，再开始下滑。"
+                  ]
+                ],
+                "size": 16,
+                "color": "#B3F6CB",
+                "bold": true,
+                "id": "near"
+              },
+              {
+                "type": "label",
+                "text": "J 跳台 / R 横杆 / N 雪包",
+                "size": 15,
+                "color": "#B3F6CB",
+                "bold": true
+              },
+              {
+                "type": "label",
+                "align": "center",
+                "text": [
+                  "state",
+                  "label"
+                ],
+                "size": 16,
+                "color": "#EDF7FA",
+                "bold": true,
+                "id": "notice"
+              },
+              {
+                "type": "grid",
+                "columns": 1,
+                "minWidth": 100,
+                "gap": 8,
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "start",
+                    "text": [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "phase"
+                        ],
+                        2
+                      ],
+                      "同线再滑",
+                      "开始计分"
+                    ],
+                    "action": "start",
+                    "compact": false,
+                    "size": 18,
+                    "bold": true,
+                    "color": "#132941",
+                    "background": "#B3F6CB",
+                    "borderColor": "#B3F6CB",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10,
+                    "args": {
+                      "assist": false
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "practice",
+                    "text": "慢速练习",
+                    "action": "start",
+                    "compact": false,
+                    "size": 18,
+                    "bold": true,
+                    "color": "#EDF7FA",
+                    "background": "#1C3553",
+                    "borderColor": "#355576",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10,
+                    "args": {
+                      "assist": true
+                    }
+                  }
+                ],
+                "visible": [
+                  "!",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "phase"
+                    ],
+                    1
+                  ]
+                ]
+              },
+              {
+                "type": "grid",
+                "columns": 3,
+                "minWidth": 72,
+                "gap": 8,
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "course1",
+                    "text": "破晓坡",
+                    "action": "course",
+                    "compact": false,
+                    "size": 17,
+                    "bold": true,
+                    "color": "#EDF7FA",
+                    "background": "#1C3553",
+                    "borderColor": "#355576",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10,
+                    "selected": [
+                      "==",
+                      [
+                        "state",
+                        "course"
+                      ],
+                      0
+                    ],
+                    "args": {
+                      "n": 0
+                    },
+                    "enabled": [
+                      "!",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "phase"
+                        ],
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "id": "course2",
+                    "text": "云缆线",
+                    "action": "course",
+                    "compact": false,
+                    "size": 17,
+                    "bold": true,
+                    "color": "#EDF7FA",
+                    "background": "#1C3553",
+                    "borderColor": "#355576",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10,
+                    "selected": [
+                      "==",
+                      [
+                        "state",
+                        "course"
+                      ],
+                      1
+                    ],
+                    "args": {
+                      "n": 1
+                    },
+                    "enabled": [
+                      "!",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "phase"
+                        ],
+                        1
+                      ]
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "id": "course3",
+                    "text": "极夜脊",
+                    "action": "course",
+                    "compact": false,
+                    "size": 17,
+                    "bold": true,
+                    "color": "#EDF7FA",
+                    "background": "#1C3553",
+                    "borderColor": "#355576",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10,
+                    "selected": [
+                      "==",
+                      [
+                        "state",
+                        "course"
+                      ],
+                      2
+                    ],
+                    "args": {
+                      "n": 2
+                    },
+                    "enabled": [
+                      "!",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "phase"
+                        ],
+                        1
+                      ]
+                    ]
+                  }
+                ],
+                "visible": [
+                  "!",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "phase"
+                    ],
+                    1
+                  ]
+                ]
+              },
+              {
+                "type": "grid",
+                "columns": 1,
+                "minWidth": 100,
+                "gap": 8,
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "pause",
+                    "text": "继续滑行",
+                    "action": "pause",
+                    "compact": false,
+                    "size": 18,
+                    "bold": true,
+                    "color": "#132941",
+                    "background": "#B3F6CB",
+                    "borderColor": "#B3F6CB",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10
+                  },
+                  {
+                    "type": "button",
+                    "id": "quit",
+                    "text": "返回雪场",
+                    "action": "quit",
+                    "compact": false,
+                    "size": 18,
+                    "bold": true,
+                    "color": "#EDF7FA",
+                    "background": "#1C3553",
+                    "borderColor": "#355576",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10
+                  }
+                ],
+                "visible": [
+                  "&&",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "phase"
+                    ],
+                    1
+                  ],
+                  [
+                    "state",
+                    "paused"
+                  ]
+                ]
+              },
+              {
+                "type": "grid",
+                "columns": 1,
+                "minWidth": 100,
+                "gap": 8,
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "pause-in-ride",
+                    "text": "暂停滑行",
+                    "action": "pause",
+                    "compact": false,
+                    "size": 16,
+                    "bold": true,
+                    "color": "#132941",
+                    "background": "#B3F6CB",
+                    "borderColor": "#B3F6CB",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10
+                  }
+                ],
+                "visible": [
+                  "state",
+                  "running"
+                ]
+              },
+              {
+                "type": "column",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "label",
+                    "text": "滑行记录",
+                    "size": 16,
+                    "color": "#B3F6CB",
+                    "bold": true
+                  },
+                  {
+                    "type": "label",
+                    "align": "center",
+                    "text": [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "phase"
+                        ],
+                        2
+                      ],
+                      [
+                        "+",
+                        [
+                          "str",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "未获奖牌",
+                              "铜牌",
+                              "银牌",
+                              "金牌"
+                            ],
+                            [
+                              "state",
+                              "rank"
+                            ]
+                          ]
+                        ],
+                        "  ·  ",
+                        [
+                          "str",
+                          [
+                            "state",
+                            "score"
+                          ]
+                        ],
+                        " 分"
+                      ],
+                      ""
+                    ],
+                    "size": 19,
+                    "color": "#FADB92",
+                    "bold": true,
+                    "id": "ranking"
+                  },
+                  {
+                    "type": "label",
+                    "align": "center",
+                    "text": [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "phase"
+                        ],
+                        2
+                      ],
+                      [
+                        "+",
+                        "第 ",
+                        [
+                          "str",
+                          [
+                            "+",
+                            1,
+                            [
+                              "state",
+                              "review"
+                            ]
+                          ]
+                        ],
+                        " / ",
+                        [
+                          "str",
+                          [
+                            "len",
+                            [
+                              "state",
+                              "results"
+                            ]
+                          ]
+                        ],
+                        " 段    ·    ",
+                        [
+                          "str",
+                          [
+                            "get",
+                            [
+                              "get",
+                              [
+                                "state",
+                                "results"
+                              ],
+                              [
+                                "state",
+                                "review"
+                              ]
+                            ],
+                            1
+                          ]
+                        ]
+                      ],
+                      ""
+                    ],
+                    "size": 15,
+                    "color": "#EDF7FA",
+                    "bold": true,
+                    "id": "replay"
+                  },
+                  {
+                    "type": "grid",
+                    "columns": 2,
+                    "minWidth": 100,
+                    "gap": 8,
+                    "children": [
+                      {
+                        "type": "button",
+                        "id": "prevReview",
+                        "text": "上一段",
+                        "action": "review",
+                        "compact": false,
+                        "size": 15,
+                        "bold": true,
+                        "color": "#EDF7FA",
+                        "background": "#1C3553",
+                        "borderColor": "#355576",
+                        "selectedBackground": "#275655",
+                        "selectedBorderColor": "#84DFBA",
+                        "selectedColor": "#B3F6CB",
+                        "disabledColor": "#91ABC0",
+                        "disabledBackground": "#152942",
+                        "radius": 10,
+                        "args": {
+                          "dir": -1
+                        },
+                        "enabled": [
+                          ">",
+                          [
+                            "state",
+                            "review"
+                          ],
+                          0
+                        ]
+                      },
+                      {
+                        "type": "button",
+                        "id": "nextReview",
+                        "text": "下一段",
+                        "action": "review",
+                        "compact": false,
+                        "size": 15,
+                        "bold": true,
+                        "color": "#EDF7FA",
+                        "background": "#1C3553",
+                        "borderColor": "#355576",
+                        "selectedBackground": "#275655",
+                        "selectedBorderColor": "#84DFBA",
+                        "selectedColor": "#B3F6CB",
+                        "disabledColor": "#91ABC0",
+                        "disabledBackground": "#152942",
+                        "radius": 10,
+                        "args": {
+                          "dir": 1
+                        },
+                        "enabled": [
+                          "<",
+                          [
+                            "state",
+                            "review"
+                          ],
+                          [
+                            "-",
+                            [
+                              "len",
+                              [
+                                "state",
+                                "results"
+                              ]
+                            ],
+                            1
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "visible": [
+                  "==",
+                  [
+                    "state",
+                    "phase"
+                  ],
+                  2
+                ]
+              },
+              {
+                "type": "grid",
+                "columns": 1,
+                "minWidth": 100,
+                "gap": 8,
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "guide",
+                    "text": "玩法与评分",
+                    "compact": false,
+                    "size": 18,
+                    "bold": true,
+                    "color": "#D7E6F0",
+                    "background": "#152D47",
+                    "borderColor": "#355576",
+                    "selectedBackground": "#275655",
+                    "selectedBorderColor": "#84DFBA",
+                    "selectedColor": "#B3F6CB",
+                    "disabledColor": "#91ABC0",
+                    "disabledBackground": "#152942",
+                    "radius": 10,
+                    "dialog": "guide"
+                  }
+                ],
+                "visible": [
+                  "!",
+                  [
+                    "state",
+                    "running"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

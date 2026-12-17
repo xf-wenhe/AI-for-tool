@@ -1,0 +1,284 @@
+{
+  "state": {
+    "x": 2,
+    "phase": 0,
+    "sampleCounter": 0,
+    "cameraX": 0,
+    "camera": {
+      "x": 0,
+      "y": 0
+    },
+    "items": [
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 10,
+        "color": "#253249",
+        "layer": -1
+      },
+      {
+        "type": "sprite",
+        "src": "proofAtlas",
+        "source": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "x": 2,
+        "y": 2,
+        "w": 6,
+        "h": 6
+      },
+      {
+        "type": "sprite",
+        "src": "proofAtlas",
+        "source": [
+          16,
+          0,
+          16,
+          16
+        ],
+        "x": 24,
+        "y": 2,
+        "w": 6,
+        "h": 6,
+        "space": "screen",
+        "layer": 2,
+        "mirrorX": true,
+        "opacity": 0.8
+      }
+    ],
+    "running": false
+  },
+  "handlers": {
+    "start": [
+      [
+        "set",
+        "running",
+        true
+      ]
+    ],
+    "cameraToggle": [
+      [
+        "set",
+        "cameraX",
+        [
+          "if",
+          [
+            "==",
+            [
+              "state",
+              "cameraX"
+            ],
+            0
+          ],
+          4,
+          0
+        ]
+      ],
+      [
+        "set",
+        "camera",
+        [
+          "map",
+          "x",
+          [
+            "state",
+            "cameraX"
+          ],
+          "y",
+          0
+        ]
+      ]
+    ],
+    "frame": [
+      [
+        "set",
+        "sampleCounter",
+        [
+          "+",
+          [
+            "state",
+            "sampleCounter"
+          ],
+          [
+            "arg",
+            "steps"
+          ]
+        ]
+      ],
+      [
+        "if",
+        [
+          "arg",
+          "right"
+        ],
+        [
+          [
+            "set",
+            "x",
+            [
+              "min",
+              21,
+              [
+                "+",
+                [
+                  "state",
+                  "x"
+                ],
+                0.25
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "if",
+        [
+          "arg",
+          "left"
+        ],
+        [
+          [
+            "set",
+            "x",
+            [
+              "max",
+              2,
+              [
+                "-",
+                [
+                  "state",
+                  "x"
+                ],
+                0.25
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "set",
+        "phase",
+        [
+          "%",
+          [
+            "+",
+            [
+              "state",
+              "phase"
+            ],
+            [
+              "arg",
+              "steps"
+            ]
+          ],
+          48
+        ]
+      ],
+      [
+        "set",
+        "items",
+        [
+          "list",
+          [
+            "map",
+            "type",
+            "rect",
+            "x",
+            0,
+            "y",
+            0,
+            "w",
+            32,
+            "h",
+            10,
+            "color",
+            "#253249",
+            "layer",
+            -1
+          ],
+          [
+            "map",
+            "type",
+            "sprite",
+            "src",
+            "proofAtlas",
+            "source",
+            [
+              "list",
+              [
+                "if",
+                [
+                  "<",
+                  [
+                    "state",
+                    "phase"
+                  ],
+                  24
+                ],
+                0,
+                16
+              ],
+              0,
+              16,
+              16
+            ],
+            "x",
+            [
+              "state",
+              "x"
+            ],
+            "y",
+            2,
+            "w",
+            6,
+            "h",
+            6
+          ],
+          [
+            "map",
+            "type",
+            "sprite",
+            "src",
+            "proofAtlas",
+            "source",
+            [
+              "list",
+              16,
+              0,
+              16,
+              16
+            ],
+            "x",
+            24,
+            "y",
+            2,
+            "w",
+            6,
+            "h",
+            6,
+            "space",
+            "screen",
+            "layer",
+            2,
+            "mirrorX",
+            true,
+            "opacity",
+            0.8
+          ]
+        ]
+      ]
+    ],
+    "stop": [
+      [
+        "set",
+        "running",
+        false
+      ]
+    ]
+  }
+}

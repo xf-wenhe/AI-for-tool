@@ -1,0 +1,1451 @@
+{
+  "schemaVersion": 3,
+  "id": "signal_dash_immersive",
+  "title": "信标快递 · 夜航邮局 · 沉浸版",
+  "script": "main.json",
+  "playfield": true,
+  "start": "main",
+  "presentation": {
+    "mode": "immersive",
+    "aspectRatio": "1:1",
+    "fit": "contain",
+    "scrollable": false,
+    "pauseAction": "pause"
+  },
+  "padding": 10,
+  "background": "#0B1627",
+  "chrome": "#0B1627",
+  "accent": "#75F9DE",
+  "pages": {
+    "main": {
+      "type": "column",
+      "align": "center",
+      "gap": 5,
+      "children": [
+        {
+          "type": "column",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            {
+              "type": "label",
+              "text": "夜航邮局  /  信标快递",
+              "size": 30,
+              "color": "#EDF6FE",
+              "align": "center",
+              "bold": true,
+              "id": "masthead"
+            },
+            {
+              "type": "label",
+              "text": [
+                "+",
+                "航线 ",
+                [
+                  "str",
+                  [
+                    "+",
+                    [
+                      "state",
+                      "level"
+                    ],
+                    1
+                  ]
+                ],
+                "  ·  ",
+                [
+                  "get",
+                  [
+                    "state",
+                    "course"
+                  ],
+                  "title"
+                ]
+              ],
+              "size": 26,
+              "color": "#75F9DE",
+              "align": "center",
+              "bold": true,
+              "id": "route-title"
+            },
+            {
+              "type": "label",
+              "text": [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "paused"
+                ],
+                "已暂停 · Enter 继续",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "mode"
+                    ],
+                    "failed"
+                  ],
+                  "落水或撞幕 · 可从白旗重试",
+                  [
+                    "if",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "won"
+                    ],
+                    "信件送达",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "state",
+                          "mode"
+                        ],
+                        "practice"
+                      ],
+                      "逐拍练习 · 不计入成绩",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "state",
+                            "mode"
+                          ],
+                          "run"
+                        ],
+                        "投递进行中",
+                        "选择线路，或按 Enter 开始"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "size": 23,
+              "color": "#EDF6FE",
+              "align": "center",
+              "id": "status"
+            }
+          ]
+        },
+        {
+          "type": "wrap",
+          "align": "center",
+          "gap": 6,
+          "children": [
+            {
+              "type": "button",
+              "id": "right",
+              "text": "向右",
+              "action": "step",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "move": 1
+              }
+            },
+            {
+              "type": "button",
+              "id": "jump",
+              "text": "右跳",
+              "action": "step",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "move": 1,
+                "jump": true
+              }
+            },
+            {
+              "type": "button",
+              "id": "dash",
+              "text": "右冲",
+              "action": "step",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "move": 1,
+                "dash": true
+              }
+            },
+            {
+              "type": "button",
+              "id": "back",
+              "text": "向左",
+              "action": "step",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "move": -1
+              }
+            },
+            {
+              "type": "button",
+              "id": "rise",
+              "text": "原地跳",
+              "action": "step",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "move": 0,
+                "jump": true
+              }
+            },
+            {
+              "type": "button",
+              "id": "wait",
+              "text": "等待",
+              "action": "step",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "move": 0
+              }
+            }
+          ],
+          "visible": [
+            "==",
+            [
+              "state",
+              "mode"
+            ],
+            "practice"
+          ]
+        },
+        {
+          "type": "wrap",
+          "align": "center",
+          "gap": 8,
+          "children": [
+            {
+              "type": "button",
+              "id": "start",
+              "text": "开始投递",
+              "action": "start",
+              "bold": true,
+              "size": 28,
+              "background": "#75F9DE",
+              "color": "#092126",
+              "borderColor": "#75F9DE",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "practice",
+              "text": "逐拍练习",
+              "action": "practice",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "pause",
+              "text": "暂停 Esc",
+              "action": "pause",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "run"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "resume",
+              "text": "继续 Enter",
+              "action": "resume",
+              "bold": true,
+              "size": 28,
+              "background": "#75F9DE",
+              "color": "#092126",
+              "borderColor": "#75F9DE",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "paused"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "retry",
+              "text": [
+                "if",
+                [
+                  "state",
+                  "checkpoint"
+                ],
+                "白旗重试",
+                "再出发"
+              ],
+              "action": "retry",
+              "bold": true,
+              "size": 28,
+              "background": "#75F9DE",
+              "color": "#092126",
+              "borderColor": "#75F9DE",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "failed"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "next",
+              "text": [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "level"
+                  ],
+                  5
+                ],
+                "回第一关",
+                "下一关"
+              ],
+              "action": "next",
+              "bold": true,
+              "size": 28,
+              "background": "#75F9DE",
+              "color": "#092126",
+              "borderColor": "#75F9DE",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "won"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "again-paused",
+              "text": "从头跑",
+              "action": "again",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "paused"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "again-failed",
+              "text": "从头跑",
+              "action": "again",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "failed"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "again",
+              "text": "重跑本关",
+              "action": "again",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "visible": [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "won"
+              ]
+            },
+            {
+              "type": "button",
+              "id": "home",
+              "text": "回选关",
+              "action": "home",
+              "bold": true,
+              "size": 28,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "visible": [
+                "||",
+                [
+                  "||",
+                  [
+                    "||",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "paused"
+                    ],
+                    [
+                      "==",
+                      [
+                        "state",
+                        "mode"
+                      ],
+                      "failed"
+                    ]
+                  ],
+                  [
+                    "==",
+                    [
+                      "state",
+                      "mode"
+                    ],
+                    "practice"
+                  ]
+                ],
+                [
+                  "==",
+                  [
+                    "state",
+                    "mode"
+                  ],
+                  "won"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "canvas",
+          "id": "scene",
+          "size": 46,
+          "rows": 32,
+          "background": "#132239",
+          "maxSize": [
+            "if",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "ready"
+            ],
+            630,
+            686
+          ],
+          "items": [
+            "state",
+            "art"
+          ],
+          "label": "夜航跑道 · 向右越过楼顶，送达金色信标"
+        },
+        {
+          "type": "grid",
+          "align": "center",
+          "gap": 6,
+          "children": [
+            {
+              "type": "button",
+              "id": "level0",
+              "text": [
+                "+",
+                "1 雾港初航",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "best"
+                        ],
+                        0
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "best"
+                            ],
+                            0
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "best"
+                              ],
+                              0
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "choose",
+              "bold": true,
+              "size": 21,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "level": 0
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                0
+              ],
+              "selectedBackground": "#456581",
+              "selectedColor": "#EDF6FE",
+              "selectedBorderColor": "#75F9DE",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level1",
+              "text": [
+                "+",
+                "2 断桥速递",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "best"
+                        ],
+                        1
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "best"
+                            ],
+                            1
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "best"
+                              ],
+                              1
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "choose",
+              "bold": true,
+              "size": 21,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "level": 1
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                1
+              ],
+              "selectedBackground": "#456581",
+              "selectedColor": "#EDF6FE",
+              "selectedBorderColor": "#75F9DE",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level2",
+              "text": [
+                "+",
+                "3 云顶跳板",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "best"
+                        ],
+                        2
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "best"
+                            ],
+                            2
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "best"
+                              ],
+                              2
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "choose",
+              "bold": true,
+              "size": 21,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "level": 2
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                2
+              ],
+              "selectedBackground": "#456581",
+              "selectedColor": "#EDF6FE",
+              "selectedBorderColor": "#75F9DE",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level3",
+              "text": [
+                "+",
+                "4 偏振街垒",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "best"
+                        ],
+                        3
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "best"
+                            ],
+                            3
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "best"
+                              ],
+                              3
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "choose",
+              "bold": true,
+              "size": 21,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "level": 3
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                3
+              ],
+              "selectedBackground": "#456581",
+              "selectedColor": "#EDF6FE",
+              "selectedBorderColor": "#75F9DE",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level4",
+              "text": [
+                "+",
+                "5 海上中继",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "best"
+                        ],
+                        4
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "best"
+                            ],
+                            4
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "best"
+                              ],
+                              4
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "choose",
+              "bold": true,
+              "size": 21,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "level": 4
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                4
+              ],
+              "selectedBackground": "#456581",
+              "selectedColor": "#EDF6FE",
+              "selectedBorderColor": "#75F9DE",
+              "lift": 2
+            },
+            {
+              "type": "button",
+              "id": "level5",
+              "text": [
+                "+",
+                "6 破晓长信",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "get",
+                      [
+                        "list",
+                        "···",
+                        "★··",
+                        "★★·",
+                        "★★★"
+                      ],
+                      [
+                        "get",
+                        [
+                          "state",
+                          "best"
+                        ],
+                        5
+                      ]
+                    ],
+                    "···"
+                  ],
+                  " ",
+                  [
+                    "+",
+                    "  ",
+                    [
+                      "if",
+                      [
+                        "==",
+                        [
+                          "get",
+                          [
+                            "list",
+                            "···",
+                            "★··",
+                            "★★·",
+                            "★★★"
+                          ],
+                          [
+                            "get",
+                            [
+                              "state",
+                              "best"
+                            ],
+                            5
+                          ]
+                        ],
+                        "★··"
+                      ],
+                      "★",
+                      [
+                        "if",
+                        [
+                          "==",
+                          [
+                            "get",
+                            [
+                              "list",
+                              "···",
+                              "★··",
+                              "★★·",
+                              "★★★"
+                            ],
+                            [
+                              "get",
+                              [
+                                "state",
+                                "best"
+                              ],
+                              5
+                            ]
+                          ],
+                          "★★·"
+                        ],
+                        "★★",
+                        "★★★"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "action": "choose",
+              "bold": true,
+              "size": 21,
+              "background": "#16283D",
+              "color": "#EDF6FE",
+              "borderColor": "#456581",
+              "radius": 11,
+              "args": {
+                "level": 5
+              },
+              "selected": [
+                "==",
+                [
+                  "state",
+                  "level"
+                ],
+                5
+              ],
+              "selectedBackground": "#456581",
+              "selectedColor": "#EDF6FE",
+              "selectedBorderColor": "#75F9DE",
+              "lift": 2
+            }
+          ],
+          "visible": [
+            "==",
+            [
+              "state",
+              "mode"
+            ],
+            "ready"
+          ],
+          "columns": 3,
+          "minWidth": 145
+        },
+        {
+          "type": "label",
+          "text": [
+            "+",
+            "✦ 邮戳 ",
+            [
+              "str",
+              [
+                "state",
+                "count"
+              ]
+            ],
+            "/3    失手 ",
+            [
+              "str",
+              [
+                "state",
+                "faults"
+              ]
+            ],
+            "    累计星章 ",
+            [
+              "str",
+              [
+                "state",
+                "stars"
+              ]
+            ],
+            "/18"
+          ],
+          "size": 23,
+          "color": "#EDF6FE",
+          "align": "center",
+          "id": "route-stats",
+          "visible": [
+            "||",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "run"
+            ],
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "paused"
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "text": [
+            "if",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "failed"
+            ],
+            [
+              "state",
+              "hint"
+            ],
+            [
+              "if",
+              [
+                "state",
+                "manual"
+              ],
+              "练习到达 · 没有计入成绩",
+              [
+                "+",
+                "✦ 邮戳 ",
+                [
+                  "str",
+                  [
+                    "state",
+                    "count"
+                  ]
+                ],
+                "/3    失手 ",
+                [
+                  "str",
+                  [
+                    "state",
+                    "faults"
+                  ]
+                ],
+                "    累计星章 ",
+                [
+                  "str",
+                  [
+                    "state",
+                    "stars"
+                  ]
+                ],
+                "/18"
+              ]
+            ]
+          ],
+          "size": 24,
+          "color": "#BED0E1",
+          "align": "center",
+          "visible": [
+            "||",
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "failed"
+            ],
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "won"
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "text": "十八星集齐！灯塔回信：港口总有一盏灯。",
+          "size": 24,
+          "color": "#FEE29B",
+          "align": "center",
+          "visible": [
+            "&&",
+            [
+              "||",
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ],
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "won"
+              ]
+            ],
+            [
+              "==",
+              [
+                "state",
+                "stars"
+              ],
+              18
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "text": "A/D 移动 · 空格跳 · X 冲刺 · F11 切换",
+          "size": 23,
+          "color": "#BED0E1",
+          "align": "center",
+          "visible": [
+            "||",
+            [
+              "||",
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "ready"
+              ],
+              [
+                "==",
+                [
+                  "state",
+                  "mode"
+                ],
+                "run"
+              ]
+            ],
+            [
+              "==",
+              [
+                "state",
+                "mode"
+              ],
+              "paused"
+            ]
+          ]
+        },
+        {
+          "type": "label",
+          "size": 23,
+          "visible": [
+            "==",
+            [
+              "state",
+              "mode"
+            ],
+            "practice"
+          ],
+          "text": "每次推进五拍。观察落点，再选跳跃或冲刺。",
+          "align": "center",
+          "color": "#BED0E1"
+        }
+      ]
+    }
+  }
+}

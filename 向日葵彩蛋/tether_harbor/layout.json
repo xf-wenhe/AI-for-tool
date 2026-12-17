@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 3,
+  "id": "tether_harbor",
+  "title": "悬港引航员 · 风索海图",
+  "script": "main.json",
+  "playfield": true,
+  "start": "main",
+  "maxHeight": 667,
+  "padding": 10,
+  "background": "#0B2431",
+  "chrome": "#0B2431",
+  "accent": "#78FBD5",
+  "pages": {
+    "main": {
+      "type": "split",
+      "children": [
+        {
+          "type": "column",
+          "children": [
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "start",
+                      "text": "开始航行",
+                      "action": "start",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#092334",
+                      "background": "#78FBD5",
+                      "borderColor": "#78FBD5",
+                      "radius": 9
+                    },
+                    {
+                      "type": "button",
+                      "id": "train",
+                      "text": "逐拍练习",
+                      "action": "train",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 75,
+                  "visible": ["==",["state","mode"],"ready"]
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "pause",
+                      "text": "暂停",
+                      "action": "pause",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    },
+                    {
+                      "type": "button",
+                      "id": "retry",
+                      "text": "回码头",
+                      "action": "retry",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 75,
+                  "visible": ["state","running"]
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "resume",
+                      "text": "继续",
+                      "action": "resume",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#092334",
+                      "background": "#78FBD5",
+                      "borderColor": "#78FBD5",
+                      "radius": 9
+                    },
+                    {
+                      "type": "button",
+                      "id": "retry",
+                      "text": "回码头",
+                      "action": "retry",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    },
+                    {
+                      "type": "button",
+                      "id": "home",
+                      "text": "回航图",
+                      "action": "home",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 3,
+                  "minWidth": 75,
+                  "visible": ["==",["state","mode"],"paused"]
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "retry",
+                      "text": "码头重试",
+                      "action": "retry",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#092334",
+                      "background": "#FFCD67",
+                      "borderColor": "#FFCD67",
+                      "radius": 9
+                    },
+                    {
+                      "type": "button",
+                      "id": "home",
+                      "text": "回航图",
+                      "action": "home",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 75,
+                  "visible": ["==",["state","mode"],"fall"]
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "next",
+                      "text": ["if",["==",["state","course"],5],"回第一港","下一航线"],
+                      "action": "next",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#092334",
+                      "background": "#78FBD5",
+                      "borderColor": "#78FBD5",
+                      "radius": 9
+                    },
+                    {
+                      "type": "button",
+                      "id": "home",
+                      "text": "回航图",
+                      "action": "home",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 2,
+                  "minWidth": 75,
+                  "visible": ["==",["state","mode"],"won"]
+                }
+              ],
+              "gap": 0
+            },
+            {
+              "type": "label",
+              "text": ["+",["if",["state","practice"],"练习  /  ",""],["state","hint"]],
+              "color": ["if",["==",["state","mode"],"fall"],"#FF998D",["if",["==",["state","forecast"],"land"],"#78FBD5","#FFCD67"]],
+              "size": 14,
+              "bold": true,
+              "align": "center"
+            },
+            {
+              "type": "canvas",
+              "id": "port",
+              "label": "悬港栈桥 · 从左向右荡到灯塔",
+              "size": 48,
+              "rows": 27,
+              "maxSize": 960,
+              "background": ["get",["list","#F6A180","#F3AD8D","#D69284","#B75E63","#75668E","#454573"],["state","course"]],
+              "items": ["state","art"]
+            },
+            {
+              "type": "label",
+              "text": [
+                "+",
+                "0",
+                ["str",["+",["state","course"],1]],
+                "  ",
+                ["state","name"],
+                "    航灯 ",
+                ["str",["state","found"]],
+                "/",
+                ["str",["len",["state","lamps"]]],
+                "    失手 ",
+                ["str",["state","faults"]]
+              ],
+              "color": "#FFF9E7",
+              "size": 14,
+              "align": "center",
+              "bold": true
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "left",
+                      "text": "向左",
+                      "action": "steer",
+                      "compact": true,
+                      "bold": true,
+                      "size": 13,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9,
+                      "args": {"dir":-1},
+                      "selected": ["==",["state","dir"],-1],
+                      "selectedBorderColor": "#78FBD5",
+                      "selectedColor": "#78FBD5",
+                      "selectedBackground": "#155752"
+                    },
+                    {
+                      "type": "button",
+                      "id": "still",
+                      "text": "不加力",
+                      "action": "steer",
+                      "compact": true,
+                      "bold": true,
+                      "size": 13,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9,
+                      "args": {"dir":0},
+                      "selected": ["==",["state","dir"],0],
+                      "selectedBorderColor": "#78FBD5",
+                      "selectedColor": "#78FBD5",
+                      "selectedBackground": "#155752"
+                    },
+                    {
+                      "type": "button",
+                      "id": "right",
+                      "text": "向右",
+                      "action": "steer",
+                      "compact": true,
+                      "bold": true,
+                      "size": 13,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9,
+                      "args": {"dir":1},
+                      "selected": ["==",["state","dir"],1],
+                      "selectedBorderColor": "#78FBD5",
+                      "selectedColor": "#78FBD5",
+                      "selectedBackground": "#155752"
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 3,
+                  "minWidth": 66,
+                  "visible": true
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "hook",
+                      "text": ["if",[">=",["state","rope"],0],"X  放索","X  挂索"],
+                      "action": "step",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#092334",
+                      "background": "#78FBD5",
+                      "borderColor": "#78FBD5",
+                      "radius": 9,
+                      "args": {"hook":true}
+                    },
+                    {
+                      "type": "button",
+                      "id": "vault",
+                      "text": "空格  跳",
+                      "action": "step",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#092334",
+                      "background": "#FFCD67",
+                      "borderColor": "#FFCD67",
+                      "radius": 9,
+                      "args": {"jump":true}
+                    },
+                    {
+                      "type": "button",
+                      "id": "one",
+                      "text": "走 1 拍",
+                      "action": "step",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 3,
+                  "minWidth": 67,
+                  "visible": true
+                },
+                {
+                  "type": "grid",
+                  "children": [
+                    {
+                      "type": "button",
+                      "id": "four",
+                      "text": "走 4 拍",
+                      "action": "step",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9,
+                      "args": {"fast":true}
+                    },
+                    {
+                      "type": "button",
+                      "id": "retry",
+                      "text": "回码头",
+                      "action": "retry",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    },
+                    {
+                      "type": "button",
+                      "id": "home",
+                      "text": "回航图",
+                      "action": "home",
+                      "compact": true,
+                      "bold": true,
+                      "size": 14,
+                      "color": "#FFF9E7",
+                      "background": "#234758",
+                      "borderColor": "#315565",
+                      "radius": 9
+                    }
+                  ],
+                  "gap": 7,
+                  "columns": 3,
+                  "minWidth": 67,
+                  "visible": true
+                }
+              ],
+              "gap": 7,
+              "visible": ["&&",["==",["state","mode"],"sail"],["state","practice"]]
+            },
+            {
+              "type": "label",
+              "text": "方向键 / A D  摆荡     X  挂索或松开     空格  起跳或抛出",
+              "color": "#8FDCD7",
+              "size": 13,
+              "align": "center",
+              "visible": ["!",["&&",["==",["state","mode"],"sail"],["state","practice"]]]
+            },
+            {
+              "type": "label",
+              "text": "先定方向；挂索、跳或放索均走 1 拍。",
+              "color": "#8FDCD7",
+              "size": 13,
+              "align": "center",
+              "visible": ["&&",["==",["state","mode"],"sail"],["state","practice"]]
+            },
+            {
+              "type": "label",
+              "text": [
+                "+",
+                "航灯 ",
+                ["if",["==",["state","found"],["len",["state","lamps"]]],"全收","未齐"],
+                "    /    ",
+                ["if",["==",["state","faults"],0],"无失手","试过重来"],
+                "    /    ",
+                ["str",["/",["round",["/",["state","ticks"],3]],10]],
+                " 秒"
+              ],
+              "color": "#FFCD67",
+              "size": 14,
+              "align": "center",
+              "visible": ["==",["state","mode"],"won"]
+            }
+          ],
+          "gap": 7,
+          "align": "center"
+        },
+        {
+          "type": "panel",
+          "background": "#143542",
+          "borderColor": "#315565",
+          "radius": 14,
+          "padding": 13,
+          "child": {
+            "type": "column",
+            "children": [
+              {
+                "type": "label",
+                "text": "T E T H E R    /    H A R B O R",
+                "color": "#78FBD5",
+                "size": 12,
+                "bold": true
+              },
+              {"type":"label","text":"悬港引航员","color":"#FFF9E7","size":25,"bold":true},
+              {
+                "type": "label",
+                "text": ["+","海图奖章    ",["str",["state","total"]]," / 18"],
+                "color": "#FFCD67",
+                "size": 14,
+                "bold": true
+              },
+              {
+                "type": "grid",
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "route0",
+                    "text": ["+","01  海燕初飞\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],0]]],
+                    "action": "choose",
+                    "compact": true,
+                    "bold": true,
+                    "size": 13,
+                    "color": "#FFF9E7",
+                    "background": "#234758",
+                    "borderColor": "#315565",
+                    "radius": 9,
+                    "args": {"level":0},
+                    "selected": ["==",["state","course"],0],
+                    "selectedBorderColor": "#78FBD5",
+                    "selectedColor": "#78FBD5",
+                    "selectedBackground": "#155752"
+                  },
+                  {
+                    "type": "button",
+                    "id": "route1",
+                    "text": ["+","02  逐浪阶梯\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],1]]],
+                    "action": "choose",
+                    "compact": true,
+                    "bold": true,
+                    "size": 13,
+                    "color": "#FFF9E7",
+                    "background": "#234758",
+                    "borderColor": "#315565",
+                    "radius": 9,
+                    "args": {"level":1},
+                    "selected": ["==",["state","course"],1],
+                    "selectedBorderColor": "#78FBD5",
+                    "selectedColor": "#78FBD5",
+                    "selectedBackground": "#155752"
+                  },
+                  {
+                    "type": "button",
+                    "id": "route2",
+                    "text": ["+","03  双桅长桥\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],2]]],
+                    "action": "choose",
+                    "compact": true,
+                    "bold": true,
+                    "size": 13,
+                    "color": "#FFF9E7",
+                    "background": "#234758",
+                    "borderColor": "#315565",
+                    "radius": 9,
+                    "args": {"level":2},
+                    "selected": ["==",["state","course"],2],
+                    "selectedBorderColor": "#78FBD5",
+                    "selectedColor": "#78FBD5",
+                    "selectedBackground": "#155752"
+                  },
+                  {
+                    "type": "button",
+                    "id": "route3",
+                    "text": ["+","04  赤潮灯船\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],3]]],
+                    "action": "choose",
+                    "compact": true,
+                    "bold": true,
+                    "size": 13,
+                    "color": "#FFF9E7",
+                    "background": "#234758",
+                    "borderColor": "#315565",
+                    "radius": 9,
+                    "args": {"level":3},
+                    "selected": ["==",["state","course"],3],
+                    "selectedBorderColor": "#78FBD5",
+                    "selectedColor": "#78FBD5",
+                    "selectedBackground": "#155752"
+                  },
+                  {
+                    "type": "button",
+                    "id": "route4",
+                    "text": ["+","05  风眼双轨\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],4]]],
+                    "action": "choose",
+                    "compact": true,
+                    "bold": true,
+                    "size": 13,
+                    "color": "#FFF9E7",
+                    "background": "#234758",
+                    "borderColor": "#315565",
+                    "radius": 9,
+                    "args": {"level":4},
+                    "selected": ["==",["state","course"],4],
+                    "selectedBorderColor": "#78FBD5",
+                    "selectedColor": "#78FBD5",
+                    "selectedBackground": "#155752"
+                  },
+                  {
+                    "type": "button",
+                    "id": "route5",
+                    "text": ["+","06  灯塔守夜\n",["get",["list","···","★··","★★·","★★★"],["get",["state","best"],5]]],
+                    "action": "choose",
+                    "compact": true,
+                    "bold": true,
+                    "size": 13,
+                    "color": "#FFF9E7",
+                    "background": "#234758",
+                    "borderColor": "#315565",
+                    "radius": 9,
+                    "args": {"level":5},
+                    "selected": ["==",["state","course"],5],
+                    "selectedBorderColor": "#78FBD5",
+                    "selectedColor": "#78FBD5",
+                    "selectedBackground": "#155752"
+                  }
+                ],
+                "gap": 7,
+                "columns": 2,
+                "minWidth": 100,
+                "visible": ["==",["state","mode"],"ready"]
+              },
+              {
+                "type": "label",
+                "text": ["state","tip"],
+                "color": "#FFCD67",
+                "size": 14,
+                "visible": ["!",["==",["state","mode"],"ready"]],
+                "bold": true
+              },
+              {"type":"label","text":"跨过断桥，把航灯送到对岸。新手先按 X，不急着走。","color":"#FFF9E7","size":14},
+              {"type":"label","text":"绿环可挂索。左右控制摆速。虚线变绿时，保持方向按空格，就能飞到下一座码头。","color":"#BCD9DD","size":13},
+              {
+                "type": "label",
+                "text": "长跨可以按 X 放索，再按 X 接下一环。避开红雷。靠岸自动停稳，再按 X 出发。",
+                "color": "#BCD9DD",
+                "size": 13
+              },
+              {"type":"label","text":"到港、收全航灯、零失手各一星。练习不计星。","color":"#8FDCD7","size":12}
+            ],
+            "gap": 10
+          }
+        }
+      ],
+      "gap": 12,
+      "sideWidth": 268,
+      "breakpoint": 672
+    }
+  }
+}

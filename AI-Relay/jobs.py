@@ -15,9 +15,13 @@ HOME = Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'AI-Relay' / 'reports
 FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
-def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True):
+def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=None):
     env = dict(os.environ, FLUTTER_SUPPRESS_ANALYTICS='true', DART_SUPPRESS_ANALYTICS='true',
                NO_COLOR='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0')
+    if isolated:
+        for name in list(env):
+            if name.startswith(('ANTHROPIC_', 'CLAUDE_CODE_USE_', 'OPENAI_', 'CODEX_API_')):
+                env.pop(name)
     if cancel and cancel.is_set():
         raise RuntimeError('已取消')
     with subprocess.Popen(cmd, cwd=root, env=env, creationflags=FLAGS, stdin=subprocess.PIPE,
