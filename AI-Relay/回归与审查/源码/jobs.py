@@ -1,0 +1,161 @@
+"""Shared local process, Git snapshot and report storage."""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import time
+from datetime import datetime
+from pathlib import Path
+
+from relay_mask import mask
+
+from relay_platform import APP_HOME, WINDOWS, initial_project, stop_tree
+
+DEFAULT = initial_project() or Path.home()
+HOME = APP_HOME / 'reports'
+FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
+
+def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=None):
+    env = dict(os.environ, FLUTTER_SUPPRESS_ANALYTICS='true', DART_SUPPRESS_ANALYTICS='true',
+               NO_COLOR='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0')
+    if isolated:
+        # The parent override otherwise silently wins over an explicit per-job flag.
+        if isolated == 'claude' and '--effort' in cmd:
+            env.pop('CLAUDE_CODE_EFFORT_LEVEL', None)
+        for name in list(env):
+            if name.startswith(('ANTHROPIC_', 'CLAUDE_CODE_USE_', 'OPENAI_', 'CODEX_API_')):
+                env.pop(name)
+    if cancel and cancel.is_set():
+        raise RuntimeError('已取消')
+    with subprocess.Popen(cmd, cwd=root, env=env, creationflags=FLAGS, stdin=subprocess.PIPE,
+                          start_new_session=not WINDOWS,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p:
+        started = time.monotonic()
+        while True:
+            try:
+                out, err = p.communicate(stdin.encode() if stdin is not None else None, timeout=.6)
+                break
+            except subprocess.TimeoutExpired:
+                stdin = None
+                stopped = cancel and cancel.is_set()
+                if stopped or time.monotonic() - started > timeout:
+                    stop_tree(p)
+                    p.communicate()
+                    raise RuntimeError('已取消' if stopped else f'超时 {timeout}s')
+    text, error = (b.decode('utf-8', 'replace') for b in (out, err))
+    if check and p.returncode:
+        raise RuntimeError(f'{Path(cmd[0]).name} 退出 {p.returncode}  ' + mask(error or text)[-800:])
+    return p.returncode, text, error
+
+
+def cli(name):
+    if not WINDOWS:
+        native = shutil.which(name)
+        if native:
+            return [str(Path(native).absolute())]
+        raise RuntimeError('找不到可用命令 ' + name)
+    native = shutil.which(name + '.exe')
+    shim = shutil.which(name + '.cmd')
+    if shim and name in ('ocr', 'codex'):
+        if name=='ocr':
+            exe=Path(shim).parent/'node_modules/@alibaba-group/open-code-review/node_modules/@alibaba-group/ocr-win32-x64/bin/opencodereview.exe'
+            if exe.is_file():
+                return [str(exe)]
+        js = {'ocr': '@alibaba-group/open-code-review/bin/ocr.js',
+              'codex': '@openai/codex/bin/codex.js'}[name]
+        script = Path(shim).parent / 'node_modules' / js
+        if script.is_file() and shutil.which('node.exe'):
+            return [shutil.which('node.exe'), str(script)]
+    if native:
+        return [native]
+    raise RuntimeError('找不到可用命令 ' + name)
+
+
+def git(root, *args):
+    return run(root, ['git', '--no-pager', '-c', 'core.quotepath=false', '--literal-pathspecs', *args])[1]
+
+
+def repo(folder):
+    if not str(folder).strip() or not Path(folder).is_dir():
+        raise ValueError('请选择本地 Git 项目目录')
+    return Path(git(folder, 'rev-parse', '--show-toplevel').strip()).resolve()
+
+
+def local_file(root, name):
+    p = (root / name).resolve()
+    if not p.is_relative_to(root) or not p.is_file():
+        raise ValueError('路径不在项目内或文件不存在 ' + name)
+    return p
+
+
+def scan(root):
+    """Display-only Git metadata. Never authorize a review or a test with this."""
+    # One NUL-delimited status captures HEAD, branch, conflicts and both file lists.
+    # A repository's status display preferences must not hide a registered
+    # submodule's real changes from the explicitly selectable inventory.
+    state=git(root,'status','--porcelain=v2','--branch','--no-ahead-behind','--no-renames',
+              '--ignore-submodules=none','-uall','-z')
+    head,branch,files,new,links='','',[],[],set()
+    for record in state.split('\0'):
+        if record.startswith('# branch.oid '):
+            head=record[13:]
+        elif record.startswith('# branch.head '):
+            branch=record[14:]
+        elif record.startswith('u '):
+            raise ValueError('检测到未解决的合并冲突，请先解决冲突。')
+        elif record.startswith('1 '):
+            fields=record.split(' ',8)
+            files.append(fields[8])
+            if fields[2].startswith('S') or '160000' in fields[3:5]:
+                links.add(fields[8])
+        elif record.startswith('? '):
+            new.append(record[2:])
+    if not head or head=='(initial)' or not branch:
+        raise ValueError('仓库尚无可审查的提交')
+    if branch=='(detached)':
+        branch='HEAD'
+    return dict(head=head,branch=branch,files=sorted(set(files+new)),
+                untracked=sorted(new),gitlinks=sorted(links))
+
+
+def snapshot(root):
+    """Fresh content proof for preview, dispatch, regression and watch checks."""
+    state=scan(root)
+    head,branch,names=state['head'],state['branch'],state['files']
+    digest = hashlib.sha256((branch + '\0' + head).encode())
+    for name in names:
+        path = root / name
+        digest.update(name.encode() + b'\0')
+        if path.is_symlink() or not path.resolve().is_relative_to(root):
+            raise ValueError('不处理符号链接或仓库外路径 ' + name)
+        if path.is_file():
+            with path.open('rb') as f:
+                digest.update(hashlib.file_digest(f, 'sha256').digest())
+        else:
+            digest.update(b'missing-or-submodule')
+    return dict(state, fingerprint=digest.hexdigest())
+
+
+def history(root, branch, kind):
+    identity = str(root).casefold() if WINDOWS else str(root)
+    code = hashlib.sha256((identity + '\0' + branch).encode()).hexdigest()[:16]
+    return HOME / f'{root.name}-{code}' / kind
+
+
+def previous(folder):
+    for path in sorted(folder.glob('*/result.json'), reverse=True):
+        try:
+            yield json.loads(path.read_text(encoding='utf8'))
+        except (OSError, ValueError):
+            continue
+
+
+def save(folder, data, report):
+    out = folder / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    out.mkdir(parents=True, exist_ok=False)
+    data['time'] = datetime.now().isoformat(timespec='seconds')
+    (out / 'report.txt').write_text(report, encoding='utf-8-sig')
+    (out / 'result.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf8')
+    return out
