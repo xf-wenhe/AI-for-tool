@@ -991,7 +991,7 @@ class Window(QMainWindow):
         if self.page!=0:
             return '前往模型审查', '请先切换到模型审查页。'
         if not self.providers:
-            return '尚无可用工具', '请安装并配置至少一个审查工具，再点击右上角刷新。'
+            return '尚无可用工具', '点击「API Key 直连」即可添加线路，无需安装客户端。也可以安装并配置审查工具后刷新。'
         if self.plan and not any(self.plan['batches']):
             return '无可发补丁', '预览没有可发送的补丁。请查看排除原因，重新勾选或刷新后预览。'
         if not self.selections.get(self.scope_key()):
@@ -1035,7 +1035,7 @@ class Window(QMainWindow):
             if self.providers:
                 for item in current or default_reviewers(self.providers):self.add(item)
             else:
-                self.countText.setText('未检测到已配置工具')
+                self.countText.setText('未检测到已配置工具，可用 API Key 直连')
             self.read_project()
         self.task('正在查找已安装并配置的 AI 工具',load,ready,loading='读取工具…')
 

@@ -89,7 +89,7 @@
   }
 
   // Low-poly courier, facing local -Z. Geometry/materials stay resident.
-  function courier(T, scene, camera) {
+  function courier(T, scene, camera, opticalKey) {
     const shell = new T.Group(), body = new T.Group(), hands = new T.Group();
     shell.add(body); scene.add(shell); camera.add(hands);
     const cube = new T.BoxGeometry(1,1,1), materials = new Map();
@@ -139,13 +139,32 @@
       fist.rotation.set(.32,side*.2,0);
       return { leg, shin, arm, fore, fist, side };
     });
+    // A soft contact footprint. The key direction controls the fall of the
+    // shadow; a smaller ambient-only contact remains in overcast weather.
+    const shadowOpacity={value:.45};
     const shadow = new T.Mesh(new T.CircleGeometry(1,24),
-      new T.MeshBasicMaterial({color:0x070923,transparent:true,opacity:.55,depthWrite:false}));
+      new T.ShaderMaterial({
+        uniforms:{dark:{value:new T.Color(0x070b1b)},strength:shadowOpacity},
+        transparent:true,depthWrite:false,
+        vertexShader:`varying vec2 spot;void main(){spot=uv*2.-1.;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader:`varying vec2 spot;uniform vec3 dark;uniform float strength;
+          void main(){gl_FragColor=vec4(dark,strength*(1.-smoothstep(.23,1.,length(spot))));
+          #include <colorspace_fragment>
+          }`,
+      }));
     shadow.rotation.x = -Math.PI/2;
-    shadow.scale.set(.43,.31,1); scene.add(shadow);
+    scene.add(shadow);
     return function pose(p,yaw,phase,stride,third,hit,side,air,mounted=false) {
       shell.position.set(p.x,p.y,p.z); shell.rotation.y = yaw;
-      shadow.position.set(p.x,.043,p.z); shadow.material.opacity = .55/(1+p.y);
+      const key=opticalKey.position;
+      const run=Math.hypot(key.x,key.z)||1;
+      const contrast=T.MathUtils.smoothstep(opticalKey.intensity,.13,1.4);
+      const cast=Math.min(1.28,run/Math.max(1.3,key.y))*contrast;
+      shadow.position.set(p.x-key.x/run*.49*cast,.043,p.z-key.z/run*.49*cast);
+      shadow.rotation.z=Math.atan2(key.z,-key.x);
+      shadow.scale.set(.54+.62*cast,.42+Math.min(.24,p.y*.12),1);
+      shadowOpacity.value=(.39+.19*contrast)/(1+p.y);
       shadow.visible = !mounted;
       shell.visible = third && !mounted; hands.visible = !third && !mounted;
       const wave = Math.sin(phase) * stride;
@@ -180,11 +199,12 @@
     rim.position.set(-4,3,-6);
     scene.add(ambient,key,rim);
     const world = new window.CityWorld(scene,2077);
+    canvas.addEventListener('webglcontextrestored',()=>world.optics?.dropTarget());
     world.update(0,5,0,0);
     if (!scene.fog) scene.fog = new T.FogExp2(0x58669e,.009);
     const baseFog = scene.fog.color.clone();
     const nightFog = new T.Color(0x28355f);
-    const pose = courier(T,scene,camera);
+    const pose = courier(T,scene,camera,key);
     const player = spawn(), audio = new AudioBus(), keys = new Set();
     const ride = window.CityRide ? new window.CityRide(scene,camera,world,player,{
       notice:msg=>hud.notice(msg), sound:name=>audio.play(name),
@@ -258,7 +278,9 @@
     }
     function applySettings(opts = {}) {
       sensitivity = toRange(opts.sensitivity,.5,2,sensitivity);
-      if (['move','drag'].includes(opts.lookMode)) lookMode = opts.lookMode;
+      if (['move','drag','lock'].includes(opts.lookMode)) {
+        lookMode = opts.lookMode;
+      }
       if (typeof opts.invertY === 'boolean') invertY = opts.invertY;
       if (typeof opts.reducedEffects === 'boolean') reducedEffects = opts.reducedEffects;
       audio.volume = toRange(opts.volume,0,1,audio.volume);
@@ -304,20 +326,27 @@
       phase = stance = shake = punch = vy = regenAt = sinceSave = sinceHUD = 0;
       tired = false; accumulator = 0;
     }
+    // 'lock' is the saved v1 preference. It now means permission-free immersion.
+    // Only the play canvas hides its cursor; the browser and menus retain theirs.
+    function syncCursor() {
+      canvas.style.cursor = mode !== 'playing' ? '' : dragId !== null ? 'grabbing' :
+        lookMode === 'lock' ? 'none' : edgeTurn ? (edgeTurn < 0 ? 'w-resize' : 'e-resize') : '';
+    }
     function resetHover() {
-      if (edgeTurn && dragId === null) canvas.style.cursor = '';
       hoverId = null; pendingX = pendingY = edgeTurn = edgeTime = 0;
+      syncCursor();
     }
     function endLook() {
       resetHover();
       if (dragId === null) return;
       const id = dragId;
       dragId = null; touchDrag = false;
-      canvas.style.cursor = '';
+      syncCursor();
       // A cancelled pointer may have already been released by the browser.
       if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id);
     }
     function focusGame() {
+      syncCursor();
       if (mode === 'playing' && document.activeElement !== canvas) canvas.focus({preventScroll:true});
     }
     function begin(continuing, confirmedRestart = false) {
@@ -517,17 +546,18 @@
     canvas.addEventListener('pointerleave', resetHover);
     canvas.addEventListener('pointerdown', event => {
       if (mode !== 'playing' || dragId !== null || event.isPrimary === false) return;
-      resetHover();
       const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
       if (!touch && event.button === 0 && !(event.buttons & 2)) {
+        if (lookMode !== 'lock') resetHover();
         focusGame(); attack(); return;
       }
       if (!touch && (event.button !== 2 || (event.buttons & 1))) return;
+      resetHover();
       event.preventDefault(); focusGame();
       dragId = event.pointerId; touchDrag = touch;
       lastX = event.clientX; lastY = event.clientY;
       dragTravel = 0; dragStart = event.timeStamp;
-      canvas.style.cursor = 'grabbing';
+      syncCursor();
       try { canvas.setPointerCapture?.(dragId); }
       catch (_) { /* Document listeners handle uncaptured movement too. */ }
     });
@@ -545,11 +575,11 @@
         lastX = x; lastY = y;
         return;
       }
-      if (lookMode !== 'move' || event.pointerType !== 'mouse' || event.buttons ||
+      const freeMouse = !event.buttons || (lookMode === 'lock' && event.buttons === 1);
+      if (lookMode === 'drag' || event.pointerType !== 'mouse' || !freeMouse ||
           event.target !== canvas || hud.isOptionsOpen?.()) { resetHover(); return; }
       if (hoverId !== event.pointerId) {
         hoverId = event.pointerId; lastX = x; lastY = y;
-        return;
       }
       const scale = sensitivity*.0042;
       const dx = x-lastX, dy = y-lastY;
@@ -561,14 +591,12 @@
       const edge = clamp(innerWidth*.04,18,52);
       const side = x < edge ? -1 : x > innerWidth-edge ? 1 : 0;
       const depth = clamp(1 - Math.min(x,innerWidth-x)/edge,0,1);
-      if (side !== Math.sign(edgeTurn)) {
-        edgeTime = 0;
-        canvas.style.cursor = side ? (side < 0 ? 'w-resize' : 'e-resize') : '';
-      }
+      const oldSide = Math.sign(edgeTurn);
       edgeTurn = side*depth*depth*(3-2*depth);
+      if (oldSide !== Math.sign(edgeTurn)) { edgeTime = 0; syncCursor(); }
     });
     function finishLook(event) {
-      if (event.pointerId === hoverId) resetHover();
+      if (event.pointerId === hoverId && (event.type !== 'pointerup' || lookMode !== 'lock')) resetHover();
       if (event.pointerId !== dragId) return;
       const tap = touchDrag && event.type === 'pointerup' &&
         dragTravel < 7 && event.timeStamp-dragStart < 360;
@@ -578,7 +606,19 @@
     document.addEventListener('pointerup', finishLook);
     document.addEventListener('pointercancel', finishLook);
     canvas.addEventListener('lostpointercapture', finishLook);
-    window.addEventListener('blur', () => { clearInput(); pause(); });
+    // Only the bare backdrop resumes. Settings, photo, journal, and their
+    // backdrops keep ownership of their clicks, including rapid open/close.
+    document.addEventListener('pointerdown', event => {
+      if (lookMode !== 'lock' || event.button !== 0 || event.isPrimary === false) return;
+      if ((mode !== 'paused' && mode !== 'dialog') || photo?.active || hud.isOptionsOpen?.() || !canRender()) return;
+      if (event.target !== canvas && event.target !== document.getElementById('nd-screen')) return;
+      event.preventDefault();
+      if (mode === 'dialog') closeDialog(); else resume();
+    });
+    window.addEventListener('blur', () => {
+      if (mode === 'playing') pause();
+      else clearInput();
+    });
     window.addEventListener('pagehide', save);
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', () => {
@@ -737,14 +777,18 @@
       });
     }
     function illuminate() {
-      const sun = (mode === 'title' ? 19.75 : hours())*TAU/24;
-      const day = (1-Math.cos(sun))*.5;
-      key.position.set(8*Math.sin(sun),3+9*day,5);
-      key.intensity = 1.08 + 1.7*day;
-      ambient.intensity = 1.42 + 1.36*day;
-      const sky = world.sky?.material?.uniforms?.daylight;
-      if (sky) sky.value = day;
-      scene.fog.color.copy(baseFog).lerp(nightFog,(1-day)*.58);
+      const hour = mode === 'title' ? 19.75 : hours();
+      const sky = world.sky?.material?.uniforms;
+      if(world.optics) {
+        world.optics.setScene(hour,world.weather,sky,key,ambient,world.textureLight,rim);
+      } else {
+        const sun = hour*TAU/24, day = (1-Math.cos(sun))*.5;
+        key.position.set(8*Math.sin(sun),3+9*day,5);
+        key.intensity = 1.08 + 1.7*day;
+        ambient.intensity = 1.42 + 1.36*day;
+        if(sky)sky.daylight.value=day;
+      }
+      scene.fog.color.copy(baseFog).lerp(nightFog,(1-(sky?.daylight.value??.5))*.58);
     }
     let folded = false, openFor = 0;
     function view(dt) {
@@ -817,7 +861,7 @@
         time, district:district(), hasSave:!!currentSave(),
         chunkCount:world.chunks?.size || 0, blockX:Math.floor(player.x/96), blockZ:Math.floor(player.z/96),
         drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles,
-        attacks, dialogName, pointerLocked:false, dragging:dragId !== null,
+        attacks, dialogName, pointerLocked:document.pointerLockElement === canvas, dragging:dragId !== null,
         lookMode, invertY, reducedEffects, edgeTurn, motion:motion(),
         weather:world.weatherAt?.(player.x,player.z,time), ambience:audio.ambience?.signature || '',
         ride:ride?.state() || null, photo:photo?.state() || null,

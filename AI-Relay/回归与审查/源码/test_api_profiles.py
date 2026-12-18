@@ -207,6 +207,7 @@ class Contracts(unittest.TestCase):
         w.review_scopes=[(rows,set()),([],set())];w.reset_plan();w.selections[w.scope_key()].add(FILE);w.fill_tree(rows)
         w.buttons()
         self.assertTrue(w.api_key_btn.isEnabled());self.assertFalse(w.sendbtn.isEnabled())
+        self.assertIn('API Key',w.sendbtn.toolTip());self.assertIn('API Key',w.sendbtn.accessibleDescription())
         self.assertEqual(self.http.calls,[])
         def wait(fn):
             start=time.monotonic()

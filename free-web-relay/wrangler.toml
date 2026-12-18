@@ -1,0 +1,11 @@
+name = "free-web-relay"
+main = "src/worker.js"
+compatibility_date = "2026-12-15"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/proxy", "/proxy/*"]
+
+[observability.logs]
+enabled = true

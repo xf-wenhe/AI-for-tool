@@ -57,7 +57,7 @@
       // Fight animations and ordinary pedestrians are deliberately transient.
       return { ...this.story, job: this.job && { ...this.job }, found: [...this.found], civic:this.districts?.save() || this.civicFallback,
         spectrum:this.signals?.serialize() || this.spectrumFallback,
-        contracts:this.contracts?.save(), exhibits:this.exhibits?.save(), trials:this.trials?.save() };
+        contracts:this.contracts?.save(), exhibits:this.exhibits?.save(), trials:this.trials?.save(), rainwalk:this.rainwalk?.save(),workshop:this.rainwalk?.saveWorkshop() };
     }
     restore(data) {
       const d = data || {};
@@ -86,6 +86,7 @@
       this.districts=window.CityDistricts ? new window.CityDistricts(this,{actor,station},d.civic) : null;
       this.trials=window.CityTrials ? new window.CityTrials(this,{station},d.trials) : null;
       this.contracts=window.CityContracts ? new window.CityContracts(this,{station},d.contracts) : null;
+      this.rainwalk=window.CityRainwalk ? new window.CityRainwalk(this,{station},d.rainwalk,d.workshop) : null;
       this.exhibits=window.CityExhibits ? new window.CityExhibits(this,{station},d.exhibits) : null;
       this.duel = null;
       this.time = this.wait = this.combo = this.chain = this.hurt = this.alert = this.pop = 0;
@@ -138,6 +139,7 @@
         this.signals.stream(cx,cz);
       }
       if (this.contracts) objects.push(...this.contracts.objects);
+      if (this.rainwalk) objects.push(...this.rainwalk.objects);
       if (this.exhibits) objects.push(...this.exhibits.objects);
       if (this.trials) objects.push(...this.trials.objects);
       for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
@@ -218,6 +220,7 @@
       }
       if (a.role) { a.hold = 2; a.yaw = Math.atan2(this.p.x-a.x, this.p.z-a.z); }
       if (a.contract) return this.contracts.interact(a);
+      if (a.rainwalk) return this.rainwalk.interact(a);
       if (a.exhibit) return this.exhibits.interact(a);
       if (a.trial) return this.trials.interact(a);
       if (a.signal) return this.signals.interact(a);
@@ -533,7 +536,7 @@
         mission:this.duel ? '街头对练' : s.stage < 4 ? '回声协议' : this.job ? '声波快递' : '自由探索',
         objective:this.duel ? '面向' + this.duel.name + ' · 左键或 F 出拳' : obj[s.stage],
         stage:s.stage < 4 ? '0' + (s.stage+1) + ' / 04' : 'OPEN',
-        prompt:near ? (near.role ? '与' + near.name + '交谈' : near.type === 'cache' ? '拾取记忆碎片' : near.type==='pad' ? (civic?.valve?'试压':'查看')+near.name : near.contract || near.exhibit || near.trial ? '查看' + near.name : '接入' + near.name) : '',
+        prompt:near ? (near.role ? '与' + near.name + '交谈' : near.type === 'cache' ? '拾取记忆碎片' : near.type==='pad' ? (civic?.valve?'试压':'查看')+near.name : near.contract || near.exhibit || near.trial || near.rainwalk ? '查看' + near.name : '接入' + near.name) : '',
         target, mapPoints:points,
         hostile:enemy ? {name:enemy.name,hp:enemy.hp,maxHp:enemy.maxHp} : null,
         reputation:s.rep, rank:1 + Math.floor(s.rep/50),
@@ -542,6 +545,7 @@
         ...this.districts?.hud()
       };
       this.signals?.appendHUD(hud);
+      this.rainwalk?.appendHUD(hud);
       this.exhibits?.appendHUD(hud);
       this.contracts?.appendHUD(hud);
       return this.trials?.appendHUD(hud) || hud;
@@ -727,6 +731,7 @@
         if (dist(o,game.p) > 90 || game.found.has(o.id)) continue;
         const active=goal === o || (goal && goal.x===o.x && goal.z===o.z);
         if (o.contract) game.contracts.renderObject(this,o,active);
+        else if (o.rainwalk) game.rainwalk.renderObject(this,o);
         else if (o.exhibit) game.exhibits.renderObject(this,o,active);
         else if (o.trial) game.trials.renderObject(this,o,active);
         else if (o.type==='pad'||o.type==='recorder') this.districts.renderObject(this,o,active);

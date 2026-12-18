@@ -14,6 +14,10 @@ class ViewportTest(unittest.TestCase):
     def setUpClass(cls):
         cls.app=QApplication.instance() or QApplication([])
     def test_scrolling_zoom_selection_and_resize_keep_every_visible_mark(self):
+        from studio_theme import STYLE
+        prior=self.app.styleSheet()
+        self.addCleanup(self.app.setStyleSheet,prior)
+        self.app.setStyleSheet(STYLE)
         pane=_pane('diff',colors=('#ffeded','#ffceca','#942a2d'))
         pane.setAttribute(Qt.WA_DontShowOnScreen);pane.resize(410,343);pane.show()
         self.addCleanup(pane.close)

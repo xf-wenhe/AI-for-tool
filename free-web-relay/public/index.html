@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f0e8" />
+    <meta name="description" content="通过本地网页中继和已验证的公开 HTTPS 线路访问外部网页。" />
+    <title>远线 · 网页中继</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/route-status.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="远线首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+          <span>远线 <small>FIELD RELAY / 01</small></span>
+        </a>
+        <div class="top-meta">
+          <span class="clock" id="clock">UTC+08:00 · --:--:--</span>
+          <span class="status-pill" id="relay-status" role="status"><i></i><span>正在检查中继</span></span>
+        </div>
+      </header>
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span>01</span> PRIVATE WEB RELAY</p>
+            <h1 id="hero-title">把网页，<br /><em>送到远方。</em></h1>
+            <p class="intro" id="hero-intro">输入网址，通过网页中继打开网页。无需安装浏览器扩展。</p>
+            <div class="hero-foot"><span class="tick"></span><span>适用于普通网页访问</span><span class="foot-rule"></span><span>不转发设备流量</span></div>
+          </div>
+          <div class="route-art" aria-hidden="true">
+            <svg viewBox="0 0 500 340" role="presentation">
+              <defs>
+                <radialGradient id="glow"><stop offset="0" stop-color="#d7f26d" stop-opacity=".23"/><stop offset="1" stop-color="#d7f26d" stop-opacity="0"/></radialGradient>
+                <linearGradient id="route" x1="0" x2="1"><stop stop-color="#c2d655"/><stop offset="1" stop-color="#dc673b"/></linearGradient>
+              </defs>
+              <circle cx="257" cy="169" r="152" fill="url(#glow)"/>
+              <circle cx="257" cy="169" r="105" fill="none" stroke="#363c32" stroke-width="1"/>
+              <ellipse cx="257" cy="169" rx="48" ry="105" fill="none" stroke="#41463c" stroke-width="1"/>
+              <ellipse cx="257" cy="169" rx="89" ry="105" fill="none" stroke="#41463c" stroke-width="1"/>
+              <ellipse cx="257" cy="169" rx="105" ry="42" fill="none" stroke="#41463c" stroke-width="1"/>
+              <path d="M153 169h208M169 117h176M169 221h176" stroke="#41463c" stroke-width="1"/>
+              <path d="M184 211C229 116 287 111 331 142" fill="none" stroke="url(#route)" stroke-width="2" stroke-dasharray="5 7"/>
+              <circle cx="184" cy="211" r="5" fill="#d7f26d"/><circle cx="331" cy="142" r="5" fill="#e2784e"/>
+              <circle cx="184" cy="211" r="12" fill="none" stroke="#d7f26d" stroke-opacity=".4"/>
+              <circle cx="331" cy="142" r="12" fill="none" stroke="#e2784e" stroke-opacity=".4"/>
+              <text x="132" y="245" fill="#afb39e" font-size="10" letter-spacing="2">YOU</text>
+              <text x="340" y="135" fill="#afb39e" font-size="10" letter-spacing="2">WEB</text>
+            </svg>
+            <div class="art-label"><span>RELAY ROUTE</span><b id="route-mode-label">AUTO / RELAY</b></div>
+          </div>
+        </section>
+        <section class="connect-panel" aria-labelledby="connect-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow"><span>02</span> START A SESSION</p><h2 id="connect-title">接入网页</h2></div>
+            <span class="panel-index">RLY—001</span>
+          </div>
+          <form id="connect-form" method="post" autocomplete="on">
+            <label class="field-label" for="target-url">目标网址 <span>DESTINATION</span></label>
+            <div class="url-field">
+              <span class="url-prefix">↗</span>
+              <input id="target-url" name="url" type="text" inputmode="url" placeholder="https://example.com" value="https://example.com" required />
+              <button class="connect-button" type="submit" disabled><span>打开网页</span><b aria-hidden="true">↗</b></button>
+            </div>
+            <div class="form-lower" id="access-controls" hidden>
+              <label class="field-label key-label" for="access-key">中继口令 <span>ACCESS KEY</span></label>
+              <input id="access-key" name="access-key" type="password" autocomplete="current-password" placeholder="公网部署时设置的访问口令" aria-describedby="access-note" required />
+              <p class="field-note" id="access-note">此口令只用于 Cloudflare 公网部署。本地启动会自动建立会话，无需口令。</p>
+            </div>
+            <div class="form-message" id="form-message" role="status" aria-live="polite"></div>
+          </form>
+          <p class="session-note" id="local-session-note" hidden>本地会话已自动建立，无需填写口令。</p>
+          <section class="route-status" id="transport-status" data-state="checking" role="status" aria-live="polite" hidden>
+            <div class="route-status-head">
+              <span class="route-status-light" id="route-status-light" aria-hidden="true"></span>
+              <div class="route-status-copy">
+                <span class="route-status-label">PUBLIC EXIT / HEALTH</span>
+                <strong id="route-headline">正在检查公开线路</strong>
+                <p id="route-detail">正在从公开名单中检测 HTTPS 出口。</p>
+              </div>
+              <span class="route-live-tag" id="route-live-tag">LIVE</span>
+            </div>
+            <div class="route-metrics">
+              <div><span>出口地区</span><b id="route-country">—</b></div>
+              <div><span>探测延迟</span><b id="route-latency">—</b></div>
+              <div><span>可用线路</span><b id="route-available">0 条</b></div>
+              <div><span>已检测候选</span><b id="route-tested">0 条</b></div>
+            </div>
+            <p class="route-safety" id="transport-warning">公开代理由陌生运营者维护。请只访问公开网页，不要登录或提交敏感信息。</p>
+          </section>
+          <div class="exit-controls" id="exit-controls" hidden>
+            <label class="field-label" for="proxy-exit">选择出口 <span>VERIFIED PROXY POOL</span></label>
+            <div class="exit-picker">
+              <select id="proxy-exit" aria-describedby="exit-note">
+                <option value="auto">自动选择最快线路</option>
+              </select>
+              <button type="button" id="apply-exit">应用线路</button>
+              <button type="button" id="refresh-exits" class="route-refresh">重新检测</button>
+            </div>
+            <p class="field-note" id="exit-note">只显示已通过 HTTPS 检查的线路。手动选择会影响此服务的所有会话。</p>
+            <p class="exit-message" id="exit-message" role="status" aria-live="polite" hidden></p>
+          </div>
+          <div class="quick-links" aria-label="常用测试站点">
+            <span>快速填写</span>
+            <button type="button" data-url="https://example.com">Example</button>
+            <button type="button" data-url="https://www.wikipedia.org">Wikipedia</button>
+            <button type="button" data-url="https://github.com">GitHub</button>
+          </div>
+        </section>
+        <section class="viewer-panel" id="proxy-viewer" aria-label="代理网页" hidden>
+          <div class="viewer-heading">
+            <div><span class="viewer-dot"></span><span id="viewer-target">REMOTE PAGE</span></div>
+            <button type="button" id="close-viewer">关闭网页 ×</button>
+          </div>
+          <iframe id="proxy-frame" title="隔离的代理网页" sandbox="allow-forms allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>
+        </section>
+        <section class="notes" aria-label="线路说明">
+          <div class="note"><span class="note-mark">A</span><div><h3>网页请求中继</h3><p>只代理浏览器打开的网页和相关资源。</p></div></div>
+          <div class="note"><span class="note-mark">B</span><div><h3 id="exit-note-title">出口线路</h3><p id="exit-note-copy">可用地区、速度和线路寿命由公开代理决定。</p></div></div>
+          <div class="note"><span class="note-mark">C</span><div><h3>不是 VPN</h3><p>不代理系统应用、UDP、视频 DRM 或游戏流量。</p></div></div>
+        </section>
+      </main>
+      <footer><span>远线 FIELD RELAY</span><span>SELF-HOSTED · AUTHENTICATED · WEB ONLY</span><span>v1.0</span></footer>
+    </div>
+  </body>
+</html>

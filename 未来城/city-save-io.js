@@ -38,7 +38,7 @@
     type:v=>v==='delivery',name:v=>v==='交付声波样本'
   });
   const cache=v=>typeof v==='string'&&/^-?\d{1,6}:-?\d{1,6}\/[ab]$/.test(v);
-  const marker=v=>typeof v==='string'&&/^(?:echo|night|letters|survey|roof|relay|hub|shop|shard|rail|station|garden|dock|market|archive|lantern|radio(?::[0-3])?|contracts|trials)?$/.test(v);
+  const marker=v=>typeof v==='string'&&/^(?:echo|night|letters|survey|roof|relay|hub|shop|shard|rail|station|garden|dock|market|archive|lantern|radio(?::[0-3])?|contracts|trials|rainwalk)?$/.test(v);
   const civic=record({night:count(4)},{
     policy:count(3),permit:count(4),letters:count(4),visit:count(63),shelf:flag,
     valve:count(3),song:flag,recording:count(2),witness:count(10),rides:count(99999),track:marker
@@ -65,7 +65,9 @@
   const progress=record({stage:count(4),rep:stat},{
     path:count(2),ending:count(2),jobs:stat,wins:stat,echoes:stat,health:count(2),power:count(2),
     rescued:flag,job:maybe(job),found:v=>list(cache,128)(v)&&new Set(v).size===v.length,
-    civic,spectrum,contracts,exhibits,trials
+    civic,spectrum,contracts,exhibits,trials,
+    workshop:record({v:v1,lit:flag}),
+    rainwalk:r=>record({v:v1,step:integer(1,4),band:integer(-1,2),path:count(2)})(r)&&!!window.CityRainwalk?.valid(r)
   });
   const schema=record({version:v1,player,progress,time:num(0,1e10)},{
     yaw:num(-Math.PI*2,Math.PI*2),pitch:num(-1.15,1.2),firstPerson:flag,attacks:count(1e10)

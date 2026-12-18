@@ -22,9 +22,19 @@
 <body>
   <canvas id="game" tabindex="0" aria-label="霓城：失序 3D 游戏画面"></canvas>
   <div id="overlay"></div>
+  <!-- An ornamental field-guide seal: never intercepts a click, focus, photo or game input. -->
+  <aside class="nd-cityprint" aria-hidden="true" inert>
+    <svg viewBox="0 0 52 52" fill="none" aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="50" height="50" rx="1" fill="#efd4a0"/>
+      <circle cx="35.5" cy="14" r="5.5" fill="#bf5542"/>
+      <path d="M6 33h40M10 32l9-10 6 4 8-9 10 15M15 32l11-7 7 7M8 37q7-4 14 0t14 0 8-1M8 41q7-4 14 0t14 0 8-1" stroke="#183238" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <div><strong>霓城巡游手册</strong><span>NIGHT CITY FIELD NOTES</span></div>
+  </aside>
   <div id="boot" role="status">
-    <strong>霓城：失序</strong>
-    <small id="boot-message">正在载入第零区…</small>
+    <span class="nd-imprint" aria-hidden="true">NEON // DRIFT &nbsp;·&nbsp; CITY FIELD NOTES</span>
+    <strong class="nd-boot-title">霓城：失序</strong>
+    <small class="nd-boot-note" id="boot-message">正在载入第零区…</small>
     <noscript>本游戏需要启用 JavaScript。</noscript>
   </div>
   <script>
@@ -44,6 +54,7 @@
     })();
   </script>
   <script defer src="vendor/three.min.js"></script>
+  <script defer src="city-optics.js"></script>
   <script defer src="world.js"></script>
   <script defer src="signals.js"></script>
   <script defer src="districts.js"></script>
@@ -52,6 +63,7 @@
   <script defer src="city-trials.js"></script>
   <script defer src="city-street-life.js"></script>
   <script defer src="city-afterglow.js"></script>
+  <script defer src="city-rainwalk.js"></script>
   <script defer src="gameplay.js"></script>
   <script defer src="city-guidance.js"></script>
   <script defer src="ui.js"></script>

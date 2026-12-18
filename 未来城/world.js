@@ -280,6 +280,31 @@
         const tint=k?(rnd()>.5?'#88605a':'#775453'):(rnd()>.5?'#334061':'#374468');
         fill(x+1,y+1,k?126:62,k?14:62,tint);
       }
+      if(k&&host.CityOptics) {
+        const m=1024/31.66;
+        // Fine wet wood grain and a baked irradiance field from the 22 lamps
+        // over the two promenade eaves. No per-frame light or extra pass.
+        const grain=rng(72654);
+        for(let i=0;i<2450;i++) {
+          const x=grain()*1024,y=grain()*1024,len=3+grain()*34;
+          fill(x,y,Math.min(len,1024-x),.38+grain()*.79,i%3?'#ebbd9b12':'#17203423');
+        }
+        for(const side of [-1,1]){
+          const y=512+side*10.64*m, top=512+side*12.74*m;
+          const band=c.createLinearGradient(0,top-side*4.5*m,0,top+side*3.0*m);
+          band.addColorStop(0,'#11223b00');band.addColorStop(.61,'#13233851');
+          band.addColorStop(1,'#18263c8f');
+          c.fillStyle=band;c.fillRect(0,Math.min(top-side*4.5*m,top+side*3*m),1024,7.5*m);
+          for(let i=-5;i<=5;i++) {
+            const x=512+i*2.67*m, r=4.88*m, tint=i%2?'245,152,122':'113,238,202';
+            const lamp=c.createRadialGradient(x,y,0,x,y,r);
+            // E(r) ∝ h/(r²+h²)^(3/2), tapered continuously at the bake edge.
+            lamp.addColorStop(0,'rgba('+tint+',.132)');lamp.addColorStop(.45,'rgba('+tint+',.078)');
+            lamp.addColorStop(.78,'rgba('+tint+',.034)');lamp.addColorStop(1,'rgba('+tint+',0)');
+            c.fillStyle=lamp;c.fillRect(x-r,y-r,r*2,r*2);
+          }
+        }
+      }
       for(let j=0;j<4;j++){
         c.save();c.translate(512,512);c.rotate(j*Math.PI/2);
         for(const s of [-1,1]){
@@ -416,7 +441,8 @@
       const x=s*8.64,z=u*8.64;
       deck.solid(x,.046,z,9.43,.092,9.04,'#144c60');
       deck.box(x,.096,z,9.17,.032,8.78,'#146578');
-      plan.decals.push([x,.119,z,0,1,9.11,8.69,[1111,1118,277,261],'#ffffff',true]);
+      // Legacy standalone world tests/loaders still get the old water art.
+      if(!host.CityOptics)plan.decals.push([x,.119,z,0,1,9.11,8.69,[1111,1118,277,261],'#ffffff',true]);
       for(const sign of [-1,1]){
         for(const [h,w,col] of [[.17,.27,navy],[.87,.071,gold]]) {
           deck.box(x+sign*4.57,h,z,w,w,9.04,col);
@@ -428,8 +454,8 @@
         }
         deck.box(x,.21,z+sign*4.24,8.89,.082,.093,mint);
       }
-      // Fish-prints and lamps are reflected on the slightly uneven waterline.
-      for(let j=0;j<10;j++){
+      // Only the legacy loader uses painted reflections.
+      if(!host.CityOptics)for(let j=0;j<10;j++){
         const dx=Math.sin(j*18.42+s+u)*2.69;
         const width=.63+Math.sin(j*.85+s)*.34;
         deck.box(x+dx,.122,z-3.89+j*.84,width,.014,.054,j%2?'#91f7eb':'#369fa9');
@@ -472,7 +498,7 @@
   // Only the two inner courtyards have kinetic art. Pool the moving pieces in
   // one batch per site and skip updating them when the viewer is on another street.
   function kineticArt(world,group,x,z,station) {
-    const mesh=new T.InstancedMesh(world.cube,world.structure,station?22:40);
+    const mesh=new T.InstancedMesh(world.cube,world.structure,station?22:world.optics?16:40);
     mesh.position.set(x,0,z);mesh.frustumCulled=false;
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     const m=new T.Matrix4(),scale=new T.Vector3(),color=new T.Color();
@@ -517,7 +543,7 @@
             }
             mesh.setMatrixAt(4*q+j,m);
           }
-          for(let i=0;i<6;i++){
+          if(!world.optics)for(let i=0;i<6;i++){
             const f=clock*.53+i*1.63+q*4;
             m.makeScale(.73+.47*Math.sin(f),.018,.067);
             mesh.setMatrixAt(16+q*6+i,m.setPosition(x0+2.14*Math.cos(f),.132,z0-3.03+i*1.19));
@@ -850,7 +876,7 @@
   // Cheap world-axis extents reject almost all of these before a slab test.
   function cameraShapes(bars) {
     const shapes=[];
-    for(const [x,y,z,w,h,d,,roll,yaw] of bars) {
+    for(const [x,y,z,w,h,d,,roll=0,yaw=0] of bars) {
       const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(roll),b=Math.sin(roll);
       const width=(Math.abs(a)*w+Math.abs(b)*h)*.5;
       const ey=(Math.abs(b)*w+Math.abs(a)*h)*.5;
@@ -1088,17 +1114,34 @@
 
   // Batch an entire city block's panels into one indexed mesh; all 25 blocks share
   // the same atlas. Horizontal basis is screen-right as seen from the sidewalk.
+  // Material names come from finite authored palettes; never retain arbitrary input.
+  const blockTints=new Map();
+  function blockTint(key) {
+    let tint=blockTints.get(key);
+    if (!tint) {
+      tint=new T.Color(key);
+      if (blockTints.size<256) blockTints.set(key,tint);
+    }
+    return tint;
+  }
   class Panels {
     constructor() {this.p=[];this.uv=[];this.rgb=[];this.indices=[];}
     face(x,y,z,nx,nz,w,h,rect,color='#ffffff',horizontal=false) {
       const [u,v,a,b]=rect, start=this.p.length/3;
-      const col=new T.Color(color);
-      for (const [i,j] of [[0,0],[1,0],[1,1],[0,1]]) {
-        if(horizontal)this.p.push(x+w*(i-.5),y,z-h*(j-.5));
-        else this.p.push(x+nz*w*(i-.5),y+h*(j-.5),z-nx*w*(i-.5));
-        this.uv.push((u+2+(a-4)*i)/2048,1-(v+2+(b-4)*(1-j))/2048);
-        this.rgb.push(col.r,col.g,col.b);
+      const col=blockTint(color);
+      // Adjacent faces share a fixed vertex winding and UV order. Expand that
+      // quad directly instead of allocating four temporary corners per face.
+      const hh=h*.5,hw=w*.5;
+      if (horizontal) {
+        this.p.push(x-hw,y,z+hh, x+hw,y,z+hh, x+hw,y,z-hh, x-hw,y,z-hh);
+      } else {
+        const dx=nz*hw,dz=nx*hw;
+        this.p.push(x-dx,y-hh,z+dz, x+dx,y-hh,z-dz, x+dx,y+hh,z-dz, x-dx,y+hh,z+dz);
       }
+      const u0=(u+2)/2048,u1=(u+2+(a-4))/2048,v0=1-(v+2+(b-4))/2048,v1=1-(v+2)/2048;
+      this.uv.push(u0,v0,u1,v0,u1,v1,u0,v1);
+      const {r,g,b:blue}=col;
+      this.rgb.push(r,g,blue,r,g,blue,r,g,blue,r,g,blue);
       this.indices.push(start,start+1,start+2,start,start+2,start+3);
     }
     finish(parent,material) {
@@ -1230,10 +1273,22 @@
     let animate=null;
     for(const {x,z,plan,site} of model.fixtures) {
       if(plan.exhibition)animate=kineticArt(world,group,x,z,site.id==='observatory');
+      if(site.id==='canal')world.optics?.attach(group,x,z,world);
       const art=plan.exhibition?gallery:decals;
       for(const [a,b,c,...rest] of plan.bars)bars.push([x+a,b,z+c,...rest]);
       for(const [a,b,c,...rest] of plan.decals)art.face(x+a,b,z+c,...rest);
       for(const [a,b,c,...rest] of plan.glows)glow(x+a,b,z+c,...rest);
+    }
+    if(i===0&&j===0&&host.CityRainwalk){
+      const start=bars.length;
+      host.CityRainwalk.build(model,box);
+      group.userData.authoredVenue=true;
+      if(!world.rainwalkCamera)world.rainwalkCamera=cameraShapes(bars.slice(start));
+    }
+    if(i===-1&&j===-1&&host.CityRainwalk){
+      const start=bars.length;
+      host.CityRainwalk.buildWorkshop(model,box);
+      if(!world.workshopCamera)world.workshopCamera=cameraShapes(bars.slice(start));
     }
     if(i===1)elevatedLine(box,decals,glow,j);
     // Curb lanterns, benches, stair-step planters and charging cabinets.
@@ -1281,13 +1336,13 @@
       }
     }
     const body=new T.InstancedMesh(world.cube,world.structure,bars.length);
-    const matrix=new T.Matrix4(),v=new T.Vector3(),tint=new T.Color();
+    const matrix=new T.Matrix4(),v=new T.Vector3();
     const euler=new T.Euler(0,0,0,'YXZ');
     bars.forEach(([x,y,z,w,h,d,c,rot,turn],id)=>{
       if(turn)matrix.makeRotationFromEuler(euler.set(0,turn,rot,'YXZ'));
       else matrix.makeRotationZ(rot);
       body.setMatrixAt(id,matrix.scale(v.set(w,h,d)).setPosition(x,y,z));
-      body.setColorAt(id,tint.set(c));
+      body.setColorAt(id,blockTint(c));
     });
     group.add(body);
     panels.finish(group,world.glass);lights.finish(group,world.haze);
@@ -1320,6 +1375,8 @@
       const cover=site.id==='canal'?blend(dz,6.5,10.4):1;
       shelter=Math.min(shelter,1-cover*(1-blend(extent,11,18.5)));
     }
+    if(z>11&&z<85&&x>44&&x<52&&host.CityRainwalk)
+      shelter=Math.min(shelter,host.CityRainwalk.cover(x,z));
     const rain=blend(wet,.33,.87);
     const density=.01012+wet*.00127+rain*.00145;
     return {wet,rain,density,shelter,
@@ -1426,8 +1483,11 @@
 
   function skyDome() {
     const m=new T.ShaderMaterial({
-      uniforms:{daylight:{value:.28},rainfall:{value:0}},
-      side:T.BackSide,depthWrite:false,depthTest:false,toneMapped:false,
+      uniforms:{daylight:{value:.28},rainfall:{value:0},
+        sunDirection:{value:new T.Vector3(0,.73,-.68)},
+        moonDirection:{value:new T.Vector3(-.026,.356,-.935)},
+        celestial:{value:new T.Vector3(.12,.72,.3)}},
+      side:T.BackSide,depthWrite:false,depthTest:true,toneMapped:false,
       vertexShader:[
         'varying vec3 ray;',
         'void main(){ray=position;',
@@ -1436,31 +1496,39 @@
       ].join('\n'),
       fragmentShader:[
         'uniform float daylight; uniform float rainfall;',
+        'uniform vec3 sunDirection, moonDirection, celestial;',
         'varying vec3 ray;',
         'void main(){',
         ' vec3 d=normalize(ray); float y=max(0.,d.y);',
-        ' vec3 dusk=mix(vec3(.345,.4,.62),vec3(.82,.52,.7),smoothstep(0.,.13,y));',
-        ' vec3 sky=mix(dusk,vec3(.06,.088,.24),smoothstep(.08,.59,y));',
+        ' vec3 midnight=mix(vec3(.32,.36,.54),vec3(.093,.145,.285),smoothstep(0.,.61,y));',
+        ' vec3 blue=mix(vec3(.63,.68,.75),vec3(.20,.41,.70),smoothstep(.022,.65,y));',
+        ' vec3 sky=mix(midnight,blue,daylight);',
+        ' float sd=distance(d,sunDirection), md=distance(d,moonDirection);',
+        ' float dusk=celestial.z*exp(-sd*1.45)*exp(-y*5.)*(1.-rainfall*.61);',
+        ' sky+=vec3(.38,.19,.05)*dusk;',
         ' vec2 uv=d.xy/max(.02,abs(d.z));',
-        ' vec2 p=floor(uv*210.);',
-        ' float star=fract(sin(dot(p,vec2(42.052,9.14)))*5553.1);',
-        ' sky+=vec3(step(.997,star)*smoothstep(.18,.48,y)*(1.-smoothstep(.04,.31,length(fract(uv*210.)-.5))));',
-        ' float m=distance(d,normalize(vec3(-.026,.382,-1.)));',
-        ' sky+=vec3(.29,.14,.08)*exp(-m*8.);',
-        ' float disc=1.-smoothstep(.074,.075,m);',
-        ' sky=mix(sky,vec3(1.,.87,.66)+vec3(0.,.08,.18)*smoothstep(.18,.3,y),disc);',
-        ' float night=1.-smoothstep(.0,.28,daylight);',
-        ' float morning=smoothstep(.28,1.,daylight);',
-        ' vec3 noon=mix(vec3(.44,.55,.76),vec3(.12,.36,.69),smoothstep(.08,.64,y));',
-        ' sky=mix(sky,sky*vec3(.42,.6,.78),night*(1.-disc));',
-        ' sky=mix(sky,noon,morning*(1.-disc)*.78);',
-        ' vec3 cloud=mix(vec3(.34,.39,.57),vec3(.12,.2,.32),smoothstep(.02,.57,y));',
-        ' sky=mix(sky,cloud,rainfall*(.32+disc*.19));',
-        ' gl_FragColor=vec4(sky,1.);}'
+        ' float star=fract(sin(dot(floor(uv*210.),vec2(42.052,9.14)))*5553.1);',
+        ' sky+=vec3(.61,.73,.92)*step(.997,star)*smoothstep(.18,.55,y)',
+        '   *(1.-smoothstep(.04,.31,length(fract(uv*210.)-.5)))*(1.-daylight)*(1.-rainfall);',
+        ' float sunDisc=(1.-smoothstep(.011,.013,sd))*celestial.x;',
+        ' float moonDisc=(1.-smoothstep(.017,.019,md))*celestial.y;',
+        ' sky+=vec3(1.,.61,.32)*exp(-sd*10.)*.23*celestial.x;',
+        ' sky+=vec3(.27,.43,.65)*exp(-md*15.)*.20*celestial.y;',
+        ' sky=mix(sky,vec3(1.,.91,.73),sunDisc);',
+        ' sky=mix(sky,vec3(.82,.90,1.),moonDisc);',
+        ' vec3 cloud=mix(vec3(.43,.46,.58),vec3(.19,.27,.42),smoothstep(.02,.57,y));',
+        ' sky=mix(sky,cloud,rainfall*.37);',
+        // Convert our authored display-space palette to the renderer output
+        // space. The mirror texture is linear and must not receive encoded sky.
+        ' vec3 linear=mix(sky*.0773994,pow(max(vec3(0.),(sky+.055)/1.055),vec3(2.4)),step(vec3(.04045),sky));',
+        ' gl_FragColor=vec4(linear,1.);',
+        ' #include <colorspace_fragment>',
+        '}'
       ].join('\n')
     });
     const mesh=new T.Mesh(new T.SphereGeometry(1,24,16),m);
-    mesh.renderOrder=-1000;mesh.frustumCulled=false;return mesh;
+    // At depth 1, sky is behind all opaque geometry and before transparents.
+    mesh.renderOrder=1000;mesh.frustumCulled=false;return mesh;
   }
 
   function orbital() {
@@ -1624,6 +1692,26 @@
       this.cube=shadedUnit();
       this.asphalt=new T.MeshBasicMaterial({map:texture(1536,roadTexture)});
       this.structure=new T.MeshBasicMaterial({vertexColors:true});
+      this.optics=host.CityOptics?new host.CityOptics():null;
+      if(this.optics) {
+        // Evaluate one light term per vertex, not a full per-fragment lighting
+        // model on every facade. Lamp signs remain separate emissive art.
+        this.textureLight={direction:{value:new T.Vector3(0,1,0)},amount:{value:0}};
+        this.structure.onBeforeCompile=shader=>{
+          shader.uniforms.cityDirection=this.textureLight.direction;
+          shader.uniforms.cityDirect=this.textureLight.amount;
+          shader.vertexShader='uniform vec3 cityDirection; uniform float cityDirect;\n'+
+            shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+              vec3 cityNormal=normal;
+              #ifdef USE_INSTANCING
+                mat3 im=mat3(instanceMatrix);
+                cityNormal=im*(cityNormal/vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])));
+              #endif
+              cityNormal=normalize(mat3(modelMatrix)*cityNormal);
+              vColor.rgb*=1.+cityDirect*(dot(cityNormal,cityDirection)*.47+.09);
+            `);
+        };
+      }
       this.glass=new T.MeshBasicMaterial({map:texture(2048,signage),vertexColors:true});
       this.art=new T.MeshBasicMaterial({map:texture(2048,siteAtlas),vertexColors:true});
       this.haze=new T.MeshBasicMaterial({
@@ -1644,6 +1732,7 @@
       if(quality==='low'||quality==='medium'||quality==='high')this.effects.quality=quality;
       if(typeof reducedEffects==='boolean')this.effects.reducedEffects=reducedEffects;
       if(this.effects.reducedEffects)this.atmosphere.rain.visible=false;
+      if(this.effects.quality==='low')this.optics?.dropTarget();
     }
     weatherAt(x,z,time=this.time){return climate(x,z,time,this.seed);}
     districtAt(x,z){return CityWorld.districtAt(x,z,this.seed);}
@@ -1651,6 +1740,10 @@
     // A separate sight-line test: no change to player, rider or pathfinding
     // collision. Each venue spans at most ±17 m; a camera reaches <5 m.
     cameraLimit(x,y,z,dx,dy,dz,limit=1,pad=.18) {
+      if(this.workshopCamera&&x>-77&&x< -61&&z>-23&&z< -4)
+        limit=trimCamera(this.workshopCamera,x+GRID,y,z+GRID,dx,dy,dz,limit,pad);
+      if(this.rainwalkCamera&&x>19&&x<63&&z>6&&z<91)
+        limit=trimCamera(this.rainwalkCamera,x,y,z,dx,dy,dz,limit,pad);
       for(let k=0;k<VENUES.length&&limit>0;k++) {
         const site=VENUES[k],u=x-site.x,v=z-site.z;
         if(Math.abs(u)>23||Math.abs(v)>23)continue;
@@ -1681,14 +1774,41 @@
       if(chunk.animate)this.artists.delete(chunk.animate);
       this.chunks.delete(key);
     }
-    stream(i,j) {
-      for(const [key,chunk] of this.chunks) {
-        if(Math.abs(chunk.model.i-i)>RADIUS || Math.abs(chunk.model.j-j)>RADIUS)this.release(key,chunk);
+    // Only plain procedural street geometry may be reused, and only for an
+    // immediate adjacent return. Its WebGL buffers are still released on exit.
+    ordinaryBytes(chunk) {
+      if (chunk.animate||chunk.model.fixtures.length||chunk.group.userData.authoredVenue||chunk.group.userData.dynamicVenue) return 0;
+      let bytes=0;
+      for (const m of chunk.group.children) {
+        if (m.children.length) return 0;
+        if (m.geometry===this.tile && m.material===this.asphalt) continue;
+        if (m.isInstancedMesh && m.geometry===this.cube && m.material===this.structure) {
+          bytes+=m.instanceMatrix.array.byteLength+(m.instanceColor?.array.byteLength||0); continue;
+        }
+        if (!m.isMesh||!m.userData.localGeometry||
+            (m.material!==this.glass && m.material!==this.haze && m.material!==this.art)) return 0;
+        const g=m.geometry;
+        for (const a of Object.values(g.attributes)) bytes+=a.array.byteLength;
+        bytes+=g.index?.array.byteLength||0;
       }
+      return bytes;
+    }
+    stream(i,j) {
+      const adjacent=Math.abs(i-this.cx)+Math.abs(j-this.cz)===1;
+      const old=adjacent?this.returnStrip:null, strip=new Map(); let bytes=0;
+      for(const [key,chunk] of this.chunks) {
+        if(Math.abs(chunk.model.i-i)<=RADIUS && Math.abs(chunk.model.j-j)<=RADIUS) continue;
+        this.release(key,chunk);
+        if (adjacent && strip.size<5) {
+          const size=this.ordinaryBytes(chunk);
+          if (size && bytes+size<=512*1024) {strip.set(key,chunk);bytes+=size;}
+        }
+      }
+      this.returnStrip=strip;
       for(let a=i-RADIUS;a<=i+RADIUS;a++)for(let b=j-RADIUS;b<=j+RADIUS;b++){
         const key=a+':'+b;
         if(this.chunks.has(key))continue;
-        const chunk=streetBlock(a,b,this);this.chunks.set(key,chunk);
+        const chunk=old?.get(key)||streetBlock(a,b,this);this.chunks.set(key,chunk);
         this.scene.add(chunk.group);
         if(chunk.animate)this.artists.add(chunk.animate);
       }
@@ -1710,9 +1830,10 @@
       for(const animate of this.artists)animate(x,z,this.ambientTime,this.effects.reducedEffects);
     }
     dispose() {
+      this.returnStrip?.clear();
       for(const [key,chunk] of this.chunks)this.release(key,chunk);
       this.scene.remove(this.sky,this.ring.group,this.traffic.mesh,this.rail.mesh);
-      this.rail.mesh.dispose();this.atmosphere.dispose();
+      this.rail.mesh.dispose();this.atmosphere.dispose();this.optics?.dispose();
       this.sky.geometry.dispose();this.sky.material.dispose();
       this.traffic.mesh.dispose();
       const materials=new Set([this.asphalt,this.glass,this.haze,this.structure,this.art,this.exhibition]);

@@ -21,7 +21,7 @@
         if (Number.isFinite(source.volume)) safe.volume = clamp(source.volume, 0, 1);
         if (Number.isFinite(source.sensitivity)) safe.sensitivity = clamp(source.sensitivity, .5, 2);
         if (qualities.includes(source.quality)) safe.quality = source.quality;
-        if (source.lookMode === 'drag') safe.lookMode = 'drag';
+        if (['move','drag','lock'].includes(source.lookMode)) safe.lookMode = source.lookMode;
         if (typeof source.invertY === 'boolean') safe.invertY = source.invertY;
         if (typeof source.reducedEffects === 'boolean') safe.reducedEffects = source.reducedEffects;
       }
@@ -878,7 +878,9 @@
     lookHint() {
       return this.settings.lookMode === 'drag'
         ? '按住右键拖动或用方向键环视'
-        : '移动鼠标环视 · 靠近左右边缘连续转向';
+        : this.settings.lookMode === 'lock'
+          ? '直接移动鼠标环视 · 靠近左右边缘连续转向 · Esc 暂停'
+          : '移动鼠标环视 · 靠近左右边缘连续转向';
     }
 
     title(hasSave = false) {
@@ -1078,7 +1080,7 @@
 
     controls() {
       const controls = [
-        ['移动', 'WASD'], ['环视', this.settings.lookMode === 'drag' ? '右键拖动 / 方向键' : '移动鼠标 / 方向键'], ['冲刺', 'Shift'], ['跳跃', '空格'],
+        ['移动', 'WASD'], ['环视', this.settings.lookMode === 'drag' ? '右键拖动 / 方向键' : this.settings.lookMode === 'lock' ? '鼠标 / 边缘转向 / 方向键' : '移动鼠标 / 方向键'], ['冲刺', 'Shift'], ['跳跃', '空格'],
         ['交互', 'E'], ['近战', '左键 / F'], ['折叠车', 'B 展开或收车'], ['骑行', 'W 提速 / A D 转向 / 空格刹车'], ['倒车 / 加力', 'S / Shift'], ['视角', 'V'], ['选对话', '数字键'],
         ['城市手账', 'J / Tab'], ['切换手账页', '1–4'], ['快速存档', 'P'], ['静音', 'M'],
         ['暂停 / 返回', 'Esc'], ['选择', 'Enter'], ...(this.actions.photo ? [['城市摄影','K']] : [])
@@ -1088,7 +1090,9 @@
         '<div class="nd-guide-content" tabindex="0" aria-label="按键与操作提示"><div class="nd-guide">' + guide + '</div>' +
         '<p>' + (this.settings.lookMode === 'drag'
           ? '按住鼠标右键拖动环视。到达窗口边缘时，松开右键，把光标移回中间后再拖动。'
-          : '直接移动鼠标就能环视。靠近左右边缘可持续转向，移回中间停止。也可在设置中切换为按住右键拖动。') +
+          : this.settings.lookMode === 'lock'
+            ? '进入游戏后，画面内光标会隐藏，移动鼠标即可环视。靠近左右边缘并停留，可连续转过多圈；移回中间或移出画面即停止。不会锁住系统鼠标，也不需要授权。左键近战，Esc 暂停。'
+            : '直接移动鼠标就能环视。靠近左右边缘可持续转向，移回中间停止。也可在设置中切换为按住右键拖动。') +
         '</p><p>雷达上方为北。黄色实线沿街绕行，虚线只提示方位。黄菱形是目标，青色旗是计时站，红色三角是敌人。</p></div>');
       button(stack, '返回', () => this.closeExtra(), true).focus({ preventScroll: true });
     }
@@ -1122,7 +1126,7 @@
         input.addEventListener('input', () => { refresh(); change(name, Number(input.value)); });
       });
       const choices = {
-        lookMode: [['move', '移动鼠标'], ['drag', '右键拖动']],
+        lookMode: [['move', '移动鼠标'], ['drag', '右键拖动'], ['lock', '沉浸（免授权）']],
         invertY: [[false, '正常'], [true, '反转']],
         quality: qualities.map((value, index) => [value, ['低', '中', '高'][index]]),
         reducedEffects: [[false, '关'], [true, '开']]

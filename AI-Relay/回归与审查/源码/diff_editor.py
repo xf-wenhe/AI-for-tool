@@ -439,6 +439,8 @@ class _ComparePane(QPlainTextEdit):
 
 def _pane(name, readonly=True, colors=None):
     pane = _ComparePane(colors) if colors else QPlainTextEdit()
+    # Qt zoom uses point sizes: a pixel-only theme font otherwise zooms from -1 pt.
+    pane.setStyleSheet("QPlainTextEdit{font-size:9.75pt;}")
     pane.setAccessibleName(name)
     pane.setReadOnly(readonly)
     pane.setLineWrapMode(QPlainTextEdit.NoWrap)

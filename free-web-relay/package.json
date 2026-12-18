@@ -1,0 +1,20 @@
+{
+  "name": "free-web-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/local.mjs",
+    "check-proxies": "node scripts/local.mjs --check-proxies",
+    "deploy": "node node_modules/wrangler/bin/wrangler.js deploy",
+    "check": "node --check src/worker.js && node --check public/app.js && node --check scripts/proxy-pool.mjs && node --check scripts/local.mjs",
+    "test": "node scripts/proxy-pool-regression.mjs && node scripts/regression.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "^5.20261208.1",
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "undici": "^8.13.1"
+  }
+}
