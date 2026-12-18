@@ -28,3 +28,12 @@ Thumbs.db
 
 # WorkBuddy 项目数据
 .workbuddy/
+
+# Godot QA run artifacts
+/恐怖/tests/blindwell_shots_*/
+/恐怖/tests/fieldcase_shots_*/
+/恐怖/tests/environment_landmark_run_*/
+/恐怖/tests/*_gl.err
+/恐怖/tests/*_gl.out
+/恐怖/tests/*_gllive.err
+/恐怖/tests/*_gllive.out
