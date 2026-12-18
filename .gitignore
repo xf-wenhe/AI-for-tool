@@ -37,3 +37,7 @@ Thumbs.db
 /恐怖/tests/*_gl.out
 /恐怖/tests/*_gllive.err
 /恐怖/tests/*_gllive.out
+
+# Local archives and generated release metadata
+/tokyo-walk/provenance/
+/未来城/release-manifest.json
