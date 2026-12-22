@@ -1,3 +1,5 @@
+> 当前源码与 WorkBuddy 修复候选内的 23 个运行模块一致。最新版 ZIP、正式回退版和验收范围见上级 README。保留的独立打包自检不属于运行依赖。
+
 # AI Relay · 回归与审查（源码）
 
 双击 **启动回归与审查.cmd** 可直接打开，默认项目为 `D:\work\flutter\sunloginclient_biweekly`。也可在接力窗口点「回归与审查」，使用所选会话的历史目录。先核对目录。两项任务独立，回归不会触发模型调用。
@@ -55,4 +57,3 @@ OpenAI 官方线路使用 Codex CLI 的 ChatGPT 登录。Anthropic 官方线路�
 
 点「报告目录」打开本次结果。报告按目录和分支保存在 `%LOCALAPPDATA%\AI-Relay\reports`，包括 report.txt 和 result.json，可能含业务路径、诊断和模型反馈。保留历史即可持续跟踪。工具不存储完整发送补丁，模型服务和 CLI 仍按各自设置处理输入。移除程序时可另行清除报告。
 
-本地验收命令为 `python -B -E -s -m unittest -q test_relay test_routing test_review_cli test_studio`。使用真实 OCR 和模拟模型，不发送业务代码。

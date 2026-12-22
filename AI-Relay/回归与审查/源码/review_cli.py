@@ -1,12 +1,15 @@
 """WorkBuddy / Qoder: independent CLI sessions, stdin prompts and native sign-in."""
+import ctypes
 import json
 import os
 import re
 import shutil
 import shlex
+import stat
 import subprocess
+import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from jobs import run
 from providers import DEFAULT, MODEL
@@ -14,32 +17,156 @@ from relay_platform import APP_HOME, WINDOWS, MAC
 
 ROOT = APP_HOME
 PACKAGES = ROOT/'cli/node_modules'
+QODER_NATIVE = ROOT/'cli/managed/qoder-1.2.0/qodercli.exe'
 NAMES = {'qoder':'Qoder', 'workbuddy':'WorkBuddy', 'codebuddy':'CodeBuddy Code'}
+WORKBUDDY_MODELS_NOTE = ('未核验此 CLI 账号的型号。auto 由 WorkBuddy 分配；仅手输已确认可用的完整型号 ID。'
+                         '桌面型号与内置帮助示例不等同。')
+
+
+class WorkBuddyIncomplete(RuntimeError):
+    """A known WorkBuddy install location exists, but its CLI files are incomplete."""
+
+
+_WORKBUDDY_VERSION = re.compile(
+    r'v?([0-9]+(?:\.[0-9]+)*)(?:-([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*))?'
+    r'(?:\+([a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*))?', re.I)
+
+
+def _workbuddy_version_key(name):
+    version=_WORKBUDDY_VERSION.fullmatch(name)
+    if not version:
+        return None
+    core,prerelease,build=version.groups()
+    identifiers=() if prerelease is None else tuple(
+        (0,int(part)) if part.isdecimal() else (1,part.casefold()) for part in prerelease.split('.'))
+    return (tuple(map(int,core.split('.'))),prerelease is None,identifiers,
+            build is None,not name.lower().startswith('v'),name.casefold())
+
+
+def _workbuddy_drive_letter(value):
+    drive=PureWindowsPath(value).drive.removeprefix('\\\\?\\')
+    return drive if re.fullmatch(r'[A-Za-z]:',drive) else None
+
+
+def _workbuddy_local_override(value):
+    return not WINDOWS or _workbuddy_drive_letter(value) is not None
+
+
+def _workbuddy_drive_type(root):
+    # GetDriveTypeW asks Windows about the drive; it does not open the target file.
+    return ctypes.windll.kernel32.GetDriveTypeW(ctypes.c_wchar_p(root))
+
+
+def _workbuddy_path(path, *, directory=False):
+    if not path.is_absolute() or '..' in path.parts:
+        return False
+    if WINDOWS:
+        drive=_workbuddy_drive_letter(path)
+        try:
+            if drive is None or _workbuddy_drive_type(drive+'\\') != 3:  # DRIVE_FIXED
+                return False
+        except (OSError, AttributeError, ValueError):
+            return False
+    # Probe ancestors in order. A junction can otherwise redirect a later lstat/open.
+    try:
+        for current in (*reversed(path.parents),path):
+            info=current.lstat()
+            if (stat.S_ISLNK(info.st_mode)
+                    or getattr(info,'st_file_attributes',0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                return False
+            if current!=path or directory:
+                if not stat.S_ISDIR(info.st_mode):
+                    return False
+            elif not stat.S_ISREG(info.st_mode) or info.st_size<=0:
+                return False
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def _workbuddy_install_roots():
+    if MAC:
+        for base in (Path('/Applications'), Path.home() / 'Applications'):
+            app=base/'WorkBuddy.app'
+            if app.is_dir():
+                yield (app/'Contents/Resources/app.asar.unpacked/cli',)
+    elif WINDOWS:
+        for base in (Path('D:/软件/WorkBuddy'), APP_HOME.parent/'Programs/WorkBuddy'):
+            if _workbuddy_path(base,directory=True):
+                versions=base/'versions'
+                versioned=[]
+                if _workbuddy_path(versions,directory=True):
+                    for child in versions.glob('*'):
+                        key=_workbuddy_version_key(child.name)
+                        if key is not None and _workbuddy_path(child,directory=True):
+                            versioned.append((key,child))
+                versioned.sort(key=lambda item:item[0],reverse=True)
+                yield tuple(child/'resources/app.asar.unpacked/cli' for _,child in versioned)
+
+
+def _workbuddy_file(path):
+    if WINDOWS:
+        return _workbuddy_path(path)
+    try:
+        info=path.lstat()
+        return (stat.S_ISREG(info.st_mode) and info.st_size > 0
+                and not (getattr(info,'st_file_attributes',0) & stat.FILE_ATTRIBUTE_REPARSE_POINT))
+    except (OSError, ValueError):
+        return False
+
+
+def _workbuddy_full(root):
+    # Check the package tree before reading its product manifest.
+    if not _workbuddy_path(root,directory=True):
+        return None
+    # Windows checks each parent in _workbuddy_file; POSIX checks only the leaf there.
+    if not WINDOWS and any(not _workbuddy_path(root/sub,directory=True) for sub in ('dist','bin')):
+        return None
+    launcher=root/'bin/codebuddy'
+    metadata=root/'product.json'
+    if not all(_workbuddy_file(p) for p in (metadata,root/'dist/codebuddy.js',launcher)):
+        return None
+    product=_metadata(metadata)
+    if (isinstance(product,dict) and product.get('productName')=='WorkBuddy'
+            and product.get('dataFolderName')=='.workbuddy'):
+        return launcher
+    return None
 
 
 def workbuddy_cli():
     override = os.environ.get('AI_RELAY_WORKBUDDY_CLI')
     if override:
-        script = Path(override)
-        if script.is_absolute() and script.suffix == '.mjs' and script.is_file():
-            return script
-        raise RuntimeError('AI_RELAY_WORKBUDDY_CLI 必须指向已安装的 WorkBuddy .mjs 绝对路径。')
-    if MAC:
-        for base in (Path('/Applications'), Path.home() / 'Applications'):
-            script = base / 'WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/dist/codebuddy-lite-wb.mjs'
-            if script.is_file():
-                return script
+        if _workbuddy_local_override(override):
+            script = Path(override)
+            if script.is_absolute() and script.suffix == '.mjs':
+                valid=_workbuddy_path(script) if WINDOWS else script.is_file()
+                if valid:
+                    return script
+        raise RuntimeError('AI_RELAY_WORKBUDDY_CLI 必须指向已安装的 WorkBuddy 本机 .mjs 绝对路径。')
+    found=False
+    for roots in _workbuddy_install_roots():
+        found=True
+        for root in roots:
+            lite=root/'dist/codebuddy-lite-wb.mjs'
+            if _workbuddy_file(lite):
+                return lite  # Keep the existing non-interactive transport when both files are present.
+            launcher=_workbuddy_full(root)
+            if launcher:
+                return launcher
+    if found:
+        raise WorkBuddyIncomplete('已检测到 WorkBuddy 安装目录，但缺少可用 CLI 组件。')
     if not WINDOWS:
         raise RuntimeError('请设置 AI_RELAY_WORKBUDDY_CLI 指向 WorkBuddy 内置的 .mjs 文件。')
-    locations = [Path('D:/软件/WorkBuddy'), APP_HOME.parent/'Programs/WorkBuddy']
-    for base in locations:
-        paths = list(base.glob('versions/*/resources/app.asar.unpacked/cli/dist/codebuddy-lite-wb.mjs'))
-        if paths:
-            return max(paths,key=lambda x: tuple(map(int,re.findall(r'\d+',x.parents[4].name))))
     raise RuntimeError('未找到 WorkBuddy 内置审查 CLI，请检查安装目录。')
 
 
 def command(api):
+    if api=='qoder':
+        if QODER_NATIVE.is_file():
+            return [str(QODER_NATIVE)]
+        native=Path.home()/'.local/bin'/('qodercli.exe' if WINDOWS else 'qodercli')
+        if native.is_file():
+            return [str(native)]
     node = shutil.which('node.exe' if WINDOWS else 'node')
     if not node:
         raise RuntimeError('需要 Node.js')
@@ -56,8 +183,42 @@ def command(api):
     return [node,str(script)]
 
 
-def login(api):
-    args=command(api)
+def workbuddy_interactive(script=None):
+    """The desktop's lite/headless artifact does not have an interactive UI."""
+    script=script or workbuddy_cli()
+    return _workbuddy_full(script.parent.parent)
+
+
+def _workbuddy_login_args():
+    installed=command('workbuddy')
+    launcher=workbuddy_interactive(Path(installed[-1]))
+    if not launcher:
+        raise RuntimeError('此 WorkBuddy 内置 CLI 仅支持无界面运行，没有可交互的 CLI 登录；没有启动窗口。')
+    return [installed[0],str(launcher),'--tools','','--strict-mcp-config',
+            '--mcp-config','{"mcpServers":{}}','--setting-sources','user','--settings','{"disableAllHooks":true}']
+
+
+def _workbuddy_login_console():
+    if not (sys.stdin and sys.stdin.isatty() and sys.stdout and sys.stdout.isatty()):
+        return 3
+    print('WorkBuddy 独立 CLI   ·   输入 /login 后按厂商提示完成；/model list 查看型号。',flush=True)
+    try:
+        env={k:v for k,v in os.environ.items() if k.upper() not in
+             {'CODEBUDDY_FORCE_HEADLESS_BUNDLE','CODEBUDDY_FORCE_LITE_WB_BUNDLE','NODE_OPTIONS','NODE_PATH'}}
+        code=subprocess.call(_workbuddy_login_args(),cwd=Path.cwd(),env=env)
+    except (RuntimeError,OSError):
+        code=2
+    if code:
+        print('WorkBuddy CLI 终端启动或运行失败（退出码 '+str(code)+'）。已保留窗口以便查看。',flush=True)
+        try:
+            input('按 Enter 返回 AI Relay：')
+        except (EOFError,KeyboardInterrupt):
+            pass
+    return code
+
+
+def login(api, *, waitable=False):
+    args=_workbuddy_login_args() if api=='workbuddy' else command(api)
     if api=='qoder':
         args.append('login')
     # Interactive login belongs to the user. No access token is read by Relay.
@@ -66,7 +227,14 @@ def login(api):
     if not WINDOWS:
         # Display only. Never invoke a shell or launch an interactive login invisibly.
         return 'cd ' + shlex.quote(str(cwd)) + ' && ' + shlex.join(args)
-    subprocess.Popen(args,cwd=cwd,creationflags=subprocess.CREATE_NEW_CONSOLE)
+    if api=='workbuddy':
+        # The visible console runs a fixed local entry point, no shell or captured credential I/O.
+        exe=Path(sys.executable)
+        if exe.name.lower()=='pythonw.exe':
+            exe=exe.with_name('python.exe')
+        args=[str(exe),'-B','-E','-s','-X','utf8',str(Path(__file__).resolve()),'--workbuddy-login-console']
+    proc=subprocess.Popen(args,cwd=cwd,creationflags=subprocess.CREATE_NEW_CONSOLE)
+    return proc if waitable else None
 
 
 def qoder_status(cancel=None):
@@ -74,7 +242,8 @@ def qoder_status(cancel=None):
         code,out,_=run(work,command('qoder')+['status','-o','json'],timeout=25,check=False,cancel=cancel)
         if code:
             raise RuntimeError('Qoder 状态查询失败，请检查 CLI 登录。')
-        return json.loads(out).get('logged_in') is True
+        status=json.loads(out).get('logged_in')
+        return status if isinstance(status,bool) else None
 
 
 
@@ -152,7 +321,11 @@ def model_catalog(api):
         names=[key] if isinstance(key,str) and MODEL.fullmatch(key) else []
         # The documented effort map is not a per-account model listing.
         return {k:qoder_levels(k) for k in dict.fromkeys([*names,'auto'])}
-    if api not in ('workbuddy','codebuddy'):
+    if api=='workbuddy':
+        # The lite bundle's help/product/SDK compatibility lists are not an
+        # authenticated entitlement. Even with an empty profile they report old IDs.
+        return {'auto':(DEFAULT,)}
+    if api!='codebuddy':
         return {}
     try:
         product=_metadata(Path(command(api)[-1]).parent.parent/'product.json')
@@ -166,7 +339,7 @@ def model_catalog(api):
         if isinstance(ids,list):
             available={k:rows[k] for k in ids if isinstance(k,str) and k in rows}
     if not available:
-        available['auto' if api=='workbuddy' else 'default-model']=(DEFAULT,)
+        available['default-model']=(DEFAULT,)
     available.update(custom_models(api))
     return available
 
@@ -195,6 +368,8 @@ def _model_names(api,output):
 
 def cli_models(api,cancel=None):
     """Only invoked from the explicit model-list menu. Never part of dispatch."""
+    if api=='workbuddy':
+        return []  # --help and get_available_models can both return an offline seed.
     with tempfile.TemporaryDirectory(prefix='relay-catalog-') as work:
         args=['--list-models'] if api=='qoder' else ['--help']
         code,out,_=run(work,command(api)+args,timeout=35,check=False,cancel=cancel)
@@ -243,18 +418,51 @@ def _failure(title,code,data,out,err):
     )
     for pattern,message in options:
         if re.search(pattern,diagnostic,re.I):
+            if title=='WorkBuddy' and message.startswith('未登录'):
+                return 'WorkBuddy CLI 未登录或登录已失效。在该路线查明适用的 CLI 登录方式；不会借用桌面账号。'
             return f'{title} CLI {message}'
     if code:
         return f'{title} CLI 退出 {code}，未收到有效结果。请核对登录、模型与思考程度。'
     return f'{title} CLI 未返回有效的最终结果。'
 
 
+def receipt_state(data, *, inner=False):
+    """An absent marker is legacy-compatible; an explicit marker must be understood."""
+    states=[]
+    for key in ('status','subtype','type') if inner else ('status','subtype'):
+        if key in data:
+            value=data[key]
+            normalized=('_'.join(value.casefold().replace('-', ' ').replace('_', ' ').split())
+                        if isinstance(value, str) else None)
+            # A nested result kind denotes a valid receipt, but "result" does
+            # not by itself describe an accepted status or subtype.
+            if key=='type' and normalized=='result':
+                normalized='success'
+            states.append(normalized)
+    if any(state in ('cancelled','canceled') for state in states):
+        return 'cancelled'
+    if any(state in ('timeout','timed_out','timedout') for state in states):
+        return 'timeout'
+    if (any(state not in ('success','succeeded','completed','final') for state in states)
+            or ('success' in data and data['success'] is not True)
+            or data.get('is_error') or data.get('error') or data.get('errors')):
+        return 'failed'
+    return 'complete'
+
+
+def require_receipt_progress(state,title):
+    if state=='timeout':
+        raise TimeoutError(title+' CLI 本批回执标记为超时，未计入覆盖，未重发。')
+    if state=='cancelled':
+        raise RuntimeError('已取消')
+
+
 def decode(api,code,out,err):
     title=NAMES[api]
     data=_terminal(out)
-    subtype=data.get('subtype','')
-    if (code or not data or data.get('type')=='error' or data.get('is_error') or data.get('error') or data.get('errors')
-            or isinstance(subtype,str) and subtype.startswith(('error','failed','cancel'))):
+    state=receipt_state(data)
+    require_receipt_progress(state,title)
+    if code or not data or data.get('type')=='error' or state!='complete':
         raise RuntimeError(_failure(title,code,data,out,err))
     result=data.get('structured_output',data.get('result',data.get('text')))
     if 'reviewed' in data and 'findings' in data:
@@ -290,3 +498,7 @@ def call(route,payload,cancel=None,probe=False):
     if cancel and cancel.is_set():
         raise RuntimeError('已取消')
     return decode(api,rc,out,err)
+
+
+if __name__=='__main__' and sys.argv[1:]==['--workbuddy-login-console']:
+    raise SystemExit(_workbuddy_login_console())

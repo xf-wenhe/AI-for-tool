@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {surfaces,coat,curved} from 'city/civic-atlas';
+import {surfaces,civicOptics,coat,curved} from 'city/civic-atlas';
 import {exhibits} from 'city/civic-catalogue';
 import {measureTokyoDoor} from 'city/tokyo-buildings';
 // Authored solids, not imported scans. All surfaces except one sign atlas collapse
@@ -9,7 +9,31 @@ const stone=0xd2c5ad,white=0xe2e2d8,cream=0xede2c9,steel=0x788487,iron=0x303b40,
  copper=0x54796e,brick=0x914d3e,rust=0xb43824,ink=0x1c3036,paper=0xf1eacd;
 const pair=[-1,1],PI=Math.PI,TAU=2*PI,edge=new T.Vector3(0,1,0);
 const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.74});
-const glazed=new T.MeshStandardMaterial({vertexColors:true,roughness:.27,metalness:.24});
+const glazed=new T.MeshStandardMaterial({vertexColors:true,roughness:.30});
+for(const material of [matte,glazed]){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.civicOptics={value:civicOptics()};
+  shader.fragmentShader=('uniform sampler2D civicOptics;\n'+shader.fragmentShader)
+   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+     vec3 civic = texture2D(civicOptics,vMapUv).rgb;
+     roughnessFactor = clamp(civic.g, .17, .97);`)
+   .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+     metalnessFactor = civic.b;`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+     // Bump direct from the same packed sample, weighted by the projected
+     // metre footprint. No perturbed silhouette or far-distance crawling.
+     vec3 edgeX=dFdx(-vViewPosition);
+     vec3 edgeY=dFdy(-vViewPosition);
+     vec3 rx=cross(edgeY,normal),ry=cross(normal,edgeX);
+     float det=dot(edgeX,rx)*faceDirection;
+     float relief=(1.-smoothstep(.041,.19,max(length(edgeX),length(edgeY))))*.021;
+     vec2 heightDelta=vec2(dFdx(civic.r),dFdy(civic.r));
+     if(abs(det)>1e-11){
+       vec3 grad=sign(det)*relief*(heightDelta.x*rx+heightDelta.y*ry);
+       normal=normalize(abs(det)*normal-grad);
+     }`);
+ };
+}
 const base={
  box:new T.BoxGeometry(),round:new T.CylinderGeometry(1,1,1,20),
  oct:new T.CylinderGeometry(1,1,1,8),cap:new T.SphereGeometry(1,22,8,0,TAU,0,PI/2),

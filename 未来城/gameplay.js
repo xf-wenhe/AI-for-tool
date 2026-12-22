@@ -46,7 +46,12 @@
       this.restore(null);
     }
     reset() { this.restore(null); }
-    track(id) {
+    track(id,cancel=false) {
+      if (id==='harborlights') return this.harborlights?.track(!cancel) ?? false;
+      // A book row can be cancelled even while the waterway overlays it.
+      // Never clear a newer/different bookmark or the temporary waterway pin.
+      if (cancel) return this.districts?.d.track===id ? this.districts.track('') : false;
+      if (this.harborlights?.pin) this.harborlights.pin=false;
       if (id === 'contracts') return this.contracts?.track() ?? false;
       if (id === 'trials') return this.trials?.track() ?? false;
       if (this.signals?.owns(id)) return this.signals.track(id);
@@ -57,7 +62,7 @@
       // Fight animations and ordinary pedestrians are deliberately transient.
       return { ...this.story, job: this.job && { ...this.job }, found: [...this.found], civic:this.districts?.save() || this.civicFallback,
         spectrum:this.signals?.serialize() || this.spectrumFallback,
-        contracts:this.contracts?.save(), exhibits:this.exhibits?.save(), trials:this.trials?.save(), rainwalk:this.rainwalk?.save(),workshop:this.rainwalk?.saveWorkshop() };
+        contracts:this.contracts?.save(), exhibits:this.exhibits?.save(), trials:this.trials?.save(), rainwalk:this.rainwalk?.save(),workshop:this.rainwalk?.saveWorkshop(), nightarts:this.nightarts?.save(), harborlights:this.harborlights?.save(), dockright:this.dockRight?.save() };
     }
     restore(data) {
       const d = data || {};
@@ -87,6 +92,9 @@
       this.trials=window.CityTrials ? new window.CityTrials(this,{station},d.trials) : null;
       this.contracts=window.CityContracts ? new window.CityContracts(this,{station},d.contracts) : null;
       this.rainwalk=window.CityRainwalk ? new window.CityRainwalk(this,{station},d.rainwalk,d.workshop) : null;
+      this.harborlights=window.CityHarborLights ? new window.CityHarborLights(this,{station},d.harborlights) : null;
+      this.dockRight=window.CityDockRight ? new window.CityDockRight(this,{actor,station},d.dockright) : null;
+      this.nightarts=window.CityNightArts ? new window.CityNightArts(this,{station},d.nightarts) : null;
       this.exhibits=window.CityExhibits ? new window.CityExhibits(this,{station},d.exhibits) : null;
       this.duel = null;
       this.time = this.wait = this.combo = this.chain = this.hurt = this.alert = this.pop = 0;
@@ -99,6 +107,9 @@
     respawn() {
       this.p.heat = this.wait = this.hurt = this.combo = this.chain = this.alert = 0;
       this.duel = this.job = null;
+      this.nightarts?.stop();
+      this.harborlights?.cancel(true);
+      this.dockRight?.cancel();
       this.districts?.clearMotion();
       this.signals?.clear();
       this.trials?.clear();
@@ -140,6 +151,8 @@
       }
       if (this.contracts) objects.push(...this.contracts.objects);
       if (this.rainwalk) objects.push(...this.rainwalk.objects);
+      if (this.nightarts) objects.push(...this.nightarts.objects);
+      this.harborlights?.stream(cx,cz,objects);
       if (this.exhibits) objects.push(...this.exhibits.objects);
       if (this.trials) objects.push(...this.trials.objects);
       for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
@@ -184,7 +197,11 @@
     goal() {
       if (this.duel) return this.duel;
       if (this.job) return this.job;
-      const selected = this.signals?.priority() || this.trials?.goal() || this.contracts?.goal() || this.districts?.goal();
+      const civic=this.districts?.d;
+      const harbor=this.harborlights?.pin&&!civic?.valve&&!civic?.recording;
+      const selected = this.signals?.priority() || (harbor ?
+        (this.trials?.active && this.trials.goal()) || (this.contracts?.run && this.contracts.goal()) || this.harborlights.next() :
+        this.trials?.goal() || this.contracts?.goal() || this.districts?.goal());
       if (selected) return selected;
       switch (this.story.stage) {
         case 0: return this.fixer;
@@ -209,6 +226,7 @@
         for (const a of this.actors) consider(a);
         for (const o of this.objects) consider(o);
         this.signals?.interest(consider);
+        if(!near&&this.dockRight)consider(this.dockRight.desk);
       }
       return near;
     }
@@ -220,6 +238,9 @@
       }
       if (a.role) { a.hold = 2; a.yaw = Math.atan2(this.p.x-a.x, this.p.z-a.z); }
       if (a.contract) return this.contracts.interact(a);
+      if (a.harbor) return this.harborlights.interact(a);
+      if (a.dockRight) return this.dockRight.interact();
+      if (a.nightart) return this.nightarts.interact(a);
       if (a.rainwalk) return this.rainwalk.interact(a);
       if (a.exhibit) return this.exhibits.interact(a);
       if (a.trial) return this.trials.interact(a);
@@ -511,9 +532,12 @@
       this.districts?.update(dt);
       this.signals?.update(dt);
       this.trials?.update(dt);
+      if (dt>0 && this.nightarts?.run) this.nightarts.update();
+      if (dt>0 && this.harborlights?.run) this.harborlights.update(dt);
+      if (dt>0 && this.dockRight?.run) this.dockRight.update(dt);
       if (draw) this.art.draw(this);
     }
-    getHUD() {
+    getHUD(streetGuide=true) {
       const s = this.story, goal = this.goal(), near = this.focus();
       const points = [];
       let enemy = null;
@@ -536,7 +560,7 @@
         mission:this.duel ? '街头对练' : s.stage < 4 ? '回声协议' : this.job ? '声波快递' : '自由探索',
         objective:this.duel ? '面向' + this.duel.name + ' · 左键或 F 出拳' : obj[s.stage],
         stage:s.stage < 4 ? '0' + (s.stage+1) + ' / 04' : 'OPEN',
-        prompt:near ? (near.role ? '与' + near.name + '交谈' : near.type === 'cache' ? '拾取记忆碎片' : near.type==='pad' ? (civic?.valve?'试压':'查看')+near.name : near.contract || near.exhibit || near.trial || near.rainwalk ? '查看' + near.name : '接入' + near.name) : '',
+        prompt:near ? (near.role ? '与' + near.name + '交谈' : near.type === 'cache' ? '拾取记忆碎片' : near.type==='pad' ? (civic?.valve?'试压':'查看')+near.name : near.contract || near.exhibit || near.trial || near.rainwalk || near.nightart || near.harbor || near.dockRight ? '查看' + near.name : '接入' + near.name) : '',
         target, mapPoints:points,
         hostile:enemy ? {name:enemy.name,hp:enemy.hp,maxHp:enemy.maxHp} : null,
         reputation:s.rep, rank:1 + Math.floor(s.rep/50),
@@ -546,6 +570,9 @@
       };
       this.signals?.appendHUD(hud);
       this.rainwalk?.appendHUD(hud);
+      this.nightarts?.appendHUD(hud);
+      this.harborlights?.appendHUD(hud,streetGuide);
+      this.dockRight?.appendHUD(hud);
       this.exhibits?.appendHUD(hud);
       this.contracts?.appendHUD(hud);
       return this.trials?.appendHUD(hud) || hud;
@@ -727,10 +754,13 @@
       game.signals?.draw(this,goal);
       game.streetLife?.draw(this);
       game.trials?.draw(this);
+      game.dockRight?.draw(this,game.p);
       for (const o of game.objects) {
         if (dist(o,game.p) > 90 || game.found.has(o.id)) continue;
         const active=goal === o || (goal && goal.x===o.x && goal.z===o.z);
         if (o.contract) game.contracts.renderObject(this,o,active);
+        else if (o.harbor) game.harborlights.render(this,o);
+        else if (o.nightart) game.nightarts.render(this,o);
         else if (o.rainwalk) game.rainwalk.renderObject(this,o);
         else if (o.exhibit) game.exhibits.renderObject(this,o,active);
         else if (o.trial) game.trials.renderObject(this,o,active);

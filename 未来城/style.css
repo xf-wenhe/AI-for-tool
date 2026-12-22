@@ -535,3 +535,136 @@ dialog#nd-photo .title:before{transform:none;width:3px;background:var(--nd-chart
 dialog#nd-photo button:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--nd-aqua);background:#244244;border-color:#9cbbb0}
 dialog#nd-photo [data-action=save]:is(:hover,:focus-visible){background:#ffe5ad;color:var(--nd-navy)}
 
+
+/* Street notes: a quiet instrument panel. No new web fonts, images or continuous animations. */
+#nd-live #nd-calm{display:flex;align-items:center;gap:7px;color:#deeae1;font-size:.94em;letter-spacing:.04em}
+#nd-calm i{width:6px;height:6px;background:#aed4bd;border-radius:50%}
+#nd-live .nd-state:has(#nd-calm:not([hidden])){gap:2px;padding:5px 9px;border:1px solid #67827b}
+#nd-live .nd-state:has(#nd-calm:not([hidden])) .nd-readout{padding-top:3px;border-top:0;margin:0}
+#nd-screen .nd-stop{border-block:1px solid #59686070;margin-top:13px;padding:9px 0 10px;color:#1d3735;line-height:1.52}
+.nd-stop-place{font:600 12px/1.55 var(--nd-cn);letter-spacing:.045em;color:#335750}
+#overlay #nd-screen .nd-stop-next{margin:4px 0;font-size:14px;font-weight:600;line-height:1.55;overflow-wrap:anywhere}
+.nd-stop-vitals{font:12px/1.5 var(--nd-cn);color:#3a524d}
+.nd-stop :empty{display:none}
+#overlay #nd-prompt{display:flex;align-items:center;gap:9px;pointer-events:none;text-align:start;line-height:1.45;font-weight:600;background:#14292ef5;color:#f5f0e4;border:1px solid #8da296;border-inline-start:3px solid #d8bd89;border-radius:2px;padding:7px 12px}
+#overlay #nd-prompt .nd-key{min-width:24px;color:#17302e;background:#efd6a6;border:0;text-shadow:none}
+#nd-live .nd-touch-caption,#nd-live #nd-touch-pause,#nd-live #nd-touch-pad{display:none}
+@media (pointer:coarse){
+  #nd-live.nd-touch-ready{--pad-size:clamp(84px,23vmin,108px);--pad-inset:max(var(--g),env(safe-area-inset-left));--pad-bottom:max(var(--g),env(safe-area-inset-bottom))}
+  #nd-live.nd-touch-ready #nd-touch-pad{position:absolute;display:grid;place-items:center;isolation:isolate;left:var(--pad-inset);bottom:var(--pad-bottom);width:var(--pad-size);height:var(--pad-size);touch-action:none;user-select:none;pointer-events:auto;border-radius:50%;border:1px solid #d2e4d9b5;background:#0e2328cc}
+  #nd-touch-pad::before,#nd-touch-pad::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:#afc7bb87}
+  #nd-touch-pad::before{height:1px;width:76%}#nd-touch-pad::after{height:76%;width:1px}
+  #nd-touch-pad>i{width:33%;height:33%;border:1px solid #ecddb9;border-radius:50%;background:#344b4c;transform:translate(calc(84% * var(--nd-stick-x,0)),calc(84% * var(--nd-stick-y,0)));pointer-events:none}
+  #nd-touch-pad.nd-active{border-color:#ffe6b5}#nd-touch-pad.nd-active i{background:#d8bd89}
+  #nd-live.nd-touch-ready #nd-touch-pause{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:58px;min-height:44px;touch-action:manipulation;pointer-events:auto;color:#eee7d4;background:#10272bee;border:1px solid #91aa9f;border-radius:3px;font:600 13px/1 var(--nd-cn)}
+  #nd-touch-pause i{display:block;aspect-ratio:.85;height:13px;border-inline:3px solid #e3cf9d}
+  #nd-live.nd-touch-ready .nd-radar{bottom:calc(var(--pad-bottom) + var(--pad-size) + 7px)}
+  #nd-live.nd-touch-ready .nd-state .nd-readout span{display:none}
+  #nd-live.nd-touch-ready .nd-state .nd-readout{border:none}
+  #nd-live.nd-touch-ready #nd-prompt{pointer-events:auto;touch-action:manipulation;min-height:44px;max-width:min(84vw,530px)}
+  #nd-live.nd-touch-ready #nd-prompt .nd-key{display:none}
+  #nd-live.nd-touch-ready .nd-touch-caption{display:block;flex:none;padding:3px 6px;font-size:.91em;font-weight:600;background:#e8d1a5;color:#11292a;border-radius:2px}
+  #nd-live.nd-touch-ready #nd-hint{bottom:19%;top:auto;left:50%;width:max-content;max-width:80vw}
+}
+@media(pointer:coarse) and (max-height:500px) and (min-width:560px){
+  #nd-live.nd-touch-ready .nd-radar{bottom:var(--pad-bottom);left:calc(var(--pad-inset) + var(--pad-size) + 8px);--map:64px}
+  #nd-live.nd-touch-ready #nd-hint{top:53%;bottom:auto;max-width:46vw}
+}
+@media(max-height:550px) and (min-width:590px){
+  #nd-screen .nd-panel:has(.nd-stop){width:min(435px,75vw)}
+  #nd-screen .nd-panel:has(.nd-stop) .nd-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  #nd-screen .nd-panel:has(.nd-stop) .nd-btn.primary{grid-column:1/-1}
+}
+@media(forced-colors:active){
+  #nd-touch-pad i,#nd-calm i{forced-color-adjust:auto;border:2px solid ButtonText}
+}
+/* A street sign should fit its message: leave storefronts visible on short tasks. */
+#nd-live .nd-task{width:max-content;min-width:min(13.5rem,46vw);max-width:min(420px,48vw)}
+#nd-live .nd-task-head{min-width:0}
+#nd-objective,#nd-mission,#nd-distance{min-width:0;overflow-wrap:anywhere}
+#nd-stage,#nd-timer{flex-shrink:0}
+@media(max-width:550px){
+  #nd-live .nd-task{max-width:60vw;min-width:min(11rem,46vw)}
+}
+
+/* Settings is already interactive on open; keep the underlying title from showing through. */
+#nd-extra .nd-slab:has([data-mode="lookMode"]){animation:none}
+
+/* Keep the existing close action above the fold on short screens. At extreme
+   zoom/height the regular modal scroll is safer than squeezing the list out. */
+@media (min-height:200px) and (max-height:450px){
+  #nd-extra:has(> .nd-slab > .nd-settings-fields){
+    padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));
+  }
+  #nd-extra .nd-slab:has(> .nd-settings-fields){
+    display:flex;flex-direction:column;
+    max-height:calc(100vh - 16px);
+    max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+    padding:10px clamp(11px,2.75vw,23px);
+  }
+  #nd-extra .nd-slab:has(> .nd-settings-fields)>:not(.nd-settings-fields){flex:none}
+  #nd-extra .nd-slab:has(> .nd-settings-fields)>h2{
+    font-size:clamp(19px,5.2vh,23px);line-height:1.2;margin-top:4px!important;margin-bottom:5px;
+  }
+  #nd-extra .nd-settings-fields{
+    min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+    padding:5px 7px 5px 5px;scroll-padding-block:5px;
+  }
+  #nd-extra .nd-settings-fields :focus-visible{outline-offset:2px}
+  #nd-extra .nd-slab>.nd-settings-fields+.nd-stack{margin-top:8px}
+  #overlay #nd-extra .nd-settings-fields+.nd-stack .nd-btn{min-height:44px}
+}
+@media (min-height:200px) and (max-height:450px) and (pointer:coarse){
+  #overlay #nd-extra .nd-settings-fields input[type=range],#overlay #nd-extra .nd-settings-fields .nd-choices button{min-height:44px}
+}
+
+
+/* A bound touch camera control replaces its existing caption; no extra row. */
+#nd-live #nd-touch-view{display:none}
+@media (pointer:coarse){
+  #nd-live.nd-touch-ready.nd-touch-camera-ready #nd-view{display:none}
+  #nd-live.nd-touch-ready.nd-touch-camera-ready #nd-touch-view{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:44px;min-height:44px;max-width:100%;padding-inline:8px;
+    pointer-events:auto;touch-action:manipulation;white-space:nowrap;
+    color:#f5eee0;background:#203b3c;border:1px solid #a0b7ad;border-radius:3px;
+    font:600 12px/1.35 var(--nd-cn);text-shadow:none;
+  }
+  #nd-live.nd-touch-ready.nd-touch-camera-ready .nd-state{
+    right:max(var(--g),env(safe-area-inset-right));
+    bottom:max(var(--g),env(safe-area-inset-bottom));
+  }
+}
+
+
+/* A short transit notice for tab/window interruption; leave the city visible. */
+#nd-screen.nd-focus-pause{
+  display:grid;align-content:end;justify-items:start;padding:clamp(10px,3vw,32px);
+  background:linear-gradient(0deg,#07181b9c,transparent min(25vh,145px));overscroll-behavior:contain
+}
+#nd-screen .nd-reentry{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 22px;max-width:100%;
+  color:#f6f1de;background:#11282a;border:1px solid #8faa98;border-left:3px solid #ffc877;
+  padding:10px 12px 10px 16px;box-shadow:0 4px 16px #06171963
+}
+#nd-screen .nd-reentry .nd-kicker{color:#cfe1ce;font-size:10px;letter-spacing:.15em;margin-bottom:6px}
+#nd-screen .nd-reentry .nd-kicker .nd-bars{display:none}
+#nd-screen .nd-reentry h2{color:#fbf4dd;font:700 clamp(16px,2.4vw,21px)/1.25 var(--nd-serif,var(--nd-cn))}
+#nd-screen .nd-reentry-place{max-width:17em;margin-top:3px;color:#bbd4c7;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nd-reentry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#overlay #nd-screen .nd-reentry .nd-btn{
+  min-height:44px;padding:0 10px;justify-content:center;border:1px solid #adc1ab;background:#1d3839;
+  color:#f7f4e4;font-size:13px;letter-spacing:0;white-space:nowrap;clip-path:none;box-shadow:none;transform:none;transition:none
+}
+#overlay #nd-screen .nd-reentry .nd-btn.primary{background:#ffc877;color:#202a25;border-color:#ffc877}
+#overlay #nd-screen .nd-reentry .nd-btn:hover{filter:brightness(1.12)}
+#overlay #nd-screen .nd-reentry .nd-btn:focus-visible{outline:2px solid #fff2bf;outline-offset:2px}
+#nd-screen .nd-reentry .nd-btn:before,#nd-screen .nd-reentry .nd-go{display:none}
+@media(max-width:450px){
+  #nd-screen .nd-reentry{grid-template-columns:1fr;width:min(100%,320px);gap:10px;padding:10px 12px}
+}
+
+/* Keep the next local direction distinct from the distance to the destination. */
+#nd-route .nd-route-copy{display:grid;gap:1px;min-width:0;line-height:1.35}
+#nd-route-cue{font-family:var(--nd-cn),sans-serif;color:#f3dfb7;font-weight:650;overflow-wrap:anywhere}
+#nd-route #nd-distance{min-width:0;overflow-wrap:anywhere}

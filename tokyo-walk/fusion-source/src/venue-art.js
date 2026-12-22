@@ -35,6 +35,79 @@ const getLabel=(title,sub)=>{
 };
 const matCache=new Map();
 const mat=(color,r=.71)=>{const k=color+':'+r;if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial({color,roughness:r}));return matCache.get(k);};
+let spillMaterial,poolSpillMaterial;
+const spillFloorY=.033;
+// Actual continuous opaque bed in poolFittings (walnut support beneath the cloth).
+const poolBed={top:.814+.111/2,halfW:3.009/2,halfD:1.706/2};
+const poolLamp={span:2,depth:.22,height:.126};
+// A small offline approximation of the actual nearby emissive fixtures on
+// the venue floor. One room mesh, no global point-light/shadow pass, no glow
+// through walls or over a game HUD. The stored game layouts are untouched.
+function localSpill(root,spots,poolSources){
+ if(!spillMaterial){
+  spillMaterial=new THREE.ShaderMaterial({
+   transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   uniforms:{blockPoolBed:{value:false}},
+   vertexShader:`
+     varying vec2 uvSpot;varying vec3 colorSpot;attribute vec3 hue;
+     attribute vec4 bedRay;varying vec4 poolOcclusion;
+     void main(){uvSpot=uv;colorSpot=hue;poolOcclusion=bedRay;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+   `,
+   fragmentShader:`
+     varying vec2 uvSpot;varying vec3 colorSpot;varying vec4 poolOcclusion;
+     uniform bool blockPoolBed;
+     void main(){
+       vec2 p=uvSpot-.5;
+       float falloff=pow(1.-smoothstep(.06,.495,length(p)),1.72);
+       if(blockPoolBed){
+         vec2 h=poolOcclusion.zw, slit=poolOcclusion.xy;
+         vec2 bed=vec2(${poolBed.halfW},${poolBed.halfD});
+         vec2 blocked=max(vec2(0.),min(slit+h,bed)-max(slit-h,-bed));
+         float coverage=clamp((blocked.x*blocked.y)/(4.*h.x*h.y),0.,1.);
+         gl_FragColor=vec4(colorSpot,.18*falloff*(1.-.62*coverage));
+       }else{
+         gl_FragColor=vec4(colorSpot,.18*falloff);
+       }
+       #include <tonemapping_fragment>
+       #include <colorspace_fragment>
+     }
+   `
+  });
+  // The arcade never evaluates the mask. Supply a finite constant attribute
+  // for the shared program, without allocating another arcade vertex buffer.
+  spillMaterial.defaultAttributeValues.bedRay=[0,0,1,1];
+ }
+ if(poolSources&&!poolSpillMaterial){
+  // Clone the uniforms, not a second GLSL program. The renderer may reuse the
+  // same compiled program when the two venues use the same renderer settings.
+  poolSpillMaterial=spillMaterial.clone();
+  poolSpillMaterial.uniforms.blockPoolBed.value=true;
+ }
+ const p=[],u=[],rgb=[],ix=[],color=new THREE.Color(),bedRays=poolSources?[]:null;
+ for(const [n,[x,z,w,d,value,gain]] of spots.entries()){
+  const source=poolSources?.[n];
+  const lampBottom=source?source[1]-poolLamp.height*.5:0;
+  const t=source?(lampBottom-poolBed.top)/(lampBottom-spillFloorY):0;
+  color.set(value).multiplyScalar(gain);
+  const i=p.length/3;
+  for(const [a,b] of [[0,0],[0,1],[1,0],[1,1]]){
+   const px=x+(a-.5)*w,pz=z+(b-.5)*d;
+   p.push(px,spillFloorY,pz);u.push(a,b);
+   rgb.push(color.r,color.g,color.b);
+   if(source)bedRays.push((px-source[0])*t,(pz-source[2])*t,
+     poolLamp.span*.5*(1-t),poolLamp.depth*.5*(1-t));
+  }
+  ix.push(i,i+1,i+2,i+2,i+1,i+3);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));
+ geo.setAttribute('hue',new THREE.Float32BufferAttribute(rgb,3));
+ geo.setIndex(ix);
+ if(bedRays)geo.setAttribute('bedRay',new THREE.Float32BufferAttribute(bedRays,4));
+ const mesh=new THREE.Mesh(geo,poolSources?poolSpillMaterial:spillMaterial);mesh.userData.ownedGeometry=true;mesh.userData.dynamic=true;
+ mesh.name='venue-local-screen-and-ceiling-spill';root.add(mesh);
+}
 export function venueInterior({id,box,cyl,solid,root,zones,W,D,floor,split}){
  const socket=root.userData.venueConsoles=[];
  const band=id==='arcade'?colors.navy:colors.teal;
@@ -55,6 +128,8 @@ export function venueInterior({id,box,cyl,solid,root,zones,W,D,floor,split}){
   return;
  }
  if(id==='arcade'){
+  const fixtureHues=[0x5c978a,0x648ba8,0x94ba9c,0xb17d54,0x88678b];
+  localSpill(root,fixtureHues.map((hue,i)=>[(i-2)*2.11,playZ+.21,1.61,2.05,hue,i===2?1.4:1]));
   for(let i=-2;i<=2;i++){
    const x=i*2.11,z=playZ-1.18,c=[0x44596b,0x416c6a,0x95543e,0x46645a,0x5b536c][i+2];
    box(x,.873,z,1.27,1.75,.83,colors.dark);
@@ -82,10 +157,14 @@ export function venueInterior({id,box,cyl,solid,root,zones,W,D,floor,split}){
    }
   }
  }else{
+  const lampAt=(i,row)=>[i*4.5,(!i&&!row)?2.89:2.371,playZ-.6-row*4.4];
+  localSpill(root,[[-4.50,playZ-.42,3.40,2.85,0xd9ac68,1.04],
+    [0,playZ-.41,3.70,3.25,0xe0c184,1.12],[4.50,playZ-.42,3.40,2.85,0xd9ac68,1.04]],
+    [-1,0,1].map(i=>lampAt(i,0)));
   poolFittings({box,cyl,root,playZ});
   for(let i=-1;i<=1;i++)for(let row=0;row<2;row++){
-   const x=i*4.5,z=playZ-.6-row*4.4;
-   box(x,(!i&&!row)?2.89:2.371,z,2.0,.126,.22,colors.edge,'lit');
+   const [x,y,z]=lampAt(i,row);
+   box(x,y,z,poolLamp.span,poolLamp.height,poolLamp.depth,colors.edge,'lit');
    if(i||row){
    box(x-.58,.972,z+.085,.92,.025,.026,0xbe996f,'matte',0,.15);
    for(let j=0;j<5;j++)cyl(x+.68+j*.106,.967,z+(j%2===0?.04:-.04),.071,.072,.071,[0xe0b962,0x826b66,0x385f8a,0xe1eccf,0xac6256][j]);

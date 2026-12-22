@@ -23,7 +23,7 @@ NAME = "AI-Relay-Review"
 # Flat module allowlist. Neither user home nor runtime data trees are walked.
 MODULES = frozenset("""
 studio studio_theme relay_mask relay_performance relay_platform
-providers api_profiles api_profiles_ui client_models client_review desktop_send review_cli
+providers api_profiles api_profiles_ui client_models client_review desktop_send review_cli cli_setup
 jobs regression review_scope change_browser diff_editor readable_text reviews routing_ui review_policy review_results
 """.split())
 EXTERNAL = frozenset("""

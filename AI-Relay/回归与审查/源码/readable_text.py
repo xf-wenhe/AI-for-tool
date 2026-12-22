@@ -73,8 +73,9 @@ def pages(text):
 
 class ReadingPane(QWidget):
     """Plain text only, with explicit full-copy and cross-page literal search."""
-    def __init__(self, title, editor=None):
+    def __init__(self, title, editor=None, *, copy_label='复制原文'):
         super().__init__()
+        self.copy_label = copy_label
         self.source = ''
         self.offsets = [0]
         self.page = 0
@@ -114,7 +115,7 @@ class ReadingPane(QWidget):
         row.addWidget(self.query, 2)
         self.previous = btn('', lambda: self.find(True), 'up', 'flat', '上一处 (Shift+Enter)')
         self.next = btn('', self.find, 'down', 'flat', '下一处 (Enter)')
-        self.copy = btn('复制原文', self.copy_all, 'copy', 'accent', '复制完整原文，含所有分段')
+        self.copy = btn(self.copy_label, self.copy_all, 'copy', 'accent', '复制当前视图的全部内容，含所有分段')
         for w in (self.previous, self.next, self.copy):
             row.addWidget(w)
         for w in (self.back, self.forward, self.previous, self.next, self.copy):
@@ -125,7 +126,7 @@ class ReadingPane(QWidget):
         self.no_match.hide()
         row.insertWidget(row.indexOf(self.query), self.no_match)
         self.timer = QTimer(self, singleShot=True, interval=1400)
-        self.timer.timeout.connect(lambda: self.copy.setText('复制原文'))
+        self.timer.timeout.connect(lambda: self.copy.setText(self.copy_label))
         self.search = QShortcut(QKeySequence.Find, self)
         self.search.setContext(Qt.WindowShortcut)
         self.search.activated.connect(self.focus_search)
@@ -169,7 +170,7 @@ class ReadingPane(QWidget):
         self.offsets = pages(text)
         self.query.clear()
         self.copy.setEnabled(bool(text))
-        self.copy.setText('复制原文')
+        self.copy.setText(self.copy_label)
         self.jump(0)
 
     def jump(self, page, through=0):

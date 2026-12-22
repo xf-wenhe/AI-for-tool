@@ -5,13 +5,14 @@ import json
 import os
 import re
 from review_policy import client_batch, envelope, new_tag
+from review_cli import receipt_state, require_receipt_progress
 import sqlite3
 import threading
 import time
 from contextlib import closing
 from pathlib import Path
 
-from reviews import validate, invoke
+from reviews import InvalidFileReference, validate, invoke
 from relay_platform import APP_HOME, QODER_DB, WINDOWS
 
 WB = Path.home()/'.workbuddy/projects'
@@ -262,6 +263,24 @@ def auto_send(req,stop):
     req.fallback=next((x for x in reversed(out) if x.strip()),'无法自动发送。')
 
 
+def _qoder_file_aliases(reply, batch):
+    # No conversion, arithmetic, or trimming: only exact ASCII signatures of
+    # file IDs this approved batch actually exposes, never paths or row numbers.
+    approved = {str(item['file']):item['file'] for item in batch}
+
+    def canonical(value):
+        return approved.get(value, value) if type(value) is str else value
+
+    if isinstance(reply.get('reviewed'),list):
+        reply['reviewed']=[canonical(value) for value in reply['reviewed']]
+    for key in ('skipped','findings'):
+        items=reply.get(key)
+        if isinstance(items,list):
+            for item in items:
+                if isinstance(item,dict) and 'file' in item:
+                    item['file']=canonical(item['file'])
+
+
 def _cli_reply(plan,route,payload,cancel):
     api=route.provider.api
     title=AUTO_CLI[api]
@@ -274,17 +293,24 @@ def _cli_reply(plan,route,payload,cancel):
         raise ValueError(title+' CLI 回执缺少本批编号，未计入结果，未重发。')
     if returned!=tag:
         raise ValueError(title+' CLI 回执编号不符，未计入本批，未重发。')
-    if (str(reply.get('status','')).lower() in
-            ('pending','running','queued','in_progress','streaming','cancelled','canceled','failed','error')
-            or reply.get('error') or reply.get('success') is False):
+    # The transport envelope and the matched per-batch result are independent.
+    state=receipt_state(reply,inner=True)
+    require_receipt_progress(state,title)
+    if state!='complete':
         raise ValueError(title+' CLI 没有完成本批审查，未重发。')
     if api=='workbuddy' and isinstance(reply.get('impact'),str):
         impact=reply['impact']
         reply['impact']=[impact] if impact.strip() else []
+    if api=='qoder':
+        _qoder_file_aliases(reply,batch)
     try:
         validate(reply,batch)
     except (ValueError,TypeError,AttributeError,KeyError) as exc:
         why=str(exc) if isinstance(exc,ValueError) else '字段格式错误'
+        if api=='qoder' and isinstance(exc,InvalidFileReference):
+            numbers=', '.join(str(item['file']) for item in batch[:12])
+            more=f'，另有 {len(batch)-12} 个' if len(batch)>12 else ''
+            why=f'{exc.field}：{exc.reason}；本批允许 [{numbers}]{more}'
         raise ValueError(title+' CLI 回执无效：'+why+'。未重发。') from None
     return reply
 

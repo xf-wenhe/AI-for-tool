@@ -15884,6 +15884,12 @@ function getDFGLUT() {
  *
  * WebGL 1 is not supported since `r163`.
  */
+// Closed prototype identity for this isolated water shader experiment.
+const TOKYO_WATER_MESH = Mesh.prototype;
+const TOKYO_WATER_SHADER = ShaderMaterial.prototype;
+const TOKYO_WATER_MATERIAL = Object.getPrototypeOf( TOKYO_WATER_SHADER );
+const TOKYO_WATER_DEFAULT_HOOK = Object.getOwnPropertyDescriptor( TOKYO_WATER_MATERIAL, 'onBeforeCompile' )?.value;
+
 class WebGLRenderer {
 
 	/**
@@ -17322,6 +17328,46 @@ class WebGLRenderer {
 			if ( _nodesHandler !== null ) _nodesHandler.renderEnd();
 
 			return materials;
+
+		};
+
+
+
+		// Tokyo isolation candidate: don't enter a borrowed renderer, custom program hook,
+		// nested render pass or an already-active clipping session.
+		const compileDetachedOriginal = this.compile;
+		this.compileDetachedMesh = function ( object, camera, targetScene ) {
+
+			if ( this !== _this || Object.getOwnPropertyDescriptor( _this, 'compile' )?.value !== compileDetachedOriginal || _isContextLost || _nodesHandler !== null ||
+				renderStateStack.length !== 0 || renderListStack.length !== 0 || currentRenderState !== null ||
+				currentRenderList !== null || _currentRenderTarget !== null || _clippingEnabled || _localClippingEnabled ||
+				this.localClippingEnabled || this.clippingPlanes.length !== 0 ||
+				!object || Object.getPrototypeOf( object ) !== TOKYO_WATER_MESH || object.parent !== null ||
+				object.children.length !== 0 || targetScene?.isScene !== true ) return null;
+
+			const material = object.material;
+			if ( !material || Object.getPrototypeOf( material ) !== TOKYO_WATER_SHADER ||
+				Object.getPrototypeOf( TOKYO_WATER_SHADER ) !== TOKYO_WATER_MATERIAL ||
+				Object.hasOwn( material, 'onBeforeCompile' ) || Object.hasOwn( TOKYO_WATER_SHADER, 'onBeforeCompile' ) ||
+				typeof TOKYO_WATER_DEFAULT_HOOK !== 'function' ||
+				Object.getOwnPropertyDescriptor( TOKYO_WATER_MATERIAL, 'onBeforeCompile' )?.value !== TOKYO_WATER_DEFAULT_HOOK ) return null;
+
+			const previous = currentRenderState, previousList = currentRenderList;
+			const local = _localClippingEnabled, global = _clippingEnabled;
+
+			try {
+
+				return compileDetachedOriginal.call( this, object, camera, targetScene );
+
+			} finally {
+
+				renderStateStack.length = renderListStack.length = 0;
+				currentRenderState = previous;
+				currentRenderList = previousList;
+				_localClippingEnabled = local;
+				_clippingEnabled = global;
+
+			}
 
 		};
 

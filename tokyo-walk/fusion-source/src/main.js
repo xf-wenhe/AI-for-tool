@@ -29,7 +29,8 @@ import * as THREE from 'three';
 import { StreetLife } from 'city/tokyo-life';
 import { createAtmosphere } from 'city/tokyo-weather';
 import { City, BLOCK, NAMES, SPAWN } from 'city/tokyo-world';
-import { Beach } from 'city/coast-view';
+import { Beach, releaseWaterMesh } from 'city/coast-view';
+import { createWaterRetirement, canRetireWater, createWaterShaderLease, makeWaterProgramAdapter } from 'city/coast-shader-intent';
 import { COAST, shoreline } from 'city/coast-core';
 
 const $ = id => document.getElementById(id);
@@ -71,8 +72,8 @@ const budget=new FrameBudget(renderer);
 const weather=createAtmosphere(scene,renderer,sun,hemi);
 const reflection=createStreetReflection(renderer,scene,camera,budget.compact);
 const city=new City(scene);
-const beach=new Beach(scene);
-let coastBudget=null;
+const beach=new Beach(scene,weather.skyUniforms,reflection.coastUniforms);
+let coastBudget=null, waterLease=null, waterPointer=false, waterContextEpoch=0;
 const foliage=new Foliage(scene);
 function setSeason(s){foliage.select(s);prefs.season=s;$('season-select').value=s;savePrefs();}
 setSeason(prefs.season);
@@ -88,9 +89,9 @@ $('city-life').checked=prefs.life;
 $('city-life').addEventListener('change',e=>{prefs.life=e.target.checked;savePrefs();});
 
 function savePrefs(){if(!preferencesReady)return;try{localStorage.setItem('tokyo-remaster-v1:tokyo-walk-settings',JSON.stringify(prefs));}catch{}}
-function setQuality(q){prefs.quality=q;budget.select(q);if(beach.active)coastBudget.select(q);renderer.shadowMap.enabled=q!=='low';sun.shadow.mapSize.set(q==='high'?2048:1024,q==='high'?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}city.radius=q==='low'?1:2;city.lastKey='';$('quality-select').value=q;savePrefs();}
+function setQuality(q){resetWaterIntent();prefs.quality=q;budget.select(q);if(beach.active)coastBudget.select(q);renderer.shadowMap.enabled=q!=='low';sun.shadow.mapSize.set(q==='high'?2048:1024,q==='high'?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}city.radius=q==='low'?1:2;city.lastKey='';$('quality-select').value=q;savePrefs();}
 function setTime(t){
-  prefs.time=t;syncInteriorTime(t);
+  resetWaterIntent();prefs.time=t;syncInteriorTime(t);
   $('weather-time').textContent=weather.sync(t,prefs.quality);
   $('time-select').value=t;
   savePrefs();
@@ -103,11 +104,34 @@ function clearMotion(){
   stickId=lookId=null;$('joystick-knob').style.transform='';
 }
 function clearControls(){lockView.release();clearMotion();}
-function resume(){if(!state.started)return;clearControls();state.running=true;ambience.sync();state.modal=null;for(const id of ['pause','map-panel','settings-panel','floor-panel','lift-panel','pins-panel','venue-panel'])$(id).classList.add('hidden');}
-function pause(){if(!state.started||state.modal)return;cinema.leave();photo.close();state.running=false;ambience.sync();clearControls();$('pause').classList.remove('hidden');}
-function openModal(id){if(!state.started)return;cinema.leave();clearControls();state.modal=id;state.running=false;$('pins-panel').classList.toggle('hidden',id!=='pins-panel');$('lift-panel').classList.toggle('hidden',id!=='lift-panel');ambience.sync();keys.clear();$('pause').classList.add('hidden');$('map-panel').classList.toggle('hidden',id!=='map-panel');$('floor-panel').classList.toggle('hidden',id!=='floor-panel');$('settings-panel').classList.toggle('hidden',id!=='settings-panel');$(id).classList.remove('hidden');if(id==='map-panel'){guide.pane('rooms');addresses.reset();drawMap($('full-map'),255,true);}}
+function focusWalk(id){
+ if(!document.hidden&&document.hasFocus())$(id).focus({preventScroll:true});
+}
+function focusStartIfIdle(){
+ if(!state.started&&!$('welcome').inert&&!$('welcome').classList.contains('hidden')&&document.activeElement===document.body)focusWalk('start-button');
+}
+function revealWalk(){
+ $('loading').classList.add('hidden');$('welcome').inert=false;$('world-map-credit').inert=false;
+ focusStartIfIdle();
+}
+function pauseDialogOpen(){
+ return state.started&&!state.running&&!state.modal&&!$('pause').classList.contains('hidden');
+}
+window.addEventListener('focus',()=>{
+ if(pauseDialogOpen()){
+  if(!$('pause').contains(document.activeElement))focusWalk('resume-button');
+ }else focusStartIfIdle();
+});
+window.addEventListener('keydown',event=>{
+ if(event.code!=='Tab'||event.ctrlKey||event.altKey||event.metaKey||event.defaultPrevented||event.isComposing||!pauseDialogOpen()||document.hidden||!document.hasFocus())return;
+ // This dialog has one control. Cycle in either direction without trapping browser shortcuts.
+ event.preventDefault();focusWalk('resume-button');
+});
+function resume(){if(!state.started)return;resetWaterIntent();const fromPause=!$('pause').classList.contains('hidden');clearControls();state.running=true;ambience.sync();state.modal=null;for(const id of ['pause','map-panel','settings-panel','floor-panel','lift-panel','pins-panel','venue-panel'])$(id).classList.add('hidden');$('hud').inert=false;$('world-map-credit').inert=false;if(fromPause)focusWalk('world');}
+function pause(){if(!state.started||state.modal)return;const wasShown=!$('pause').classList.contains('hidden');cinema.leave();photo.close();state.running=false;ambience.sync();clearControls();$('pause').classList.remove('hidden');$('hud').inert=true;$('world-map-credit').inert=true;if(!wasShown)focusWalk('resume-button');}
+function openModal(id){if(!state.started)return;resetWaterIntent();cinema.leave();clearControls();state.modal=id;state.running=false;$('pins-panel').classList.toggle('hidden',id!=='pins-panel');$('lift-panel').classList.toggle('hidden',id!=='lift-panel');ambience.sync();keys.clear();$('pause').classList.add('hidden');$('map-panel').classList.toggle('hidden',id!=='map-panel');$('floor-panel').classList.toggle('hidden',id!=='floor-panel');$('settings-panel').classList.toggle('hidden',id!=='settings-panel');$(id).classList.remove('hidden');if(id==='map-panel'){guide.pane('rooms');addresses.reset();drawMap($('full-map'),255,true);}}
 function startWalk(){state.started=true;$('welcome').classList.add('hidden');resume();}
-$('start-button').addEventListener('click',startWalk);
+$('start-button').addEventListener('click',()=>{startWalk();focusWalk('world');});
 $('resume-button').addEventListener('click',resume);
 $('map-toggle').addEventListener('click',()=>openModal('map-panel'));
 $('settings-toggle').addEventListener('click',()=>openModal('settings-panel'));
@@ -153,7 +177,7 @@ function syncPrompt(){
  else if(text){const k=document.createElement('kbd');k.textContent=touch?'互动':'E';hint.append(k,' '+text);}
  $('touch-interact').style.visibility=text&&!walkOnly?'visible':'hidden';
 }
-function teleport(point){if(!point)return;leaveBeach();beachJump.textContent='东京湾沙滩 · 快速到达';vehicle.clearForJump();bike.forJump();talk.cancel();cinema.leave();rail.end();rooms.cancel();state.x=point.x;state.z=point.z;state.overpassY=point.overpass===true&&!city.active&&!city.deck?overpassHeight(state.x,state.z):null;state.yaw=point.yaw??state.yaw;state.pitch=point.pitch??0;city.update(state.x,state.z,.1,state.yaw);state.walk=0;ambience.lastStep=0;mapClock=.16;syncPrompt();}
+function teleport(point){if(!point)return;resetWaterIntent();leaveBeach();beachJump.textContent='东京湾沙滩 · 快速到达';vehicle.clearForJump();bike.forJump();talk.cancel();cinema.leave();rail.end();rooms.cancel();state.x=point.x;state.z=point.z;state.overpassY=point.overpass===true&&!city.active&&!city.deck?overpassHeight(state.x,state.z):null;state.yaw=point.yaw??state.yaw;state.pitch=point.pitch??0;city.update(state.x,state.z,.1,state.yaw);state.walk=0;ambience.lastStep=0;mapClock=.16;syncPrompt();}
 const guide=new WalkGuide({city,state,teleport,resume,openModal});
 const rooms=new RoomGuide({city,state,guide,openModal,resume,blocked});
 const addresses=new AddressBook({city,state,guide,resume,teleport,draw:()=>drawMap($('full-map'),255,true)});
@@ -180,7 +204,7 @@ const venues=new StreetVenues({scene,camera,renderer,city,state,reducedMotion:()
  disabled:()=>vehicle.active||city.streetBikes?.active||photo.active||cinema.playing,returnFocus:()=>canvas.focus({preventScroll:true})});
 const home=new RoomActions({city,state,prefs,stopWalking,resume,syncPrompt,
  available:()=>!photo.active&&!cinema.playing&&!lockView.waitingForBrowser&&!vehicle.active&&!bike.active&&!venues.active,
- suspend:()=>{state.modal='fixture-panel';state.running=false;clearControls();ambience.sync();}
+ suspend:()=>{resetWaterIntent();state.modal='fixture-panel';state.running=false;clearControls();ambience.sync();}
 });
 function stopWalking(){guide.interrupt();if(rooms.goal)rooms.cancel();}
 // The observation rooms share the same world coordinates as their street doors.
@@ -225,12 +249,19 @@ document.querySelectorAll('[data-outer-view]').forEach(button=>button.addEventLi
  const p=city.outerView(button.dataset.outerView);if(!p)return;
  guide.end();city.leaveUpper();teleport(p);resume();
 }));
-window.addEventListener('keydown',e=>{if(home.handleKey(e)||venues.keydown(e))return;if(e.isComposing||(e.target===$('pins-name')&&state.modal==='pins-panel'&&e.code!=='Escape')||(e.target===$('find-building')&&state.modal==='map-panel'&&e.code!=='Escape'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&state.running)e.preventDefault();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(lockView.waitingForBrowser&&!['Escape','KeyQ','KeyM','KeyO','KeyP','KeyB','KeyR','Tab'].includes(e.code))return;if(lifts.handle(e)||cinema.handle(e))return;if(e.code==='KeyP'&&state.running){photo.active?photo.close():photo.open();return;}
+// Some accessibility keyboards deliver the requested letter with an empty physical code.
+function codelessWalkShortcut(e){
+ const k=e.key, code=k==='e'||k==='E'?'KeyE':k==='m'||k==='M'?'KeyM':'';
+ if(!code||e.isTrusted!==true||e.defaultPrevented||!state.started||photo.active||document.hidden||!document.hasFocus())return '';
+ const editing=node=>node?.isContentEditable||node?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="searchbox"],[role="combobox"]');
+ return editing(e.target)||editing(document.activeElement)?'':code;
+}
+window.addEventListener('keydown',e=>{if(home.handleKey(e)||venues.keydown(e))return;if(e.isComposing||(e.target===$('pins-name')&&state.modal==='pins-panel'&&e.code!=='Escape')||(e.target===$('find-building')&&state.modal==='map-panel'&&e.code!=='Escape'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&state.running)e.preventDefault();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const walkCode=e.code===''?codelessWalkShortcut(e):e.code;if(lockView.waitingForBrowser&&!['Escape','KeyQ','KeyM','KeyO','KeyP','KeyB','KeyR','Tab'].includes(walkCode))return;if(lifts.handle(e)||cinema.handle(e))return;if(e.code==='KeyP'&&state.running){photo.active?photo.close():photo.open();return;}
 if(photo.handle(e))return;
 if(e.code==='KeyH'&&!e.repeat&&!e.defaultPrevented&&state.running&&!e.target?.isContentEditable&&!e.target?.closest?.('input,textarea,select')&&vehicle.relations.confront(talk)){e.preventDefault();syncPrompt();return;}
 if(e.code==='KeyO'&&state.started&&!photo.active){state.modal==='settings-panel'?resume():openModal('settings-panel');return;}
 if(e.code==='KeyB'&&state.started){if(state.modal==='pins-panel')resume();else if(state.running||state.modal==='map-panel')pins.open();return;}
-if(e.code==='Escape'){if(performance.now()-lockView.unexpectedAt<200)return;if(state.modal)resume();else if(state.started){state.running?pause():resume();}return;}if(e.code==='KeyR'&&state.modal==='floor-panel'){resume();return;}if(e.code==='KeyM'&&state.started){state.modal==='map-panel'?resume():openModal('map-panel');return;}if(state.running){
+if(e.code==='Escape'){if(performance.now()-lockView.unexpectedAt<200)return;if(state.modal)resume();else if(state.started){state.running?pause():resume();}return;}if(e.code==='KeyR'&&state.modal==='floor-panel'){resume();return;}if(walkCode==='KeyM'&&state.started){state.modal==='map-panel'?resume():openModal('map-panel');return;}if(state.running){
   if(beach.active&&['KeyR','KeyV','KeyG'].includes(e.code))return;
   if(vehicle.active&&['KeyR','KeyV','KeyG'].includes(e.code)){
     if(e.code==='KeyV')vehicle.switchView();return;
@@ -241,8 +272,8 @@ if(e.code==='Escape'){if(performance.now()-lockView.unexpectedAt<200)return;if(s
   if(e.code==='KeyR'){rooms.goal?rooms.cancel():rooms.open();return;}
   if(e.code==='KeyV'){if(city.ride)rail.side();else useTower();return;}
   if(e.code==='KeyG'){if(city.ride?.arrived)rail.board(1-city.ride.lane);else guide.toggle();return;}
-  if(/^(Key[WASDE]|Arrow)/.test(e.code))stopWalking();
-  if(e.code==='KeyE')interact();
+  if(/^(Key[WASDE]|Arrow)/.test(walkCode))stopWalking();
+  if(walkCode==='KeyE')interact();
 }if(state.running)keys.add(e.code);});
 window.addEventListener('keyup',e=>{if(!venues.keyup(e))keys.delete(e.code);});
 window.addEventListener('blur',()=>{
@@ -296,7 +327,7 @@ $('mouse-mode').addEventListener('change',e=>{
 });
 window.addEventListener('keydown',e=>{
   if(e.code==='KeyQ'&&state.running&&!photo.active&&!cinema.playing&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
-    if(lockView.busy){lockView.release();return;}
+    if(lockView.busy){const fromLock=lockView.active;lockView.release();if(fromLock)focusWalk('world');return;}
     if(prefs.mouseMode==='direct')mouse.togglePause(true);
   }
   if(e.code==='Tab'){lockView.release();mouse.clear();}
@@ -391,19 +422,64 @@ function walk(dx,dz){
  if(state.walk-ambience.lastStep>.85){ambience.step();ambience.lastStep=state.walk;}
 }
 
-function leaveBeach(){if(!beach.active)return null;const back=beach.leave();budget.resize();renderer.shadowMap.enabled=prefs.quality!=='low';renderer.shadowMap.needsUpdate=true;return back;}
+function leaveBeach(){if(!beach.active)return null;const back=beach.leave();reflection.leaveCoast();budget.resize();renderer.shadowMap.enabled=prefs.quality!=='low';renderer.shadowMap.needsUpdate=true;return back;}
 const beachJump=document.createElement('button');
 beachJump.type='button';beachJump.id='beach-jump';beachJump.className='walk-start';
 beachJump.textContent='东京湾沙滩 · 快速到达';
 beachJump.style.cssText='display:block;margin:.25rem 0 .55rem;padding:.48rem .8rem;width:100%;';
-document.querySelector('#map-panel .map-tabs').before(beachJump);
-beachJump.addEventListener('click',()=>{
- if(!state.started)return;
+const coastMap=$('map-panel');
+coastMap.querySelector('.map-tabs').before(beachJump);
+function resetWaterIntent(){
+  waterPointer=false;
+  waterLease?.clear();
+}
+const waterEligible=()=>waterPointer&&state.started&&!state.running&&state.modal==='map-panel'&&
+  !coastMap.classList.contains('hidden')&&!coastMap.inert&&!beachJump.disabled&&
+  document.visibilityState==='visible'&&document.hasFocus()&&prefs.quality==='balanced'&&
+  !beach.active&&!beach.group&&!city.active&&!city.deck&&!city.ride&&
+  !city.roomWarm&&!city.passage&&!city.job&&!city.queue.length&&!vehicle.active&&!bike.active&&!photo.active;
+if(typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function'){
+  const program=makeWaterProgramAdapter(renderer,camera,scene,()=>waterContextEpoch);
+  const retirement=createWaterRetirement({
+    idle:(fn,ms)=>window.requestIdleCallback(fn,{timeout:ms}),cancelIdle:id=>window.cancelIdleCallback(id),
+    delay:(fn,ms)=>window.setTimeout(fn,ms),cancelDelay:id=>window.clearTimeout(id),
+    release:releaseWaterMesh,allow:resource=>canRetireWater(renderer,resource,beach.waterMesh?.material)
+  });
+  waterLease=createWaterShaderLease({
+    eligible:()=>waterEligible()&&program.supported(),idle:fn=>window.requestIdleCallback(fn),
+    cancelIdle:id=>window.cancelIdleCallback(id),delay:(fn,ms)=>window.setTimeout(fn,ms),
+    cancelDelay:id=>window.clearTimeout(id),now:()=>performance.now(),allocate:()=>beach.prepareWater(),
+    submit:program.submit,inspect:program.inspect,retire:retirement.retire
+  });
+  beachJump.addEventListener('pointermove',event=>{
+    if(!waterPointer&&event.isTrusted&&event.pointerType==='mouse'&&
+       (Math.abs(event.movementX)>0||Math.abs(event.movementY)>0)){
+      waterPointer=true;waterLease.arm();
+    }
+  });
+  const leave=event=>{if(event.isTrusted&&event.pointerType==='mouse')resetWaterIntent();};
+  beachJump.addEventListener('pointerleave',leave);
+  beachJump.addEventListener('pointercancel',leave);
+  beachJump.addEventListener('blur',event=>{if(event.isTrusted)resetWaterIntent();});
+  const settleOffStack=()=>{resetWaterIntent();retirement.flush();};
+  window.addEventListener('blur',settleOffStack);
+  window.addEventListener('pagehide',settleOffStack);
+  window.addEventListener('pageshow',event=>{if(event.persisted)retirement.flush();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')settleOffStack();});
+  const resetContext=()=>{waterContextEpoch++;settleOffStack();};
+  canvas.addEventListener('webglcontextlost',resetContext);
+  canvas.addEventListener('webglcontextrestored',resetContext);
+}
+beachJump.addEventListener('click',event=>{
+ if(!state.started){resetWaterIntent();return;}
  if(beach.active){const back=leaveBeach();teleport(back||SPAWN);resume();return;}
  const wasInside=city.insideSource||city.deck||city.ride;
  const back=wasInside?SPAWN:{...city.mapPosition(state.x,state.z),yaw:state.yaw,pitch:state.pitch,overpass:state.overpassY!==null};
  guide.end();city.leaveUpper();vehicle.clearForJump();bike.forJump();talk.cancel();cinema.leave();rail.end();rooms.cancel();photo.close();clearMotion();
- beach.enter(state);beach.back=back;(coastBudget??=new FrameBudget(renderer)).select(prefs.quality);renderer.shadowMap.enabled=false;beachJump.textContent='返回街区';mapClock=.16;syncPrompt();resume();
+ const mouseClick=event.isTrusted&&event.pointerType==='mouse'&&event.button===0&&event.detail>0;
+ const prepared=mouseClick?(waterLease?.take()??null):null;
+ if(!mouseClick)resetWaterIntent();
+ beach.enter(state,prepared);beach.back=back;(coastBudget??=new FrameBudget(renderer)).select(prefs.quality);renderer.shadowMap.enabled=false;beachJump.textContent='返回街区';mapClock=.16;syncPrompt();resume();
 });
 const mapColors={restaurant:'#ae8264',office:'#8b9b98',residence:'#b5ad95',store:'#a3b78f',hotel:'#a39baf',library:'#a4af9c',gallery:'#c5b89f'};
 function drawMap(target,range,full=false){
@@ -438,6 +514,8 @@ function coastalFrame(now,dt){
  const t=state.running?dt:0;
  weather.update(camera,city,t,prefs.quality);
  coastBudget.update(dt,state.running&&!photo.active,true);renderer.shadowMap.enabled=false;beach.update(t,prefs,scene);ambience.coastal(t,s.depth,Math.abs(state.z-COAST.z-shoreline(state.x-COAST.x)),beach.elapsed);
+ reflection.updateCoast(dt,prefs.quality,prefs.time,state.z-COAST.z-shoreline(state.x-COAST.x),
+    state.running||photo.active,()=>beach.mirrorView(sun,hemi),now);
  renderer.render(scene,camera);
  mapClock+=dt;frames++;
  if(mapClock>.15){
@@ -505,7 +583,7 @@ function animate(now){if(holdMenuFrame(now))return;let dt=Math.max(0,Math.min((n
  if(!state.started){state.yaw=SPAWN.yaw+(prefs.steady?0:Math.sin(now*.000045)*.05);state.pitch=.12;}
   home.update(dt);
  updateHorizon(city,prefs.time);
- reflection.update(dt,prefs.quality,city.active||city.deck||city.ride);
+ reflection.update(dt,prefs.quality,city.active||city.deck||city.ride,now);
  budget.update(dt,state.running&&!photo.active,!city.queue.length&&!city.active);
  renderer.render(scene,camera);
  // Finish ordinary neighbourhood work after submitting the current view,
@@ -516,9 +594,9 @@ function animate(now){if(holdMenuFrame(now))return;let dt=Math.max(0,Math.min((n
  if(state.running&&!state.modal&&!city.active&&!city.deck&&state.overpassY===null&&!vehicle.active&&!bike.active&&!city.ride&&!photo.active)
    city.prepareEntrance(renderer,scene,camera,state.x,state.z,state.yaw,prefs.time,dt<.024&&city.queue.length<4);
  else city.dropWarmEntrance();
- if(!revealed){revealed=true;statClock=performance.now();$('loading').classList.add('hidden');}
+ if(!revealed){revealed=true;statClock=performance.now();revealWalk();}
  mapClock+=dt;ambience.update(dt);frames++;if(mapClock>.15){venues.civicNavigation.sync();vehicle.hud();bike.hud();rail.hud();guide.updateHud();updateTower();rooms.updateHud();if(city.active||city.deck)rooms.draw($('minimap'));else drawMap($('minimap'),105);if(state.modal==='map-panel')drawMap($('full-map'),255,true);const b=city.active;$('location-name').textContent=city.ride?(touch?'山手线':'山手线 · 观景列车'):city.deck?city.deck.name:b?b.name:state.overpassY!==null?OVERPASS_NAME:city.areaLabel(state.x,state.z);$('location-detail').textContent=city.ride?(touch?'车厢可走动':'车厢可走动 · V 换窗 / P 拍照'):city.deck?city.deck.tower+' / '+city.deck.height+' m · 模拟看台':b?(city.floor+1)+'F / '+city.room+(b.riseGrid?' · 共 '+b.storeys+' 层（模拟）':city.insideSource?.civic?' · 模拟内装':''):state.overpassY!==null?(overpassMaterialAt(state.x,state.z)==='deck'?'连接甲州街道两侧 · 东向缓坡':'步行通道 · 可上下桥')+' · '+state.overpassY.toFixed(1)+' m':city.stats.buildings+' 栋建筑 / '+(city.stats.queued?'前方加载 '+city.stats.queued+' 区块':'前方街区已就绪');$('coords').textContent=Math.round(state.x)+' / '+Math.round(state.z)+' m';syncPrompt();mapClock=0;}if(now-statClock>1000){$('performance').textContent=Math.round(1000*frames/(now-statClock))+' FPS';frames=0;statClock=now;}}
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();(beach.active?coastBudget:budget).resize();renderer.setSize(innerWidth,innerHeight);});
+window.addEventListener('resize',()=>{resetWaterIntent();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();(beach.active?coastBudget:budget).resize();renderer.setSize(innerWidth,innerHeight);});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();$('pause-title').textContent='图形上下文已中断，请刷新页面';});
 await city.init(p=>{
  if(city.chunks.size===1)primeStreet(renderer,scene,camera,city.chunks.values().next().value.root);

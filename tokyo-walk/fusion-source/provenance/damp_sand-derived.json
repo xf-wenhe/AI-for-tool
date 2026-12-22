@@ -1,0 +1,113 @@
+{
+  "id": "damp_sand",
+  "source": {
+    "id": "damp_sand",
+    "name": "Damp Sand",
+    "asset_page": "https://polyhaven.com/a/damp_sand",
+    "license": "CC0-1.0",
+    "license_url": "https://polyhaven.com/license",
+    "files_api": "https://api.polyhaven.com/files/damp_sand",
+    "info_api": "https://api.polyhaven.com/info/damp_sand",
+    "fetched_utc": "2026-12-18T03:31:36.366998+00:00",
+    "author": {
+      "eye-candy.xyz": "All"
+    },
+    "published_unix": 1682380800,
+    "scale_text": null,
+    "dimensions_mm": [
+      2039.9997234344482,
+      2039.9997234344482
+    ],
+    "source_revision": "Exact upstream 1k payloads pinned by MD5 + SHA256; no semantic asset version exposed.",
+    "channels": {
+      "Diffuse": {
+        "size": 900798,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damp_sand/damp_sand_diff_1k.jpg",
+        "md5": "fd55de6d79f938dbf5cc0f5e1f473c6c",
+        "sha256": "3b26e6033205d4c774bb8c48bda8081b5a369e01ac701a0dcaa7ddc1f484f1de",
+        "file": "Diffuse.jpg",
+        "mode": "RGB",
+        "size_px": [
+          1024,
+          1024
+        ]
+      },
+      "Rough": {
+        "size": 2424781,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/damp_sand/damp_sand_rough_1k.png",
+        "md5": "751d51b6aaeaf831933c1e90b2f72695",
+        "sha256": "5d76c6de354751986b70e28d2edf26843bbbdf78f8b619a6f991a8aeebee6d4a",
+        "file": "Rough.png",
+        "mode": "RGB",
+        "size_px": [
+          1024,
+          1024
+        ]
+      },
+      "Displacement": {
+        "size": 2394845,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/damp_sand/damp_sand_disp_1k.png",
+        "md5": "17c8cc81450eda5bb54de5f0b8fc09c0",
+        "sha256": "b3afa50234a25420c0e014d4f6541c9add55fb5eb0c1177ea118701ebd567825",
+        "file": "Displacement.png",
+        "mode": "RGB",
+        "size_px": [
+          1024,
+          1024
+        ]
+      }
+    }
+  },
+  "derivatives": {
+    "albedo": {
+      "file": "damp_sand_color.webp",
+      "width_px": 256,
+      "height_px": 256,
+      "sha256": "0a272549c4042aa8a90a816154177000ae4cd221d4af5991ab62a9e0167282bb",
+      "bytes": 10870
+    },
+    "height_roughness": {
+      "file": "damp_sand_rh.png",
+      "width_px": 256,
+      "height_px": 256,
+      "sha256": "f64e3238ce0551753b47961e2e553aaff0d2c32fd19629108a21b64b7a07f4ff",
+      "bytes": 76929
+    },
+    "linear_micro": {
+      "file": "damp_sand_micro.png",
+      "width_px": 128,
+      "height_px": 128,
+      "sha256": "e8dca2181331aac3832dde2f1455164d98cf56ee9902bbf9286c8f63dab5ff9d",
+      "bytes": 36083
+    }
+  },
+  "avg_linear_albedo": [
+    0.20548979938030243,
+    0.11387906223535538,
+    0.04014606773853302
+  ],
+  "linear_luma_mean": 0.12803241610527039,
+  "linear_luma_P95_abs_deviation": 0.021599583327770233,
+  "roughness_p05_p50_p95": [
+    0.8914215564727783,
+    0.8992646932601929,
+    0.9049019813537598
+  ],
+  "normalized_height_p05_p50_p95": [
+    0.5529412031173706,
+    0.6727941632270813,
+    0.7745097875595093
+  ],
+  "micro_seam_ratio_R_G_B": [
+    [
+      0.9826909899711609,
+      0.6484375,
+      0.9212527275085449
+    ],
+    [
+      0.914233922958374,
+      0.609375,
+      1.0263004302978516
+    ]
+  ]
+}

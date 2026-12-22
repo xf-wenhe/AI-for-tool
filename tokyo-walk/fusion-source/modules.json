@@ -63,7 +63,10 @@
   "city/rise-floor": "src/rise-floor.js",
   "city/coast-core": "src/coast-core.js",
   "city/coast-view": "src/coast-view.js",
+  "city/coast-shader-intent": "src/coast-shader-intent.js",
+  "city/coast-reflection": "src/coast-reflection.js",
   "city/tokyo-atlas": "src/tokyo-atlas.js",
   "city/tokyo-sculpture": "src/tokyo-sculpture.js",
-  "city/venue-bodies": "src/venue-bodies.js"
+  "city/venue-bodies": "src/venue-bodies.js",
+  "city/shore-scan": "src/shore-scan.js"
 }

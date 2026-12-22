@@ -1,7 +1,6 @@
 """Local comparison. The draft never becomes a review payload or changes Git's index."""
 from dataclasses import dataclass
 from difflib import SequenceMatcher
-from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -9,10 +8,12 @@ import stat
 import tempfile
 
 from studio_theme import Qt, label, btn, frame
-from PySide6.QtCore import QPoint, Signal
-from PySide6.QtGui import QColor, QTextCharFormat, QTextFormat, QTextCursor, QKeySequence, QShortcut
+from PySide6.QtCore import QPoint, Signal, QTimer
+from PySide6.QtGui import (QColor, QTextCharFormat, QTextFormat, QTextCursor,
+                           QKeySequence, QShortcut, QPainter, QAction)
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QVBoxLayout, QPlainTextEdit,
-                               QStackedWidget, QSplitter, QTextEdit, QMessageBox, QSizePolicy)
+                               QStackedWidget, QSplitter, QTextEdit, QMessageBox, QSizePolicy,
+                               QWidget, QPushButton)
 from jobs import git, scan, snapshot
 from review_scope import Changes, _linked, _safe, _SENSITIVE
 from reviews import SECRET, patch_problem
@@ -126,6 +127,7 @@ class Document:
     base: str
     staged: bool
     guards: tuple
+    base_exists: bool = True
 
 
 def _guard(paths):
@@ -140,7 +142,7 @@ def _guard(paths):
 def _document(root, changes, path, patch, before):
     src = changes.files[path]
     name = path[len(src.prefix):]
-    if (src.new or name in src.untracked or not _HASH.fullmatch(src.old)
+    if (src.new or not _HASH.fullmatch(src.old)
             or name.split('/')[-1].casefold() in ('.gitmodules', '.gitattributes')):
         raise ValueError('非现有工作区文件')
     # Reconstruct the full chain on every save. A child is editable only under
@@ -177,18 +179,36 @@ def _document(root, changes, path, patch, before):
             # saving uses cheap status plus the exact file and index proof.
             chain.append((*link[:4], index))
     entry = git(src.root, 'ls-tree', '-z', src.old, '--', name)
-    blob = _entry(entry, name, 'tree')
-    staged = git(src.root, 'ls-files', '-s', '-z', '--', name)
-    indexed = _entry(staged, name, 'index')
-    if (not _HASH.fullmatch(blob) or not _HASH.fullmatch(indexed)
-            or git(src.root, 'ls-files', '-v', '-z', '--', name) != 'H '+name+'\0'):
-        raise ValueError('暂存区文件不可验证')
+    stage = git(src.root, 'ls-files', '-sv', '-z', '--', name)
+    untracked = name in src.untracked
+    if untracked:
+        if entry or stage:
+            raise ValueError('新增文件与基准或暂存区冲突')
+        staged, indexed = '', ''
+    else:
+        if not stage.startswith('H '):
+            raise ValueError('暂存区文件不可验证')
+        staged = stage[2:]
+        indexed = _entry(staged, name, 'index')
+        if not _HASH.fullmatch(indexed):
+            raise ValueError('暂存区文件不可验证')
+        if not entry:
+            # This scope intentionally shows no-renames diffs. Refuse to treat
+            # an indexed rename destination as an ordinary new file.
+            rename = git(src.root, 'diff', '--cached', '--no-ext-diff', '--no-textconv',
+                         '--find-renames', '--diff-filter=R', '--name-status',
+                         '-z', src.old, '--').split('\0')
+            if name in rename[2::3]:
+                raise ValueError('改名文件仅可查看')
+    blob = _entry(entry, name, 'tree') if entry else ''
+    if blob and not _HASH.fullmatch(blob):
+        raise ValueError('基准文件不可验证')
     attrs = git(src.root, 'check-attr', '-z', 'filter', 'working-tree-encoding', 'ident', '--', name)
     if any(v not in ('unspecified','unset') for v in attrs.split('\0')[2::3]):
         raise ValueError('文件启用了 Git 编码或过滤器')
-    if int(git(src.root, 'cat-file', '-s', blob)) > _MAX:
+    if blob and int(git(src.root, 'cat-file', '-s', blob)) > _MAX:
         raise ValueError('基准过大')
-    base = git(src.root, 'cat-file', 'blob', blob).encode('utf8')
+    base = git(src.root, 'cat-file', 'blob', blob).encode('utf8') if blob else b''
     data, stamp = _read(root, path)
     if (data, stamp) != before:
         raise ValueError(_CONFLICT)
@@ -196,9 +216,14 @@ def _document(root, changes, path, patch, before):
         raise ValueError('文件只读或权限特殊')
     left, _, _ = _decode(base)
     right, eol, bom = _decode(data)
-    chain.append((entry, staged, attrs))
+    if not patch and not blob and not right:
+        # An empty untracked file has no Git text hunk; keep a labelled
+        # comparison so an intentionally emptied file can be edited again.
+        patch = f'--- /dev/null\n+++ b/{path}\n@@ -0,0 +0,0 @@\n'
+    chain.append((entry, stage, attrs))
     return Document(root, path, patch, data, stamp, tuple(chain), left, right, eol, bom,
-                    src.old[:10], indexed != blob or entry[:6] != staged[:6], _guard(guards))
+                    src.old[:10], bool(indexed) and (indexed != blob or entry[:6] != staged[:6]),
+                    _guard(guards), bool(blob))
 
 
 def inspect_change(root, state, path, recent=False, cancel=None, *, changes=None):
@@ -217,18 +242,18 @@ def inspect_change(root, state, path, recent=False, cancel=None, *, changes=None
             pass
     patch = changes.diff(path)
     reason = patch_problem(patch)
+    if not recent and before is not None and (not reason or (patch == '' and before[0] in (b'',_BOM))):
+        try:
+            doc = _document(root, changes, path, patch, before)
+            if not patch_problem(doc.patch) and (doc.left != doc.right or not doc.base_exists):
+                return doc.patch, doc, ''
+        except (ValueError, RuntimeError, OSError):
+            pass
     if reason:
         raise ValueError('不能显示此文件：'+reason)
     if recent:
         return patch, None, '历史提交 · 只读'
-    if before is not None:
-        try:
-            doc = _document(root, changes, path, patch, before)
-            if doc.left != doc.right:
-                return patch, doc, ''
-        except (ValueError, RuntimeError, OSError):
-            pass
-    return patch, None, '仅支持编辑已跟踪且能无损回写的常规 UTF-8 文本 · 此项只读'
+    return patch, None, '无法确认能安全且无损回写为常规 UTF-8 文件 · 此项只读'
 
 
 def open_live_preview(root, path, expected, patch):
@@ -389,7 +414,74 @@ def restored(left, draft, block):
     return ''.join(lines)
 
 
+def _lines(text):
+    # Qt paragraph boundaries, not Python splitlines' larger set of delimiters.
+    parts = text.split('\n')
+    return [p+'\n' for p in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
+
+
+def _line_positions(ops, other_count):
+    positions = [None]*other_count
+    for tag,a,b,c,d in ops:
+        if tag=='equal':
+            positions[c:d] = range(a,b)
+    return positions
+
+
+def merge_hunks(base, original, draft):
+    """Use lines common to all three versions as boundaries. Spans are half-open.
+
+    A row absent from the left is still a real selectable hunk if the opening
+    working copy contains it. This lets taking left remain reversible after
+    it has removed the only text on the draft side.
+    """
+    left_ops = list(_edits(base,draft))
+    left_at = _line_positions(left_ops,len(draft))
+    right_at = _line_positions(_edits(original,draft),len(draft))
+    anchors = ((a,b,n) for n,(a,b) in enumerate(zip(left_at,right_at))
+               if a is not None and b is not None)
+    chunks = []
+    a = b = c = 0
+    for x,y,z in (*anchors, (len(base),len(original),len(draft))):
+        if a<x or b<y or c<z:
+            chunks.append((a,x,b,y,c,z))
+        a,b,c=x+1,y+1,z+1
+    return chunks,left_ops
+
+
+def _scroll_maps(ops, left_count, right_count):
+    left, right = [0]*(left_count+1),[0]*(right_count+1)
+    for _,a,b,c,d in ops:
+        left[a:b] = [min(right_count,c+min(i,max(0,d-c-1))) for i in range(b-a)]
+        right[c:d] = [min(left_count,a+min(i,max(0,b-a-1))) for i in range(d-c)]
+    left[-1],right[-1] = right_count,left_count
+    return left,right
+
+
+class _LineNumbers(QWidget):
+    def __init__(self, pane):
+        super().__init__(pane)
+        self.pane = pane
+
+    def paintEvent(self,event):
+        pane=self.pane
+        painter=QPainter(self)
+        painter.fillRect(event.rect(),QColor('#f1f5f9'))
+        painter.setFont(pane.font())
+        painter.setPen(QColor('#526982'))
+        block=pane.firstVisibleBlock()
+        while block.isValid():
+            y=round(pane.blockBoundingGeometry(block).translated(pane.contentOffset()).top())
+            if y>self.height():
+                break
+            painter.drawText(0,y,self.width()-6,pane.fontMetrics().height(),
+                             Qt.AlignRight|Qt.AlignVCenter,str(block.blockNumber()+1))
+            block=block.next()
+        painter.end()
+
+
 class _ComparePane(QPlainTextEdit):
+    clickedBlock=Signal(int)
     # Plain text / selection / clipboard retain the full document. Only decorations
     # are viewport-local; recompute before paint after scrolling, zoom or resize.
     def __init__(self, colors):
@@ -404,6 +496,30 @@ class _ComparePane(QPlainTextEdit):
             fmt.setBackground(QColor(background))
             fmt.setForeground(QColor(colors[2]))
             self._formats.append(fmt)
+
+    def mousePressEvent(self,event):
+        super().mousePressEvent(event)
+        if event.button()==Qt.LeftButton:
+            self.clickedBlock.emit(self.cursorForPosition(event.position().toPoint()).blockNumber())
+
+    def use_sources(self):
+        self._numbers = _LineNumbers(self)
+        self._numbers.show()
+        self.blockCountChanged.connect(self._number_geometry)
+        self.updateRequest.connect(lambda *_:self._numbers.update())
+        self._number_geometry()
+
+    def _number_geometry(self):
+        if not hasattr(self,'_numbers'):
+            return
+        margin = self.fontMetrics().horizontalAdvance('9')*len(str(self.blockCount()))+14
+        self.setViewportMargins(margin,0,0,0)
+        rect=self.viewport().geometry()
+        self._numbers.setGeometry(rect.left()-margin,rect.top(),margin,rect.height())
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        self._number_geometry()
 
     def marks(self, rows, start, end):
         if self._rows is not rows or self._range != (start,end):
@@ -472,104 +588,118 @@ class DiffDialog(QDialog):
         self.setObjectName('local_diff')
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowModality(Qt.WindowModal)
-        self.resize(min(parent.width(),1220), min(parent.height(),780))
-        self.doc, self.busy, self.block = None, False, -1
-        self.path = path
-        self.rows, self.blocks = [], []
-        self._read_live = self._live_valid = None
-        self._picked = None
-        self._review_draft = False
-        self.raw = _pane('原始 Git 补丁')
+        self.resize(min(parent.width(),1220),min(parent.height(),780))
+        self.doc,self.busy,self.block=None,False,-1
+        self.path,self.note=path,reason
+        self.blocks,self.rows=[],[]
+        self._read_live=self._live_valid=None
+        self._maps=()
+        self._refreshing=self._syncing=False
+        self._valid_draft=True
+        self._dirty=False
+        self._timer=QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.setInterval(85)
+        self._timer.timeout.connect(self._refresh_hunks)
+
+        self.raw=_pane('原始 Git 补丁')
         self.raw.setPlainText(patch)
-        self.raw.colors = DiffColors(self.raw.document())
-        self.left = _pane('左侧基准', colors=('#ffeded','#ffceca','#942a2d'))
-        self.right = _pane('右侧改动', colors=('#e3f8f0','#abefd7','#055741'))
-        self.draft = None
-        self.tabs = QStackedWidget()
+        self.raw.colors=DiffColors(self.raw.document())
+        self.left=_pane('左侧基准（只读）',colors=('#ffeded','#ffceca','#942a2d'))
+        self.right=_pane('右侧草稿',colors=('#e3f8f0','#abefd7','#055741'))
+        self.tabs=QStackedWidget()
         self.tabs.addWidget(self.raw)
-        self.pair = QSplitter(Qt.Horizontal)
+        self.pair=QSplitter(Qt.Horizontal)
         self.tabs.addWidget(self.pair)
         self.pair.setChildrenCollapsible(False)
-        self.old_title, self.new_title = label('基准', 'h'), label('改动', 'h')
-        self.right_tabs = QStackedWidget()
-        self.right_tabs.addWidget(self.right)
-        for title, widget, color in ((self.old_title,self.left,'#943532'),
-                                     (self.new_title,self.right_tabs,'#056a58')):
-            card, column = frame('card',vertical=True,margin=1,gap=0)
+        self.old_title,self.new_title=label('基准','h'),label('改动','h')
+        self.gutter=QWidget()
+        self.gutter.setObjectName('merge_gutter')
+        self.gutter.setFixedWidth(98)
+        self.gutter.hide()
+        for side,(title,pane,color) in enumerate(((self.old_title,self.left,'#943532'),
+                                                  (self.new_title,self.right,'#056a58'))):
+            if side:
+                self.pair.addWidget(self.gutter)
+            card,column=frame('card',vertical=True,margin=1,gap=0)
             title.setStyleSheet('color:'+color+';padding:8px 12px;')
             column.addWidget(title)
-            column.addWidget(widget,1)
+            column.addWidget(pane,1)
             self.pair.addWidget(card)
-        self.pair.setSizes([1,1])
-        self.left.verticalScrollBar().valueChanged.connect(self._sync_right)
-        self.right.verticalScrollBar().valueChanged.connect(self._sync_left)
-        for pane in (self.left,self.right):
-            pane.cursorPositionChanged.connect(lambda p=pane:self.pick(p.textCursor().blockNumber()))
+            self.pair.setStretchFactor(side*2,1)
+            pane.verticalScrollBar().valueChanged.connect(lambda _,s=side:self._sync(s))
+            pane.cursorPositionChanged.connect(lambda s=side:self._picked(s))
+            pane.clickedBlock.connect(lambda line,s=side:self._picked(s,line))
+            pane.setContextMenuPolicy(Qt.CustomContextMenu)
+            pane.customContextMenuRequested.connect(lambda p,s=side:self._context(s,p))
+        self.pair.setSizes([1,98,1])
 
-        self.compare = btn('左右对比',self._compare,kind='tab')
-        self.original = btn('原始补丁',self._original,kind='tab')
-        self.edit = btn('编辑工作区',self._edit,kind='tab')
-        self.live = btn('编辑工作区…',self._load_live,kind='primary',
-                        tip='先核对选中的预览是否仍与本机文件一致；不会写盘')
-        self.review_draft = btn('核对草稿',self._toggle_draft,kind='flat',
-                                tip='比较左侧基准和将要保存的实际草稿')
-        self.previous = btn('',lambda:self.go(self.block-1),'up','flat','上一处差异')
-        self.following = btn('',lambda:self.go(self.block+1),'down','flat','下一处差异')
-        self.location = label('', 'green')
-        self.restore = btn('采用左侧',self.revert,kind='accent',tip='将选中的这一段替换为左侧版本，仅改草稿')
-        self.keep = btn('采用右侧',lambda:self._choose(False),kind='accent',tip='将选中的这一段采用打开时的工作区版本，仅改草稿')
-        self.undo = btn('撤销',lambda:self._undo(False),kind='flat')
-        self.redo = btn('重做',lambda:self._undo(True),kind='flat')
-        self.write = btn('保存…',self._save,'save','primary')
-        self.status = label('', 'muted')
+        self.compare=btn('左右对比',self._compare,kind='tab')
+        self.original=btn('原始补丁',self._original,kind='tab')
+        self.live=btn('核对并打开右侧草稿…',self._load_live,kind='primary',
+                      tip='核对当前文件是否与只读预览一致；此步不写入文件')
+        self.previous=btn('',lambda:self.go(self.block-1),'up','flat','上一处差异')
+        self.following=btn('',lambda:self.go(self.block+1),'down','flat','下一处差异')
+        self.location=label('','green')
+        self.restore=btn('采用左侧',lambda:self._choose(0),kind='btn')
+        self.keep=btn('采用右侧',lambda:self._choose(1),kind='btn',
+                      tip='只恢复所选段在打开窗口时的工作区内容，不改其他草稿')
+        self.choices=QWidget(self.gutter)
+        choices=QVBoxLayout(self.choices)
+        choices.setContentsMargins(2,0,2,0)
+        choices.setSpacing(4)
+        choices.addWidget(self.restore)
+        choices.addWidget(self.keep)
+        self.choices.resize(self.gutter.width(),self.choices.sizeHint().height())
+        self.undo=btn('撤销',lambda:self._undo(False),kind='flat')
+        self.redo=btn('重做',lambda:self._undo(True),kind='flat')
+        self.write=btn('保存…',self._save,'save','primary')
+        self.status=label('','muted')
         self.status.setWordWrap(True)
-        self.note = reason
-        self.head = label(path,'mono')
+        self.head=label(path,'mono')
         self.head.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
         self.head.setToolTip(path)
-        body = QVBoxLayout(self)
+
+        body=QVBoxLayout(self)
         body.setContentsMargins(14,10,14,12)
-        heading = QHBoxLayout()
-        self.badge = label(scope,'green')
+        heading=QHBoxLayout()
+        self.badge=label(scope,'green')
         heading.addWidget(self.badge)
         heading.addWidget(self.head,1)
         heading.addWidget(self.live)
         heading.addWidget(btn('关闭',self.close,'close','flat'))
         body.addLayout(heading)
-        bar = QHBoxLayout()
+        bar=QHBoxLayout()
         bar.setSpacing(4)
-        for tab in (self.compare,self.edit,self.original):
+        for tab in (self.compare,self.original):
             tab.setCheckable(True)
             bar.addWidget(tab)
         bar.addStretch()
-        for control in (self.previous,self.location,self.following,self.review_draft):
+        for control in (self.previous,self.location,self.following):
             bar.addWidget(control)
         body.addLayout(bar)
         body.addWidget(self.tabs,1)
-        actions = QHBoxLayout()
-        actions.addWidget(self.restore)
-        actions.addWidget(self.keep)
-        actions.addStretch()
+        actions=QHBoxLayout()
+        actions.addWidget(self.status,1)
         for control in (self.undo,self.redo,self.write):
             actions.addWidget(control)
         body.addLayout(actions)
-        body.addWidget(self.status)
         self.live.hide()
-        for control in (self.edit,self.restore,self.keep,self.review_draft,self.undo,self.redo,self.write):
+        for control in (self.undo,self.redo,self.write):
             control.hide()
-        from PySide6.QtWidgets import QPushButton
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
         self.saved.connect(self._finished)
         self.verified.connect(self._live_result)
+        self.right.updateRequest.connect(lambda *_:self._place_choices())
         if document:
             self._attach(document)
         self._compare()
 
     def offer_live(self,read,valid):
-        self._read_live, self._live_valid = read,valid
+        self._read_live,self._live_valid=read,valid
         self.live.show()
-        self.note = '这是原始预览。要编辑或采用某一段，请先核对当前工作区。'
+        self.note='这是原始预览。核对后才能进入工作区草稿。'
         self._actions()
 
     def _load_live(self):
@@ -578,244 +708,310 @@ class DiffDialog(QDialog):
         if not self._live_valid():
             self._live_result(None,'项目或文件选择已变化。请关闭后重新生成预览。')
             return
-        self.busy = True
+        self.busy=True
         self.live.setEnabled(False)
         self._actions()
 
         def work():
             try:
-                doc, reason = self._read_live()
+                doc,reason=self._read_live()
             except Exception:
-                doc, reason = None,'无法验证当前工作区。请关闭后重新生成预览。'
+                doc,reason=None,'无法验证当前工作区。请关闭后重新生成预览。'
             self.verified.emit(doc,reason)
         self.parent().pool.submit(work)
 
     def _live_result(self,doc,reason):
-        self.busy = False
+        self.busy=False
         self.live.hide()
         if doc and self._live_valid():
-            self.badge.setText('当前工作区 · 可编辑')
+            self.badge.setText('当前工作区 · 右侧可编辑')
             self.original.setText('原始预览')
             self._attach(doc)
             self._compare()
         else:
-            self.note = reason or '文件选择已变化。请关闭后重新生成预览。'
+            self.note=reason or '文件选择已变化。请关闭后重新生成预览。'
             self._actions()
 
     def _attach(self,doc):
-        self.doc = doc
-        self._original_rows,self._original_blocks = aligned(doc.left,doc.right)
-        self._versions = {sha256(doc.right.encode('utf8')).digest():frozenset()}
-        self.draft = _pane('编辑工作区草稿', False)
-        self.draft.setPlainText(doc.right)
-        self.right_tabs.addWidget(self.draft)
-        self.draft.verticalScrollBar().valueChanged.connect(self._sync_left)
-        self.draft.textChanged.connect(self._actions)
-        self.draft.undoAvailable.connect(self._actions)
-        self.draft.redoAvailable.connect(self._actions)
-        for control in (self.edit,self.undo,self.redo,self.write):
+        self.doc=doc
+        self._base,self._opening=_lines(doc.left),_lines(doc.right)
+        self._refreshing=True
+        try:
+            self.left.setPlainText(doc.left)
+            self.right.setPlainText(doc.right)
+            self.right.setReadOnly(False)
+        finally:
+            self._refreshing=False
+        if doc.base_exists:
+            self.left.use_sources()
+        self.right.use_sources()
+        self.restore.setToolTip('只用左侧基准替换所选段，不改其他草稿。' if doc.base_exists else
+                                '左侧没有此文件。采用左侧只清空草稿，不删除现有文件。')
+        self.right.textChanged.connect(self._text_changed)
+        self.right.undoAvailable.connect(self._actions)
+        self.right.redoAvailable.connect(self._actions)
+        for control in (self.undo,self.redo,self.write):
             control.show()
         QShortcut(QKeySequence.Save,self,activated=self._save)
-
-    def _sync_right(self,value):
-        self.right_tabs.currentWidget().verticalScrollBar().setValue(value)
-
-    def _sync_left(self,value):
-        if self.sender() is self.right_tabs.currentWidget().verticalScrollBar():
-            self.left.verticalScrollBar().setValue(value)
+        self._refresh_hunks()
+        self.go(0)
 
     def _text(self):
-        # toPlainText() silently converts NBSP to ordinary space.
-        return self.draft.document().toRawText().replace('\u2029','\n')
-
-    def _mode(self,button):
-        for tab in (self.compare,self.edit,self.original):
-            tab.setChecked(button is tab)
-        self.tabs.setCurrentWidget(self.raw if button is self.original else self.pair)
-        if self.doc:
-            self.right_tabs.setCurrentWidget(self.draft if button is self.edit else self.right)
-        self._actions()
-
-    def _actions(self,*_):
-        comparing = self.compare.isChecked()
-        navigating = comparing and bool(self.blocks)
-        valid = self.block >= 0 and self.block < len(self.blocks)
-        self.location.setText(f'{self.block+1 if valid else "–"} / {len(self.blocks)} 处')
-        self.location.setVisible(comparing)
-        self.previous.setVisible(navigating)
-        self.following.setVisible(navigating)
-        self.restore.setVisible(bool(self.doc) and comparing)
-        self.restore.setEnabled(navigating and valid and self._picked is not None and not self._review_draft)
-        self.keep.setVisible(bool(self.doc) and comparing)
-        self.keep.setEnabled(navigating and valid and self._picked is not None and not self._review_draft)
-        self.review_draft.setVisible(comparing and self._picked is not None)
-        self.review_draft.setText('对比原始两侧' if self._review_draft else '核对草稿')
-        if not self.doc:
-            self.status.setText('正在核对预览和当前工作区…' if self.busy else self.note)
-            return
-        self.undo.setEnabled(self.draft.document().isUndoAvailable())
-        self.redo.setEnabled(self.draft.document().isRedoAvailable())
-        dirty = self.draft.document().isModified() and self._text()!=self.doc.right
-        self.write.setEnabled(dirty and not self.busy)
-        if self.busy:
-            self.status.setText('正在核对文件和 Git 基线…')
-        elif self.original.isChecked():
-            self.status.setText('打开时的 Git 原始补丁，不含草稿中的修改。')
-        else:
-            state = '草稿未保存 · ' if dirty else ''
-            if self.edit.isChecked():
-                tip = '切回左右对比可核对草稿。'
-            elif self._picked is None:
-                tip = '右侧为手动编辑后的草稿。为保留手改，两侧采用暂不可用；撤销到手改前可重新选择。'
-            elif self._review_draft:
-                tip = '显示实际草稿。若需重新选择原始左/右版本，请点击「对比原始两侧」。'
-            else:
-                side = ('左侧基准' if self.block in self._picked else '右侧原版') if valid else '未选差异'
-                tip = '此段草稿采用：'+side+'。原始两侧固定，点「核对草稿」查看组合结果。'
-            index = '此文件有暂存改动，' if self.doc.staged else ''
-            self.status.setText(state+tip+index+'保存仅更新工作区，不改变暂存区。')
-
-    def _original(self):
-        self._mode(self.original)
-
-    def _toggle_draft(self):
-        self._review_draft = not self._review_draft
-        self._compare()
+        # QTextDocument.toPlainText normalizes NBSP; the raw editor is authoritative.
+        return self.right.document().toRawText().replace('\u2029','\n')
 
     def _compare(self):
-        if self.doc and (self.draft.blockCount() > 3501 or self.draft.document().characterCount() > _MAX+1):
-            self._mode(self.edit)
-            self.status.setText('草稿超出比较限制，请撤销粘贴或缩短内容。')
-            return
-        last,self.block = self.block,-1
+        self.compare.setChecked(True)
+        self.original.setChecked(False)
+        self.tabs.setCurrentWidget(self.pair)
         if self.doc:
-            text = self._text()
-            self._picked = self._versions.get(sha256(text.encode('utf8','surrogatepass')).digest())
-            if self._picked is None:
-                self._review_draft = False
-            if self._picked is None or self._review_draft:
-                self.rows,self.blocks = aligned(self.doc.left,text)
-            else:
-                self.rows,self.blocks = self._original_rows,self._original_blocks
+            self.old_title.setText('基准提交  ·  '+self.doc.base if self.doc.base_exists
+                                   else '新增文件 · 基准无此文件')
+            eol='CRLF' if self.doc.eol=='\r\n' else 'LF'
+            enc='UTF-8 BOM' if self.doc.bom else 'UTF-8'
+            self.new_title.setText(f'右侧草稿（可编辑）  ·  {eol} / {enc}')
+            self._fresh()
+            self.right.setFocus()
         else:
-            self.rows,self.blocks = patch_rows(self.raw.toPlainText())
-        if not self.doc and not self.rows:
-            self.compare.setEnabled(False)
-            self._original()
-            return
-        self.old_title.setText('基准提交  ·  '+self.doc.base if self.doc else '改动前')
-        self.new_title.setText(('右侧草稿' if self._picked is None or self._review_draft else
-                                '打开时的工作区') if self.doc else '改动后')
-        self._mode(self.compare)
-        for side,pane in ((0,self.left),(2,self.right)):
-            def display(row):
-                number, content = row[side:side+2]
-                sign = ('−' if not side else '+') if number and row[4] else ' '
-                text = content.rstrip('\r\n')
-                if number and not content.endswith('\n'):
-                    text += '  ⟵ 无末尾换行'
-                return f'{number or "":>4}  {sign}  {text}'
-            pane.blockSignals(True)
-            pane._window = None
-            pane.setPlainText('\n'.join(map(display,self.rows)))
-            pane.blockSignals(False)
-        self.go(max(0,min(last,len(self.blocks)-1)))
+            self.rows,self.blocks=patch_rows(self.raw.toPlainText())
+            if not self.rows:
+                self.compare.setEnabled(False)
+                self._original()
+                return
+            self.old_title.setText('基准无此文件' if '--- /dev/null\n' in self.raw.toPlainText() else '改动前')
+            self.new_title.setText('改动后')
+            for i,pane in enumerate((self.left,self.right)):
+                def display(row):
+                    n,line=row[i*2:i*2+2]
+                    signed=(('−','+')[i]) if n and row[-1] else ' '
+                    return f'{n or "":>4}  {signed}  {line.rstrip(chr(13)+chr(10))}'
+                pane.blockSignals(True)
+                pane.setPlainText('\n'.join(map(display,self.rows)))
+                pane.blockSignals(False)
+            self.go(0)
+        self._actions()
 
-    def _edit(self):
-        if not self.doc:
-            return
-        line = self.blocks[self.block][4] if self.block >= 0 and self.compare.isChecked() else None
-        if line is not None and self._picked is not None and not self._review_draft:
-            line += sum(b-a-d+c for i,(_,_,a,b,c,d) in enumerate(self.blocks[:self.block])
-                        if i in self._picked)
-        self._mode(self.edit)
-        self.old_title.setText('基准提交  ·  '+self.doc.base)
-        self.new_title.setText('工作区草稿  ·  '+('CRLF' if self.doc.eol=='\r\n' else 'LF')
-                               +(' · UTF-8 BOM' if self.doc.bom else ' · UTF-8'))
-        self.left.marks((),-1,-1)
-        self.left.blockSignals(True)
-        self.left.setPlainText(self.doc.left)
-        self.left.blockSignals(False)
-        if line is not None:
-            cursor = QTextCursor(self.draft.document().findBlockByNumber(min(line,self.draft.blockCount()-1)))
-            self.draft.setTextCursor(cursor)
-            self.draft.centerCursor()
-        self.left.verticalScrollBar().setValue(self.draft.verticalScrollBar().value())
-        self.draft.setFocus()
+    def _original(self):
+        self.compare.setChecked(False)
+        self.original.setChecked(True)
+        self.tabs.setCurrentWidget(self.raw)
+        self._actions()
 
-    def pick(self,line):
-        if not self.compare.isChecked():
+    def _text_changed(self):
+        if self._refreshing:
             return
-        selected = next((i for i,b in enumerate(self.blocks) if b[0]<=line<b[1]),-1)
-        if selected != self.block:
-            self.block = selected
+        self._timer.start()
+        self._actions()
+
+    def _fresh(self):
+        if self._timer.isActive():
+            self._refresh_hunks()
+
+    def _refresh_hunks(self,line=None):
+        self._timer.stop()
+        self._refreshing=True
+        try:
+            bounded=self.right.blockCount()<=3501 and self.right.document().characterCount()<=_MAX+1
+            text=self._text() if bounded else ''
+            self._dirty=not bounded or text!=self.doc.right
+            self._valid_draft=bounded and _plain(text) and len(text.encode('utf8'))<=_MAX
+            self._draft=_lines(text) if self._valid_draft else []
+            self.blocks,ops=merge_hunks(self._base,self._opening,self._draft) if self._valid_draft else ([],[])
+            self._maps=_scroll_maps(ops,len(self._base),len(self._draft)) if self._valid_draft else ()
+            if line is None:
+                line=self.right.textCursor().blockNumber()
+            self.block=self._find(1,line)
+            self._pane_rows=[]
+            for side,content in enumerate((self._base,self._draft)):
+                marked=[(False,)]*(len(content)+1)
+                for hunk in self.blocks:
+                    n,m=self._span(hunk,side)
+                    if n<m:
+                        marked[n:m]=[(True,)]*(m-n)
+                self._pane_rows.append(marked)
+        finally:
+            self._refreshing=False
+        self._paint()
+
+    def _span(self,hunk,side):
+        return hunk[side*4:side*4+2] if self.doc else hunk[:2]
+
+    def _find(self,side,line):
+        spans=[self._span(h,side) for h in self.blocks]
+        exact=next((i for i,(n,m) in enumerate(spans) if n<=line<m),-1)
+        if exact>=0:
+            return exact
+        return next((i for i,(n,m) in enumerate(spans) if n==m==line),-1)
+
+    def _picked(self,side,line=None):
+        if not self.compare.isChecked() or self._refreshing or self._timer.isActive():
+            return
+        pane=(self.left,self.right)[side]
+        selected=self._find(side,pane.textCursor().blockNumber() if line is None else line)
+        if selected!=self.block:
+            self.block=selected
             self._paint()
 
     def go(self,index):
+        self._fresh()
         if self.blocks:
-            self.block = index % len(self.blocks)
-            line = self.blocks[self.block][0]
-            self.left.verticalScrollBar().setValue(max(0,line-4))
+            self.block=index%len(self.blocks)
+            hunk=self.blocks[self.block]
+            self._syncing=True
+            try:
+                for side,pane in enumerate((self.left,self.right)):
+                    first=self._span(hunk,side)[0]
+                    pane.verticalScrollBar().setValue(max(0,first-4))
+            finally:
+                self._syncing=False
         self._paint()
 
+    def _sync(self,side):
+        if self._syncing or self._refreshing or self._timer.isActive():
+            return
+        self._syncing=True
+        try:
+            source,target=(self.right,self.left) if side else (self.left,self.right)
+            top=source.firstVisibleBlock().blockNumber()
+            if top<0:
+                return
+            if self.doc:
+                if not self._maps:
+                    return
+                table=self._maps[side]
+                top=table[min(top,len(table)-1)]
+            target.verticalScrollBar().setValue(top)
+        finally:
+            self._syncing=False
+            self._place_choices()
+
     def _paint(self):
-        start,end = self.blocks[self.block][:2] if self.block>=0 else (-1,-1)
-        for pane in (self.left,self.right):
-            pane.marks(self.rows,start,end)
+        for side,pane in enumerate((self.left,self.right)):
+            n,m=self._span(self.blocks[self.block],side) if self.block>=0 else (-1,-1)
+            pane.marks(self._pane_rows[side] if self.doc else self.rows,n,m)
         self._actions()
 
-    def _choose(self,left):
-        if (self.block < 0 or not self.compare.isChecked() or not self.doc
-                or self._picked is None or self._review_draft):
+    def _place_choices(self):
+        if not self.choices.isVisible() or self.block<0 or self.block>=len(self.blocks):
             return
-        block = self.blocks[self.block]
-        old = self._text()
-        indices = (self._picked | {self.block}) if left else (self._picked - {self.block})
-        original = self.doc.right.splitlines(True)
-        base = self.doc.left.splitlines(True)
-        for i in sorted(indices,reverse=True):
-            _,_,a,b,c,d = self._original_blocks[i]
-            original[c:d] = base[a:b]
-        text = ''.join(original)
-        key = sha256(text.encode('utf8')).digest()
-        if key not in self._versions and len(self._versions)>=192:
-            candidates = iter(self._versions)
-            next(candidates)  # Retain the original working-copy decision state.
-            del self._versions[next(candidates)]
-        self._versions[key] = indices
-        if text == old:
-            return
-        cursor = self.draft.textCursor()
-        cursor.select(QTextCursor.Document)
-        cursor.insertText(text)
-        self._compare()
-        self.left.verticalScrollBar().setValue(max(0,block[0]-4))
+        n=self._span(self.blocks[self.block],1)[0]
+        cursor=QTextCursor(self.right.document())
+        cursor.setPosition(self._position(n))
+        local=self.right.cursorRect(cursor).center()
+        center=self.gutter.mapFromGlobal(self.right.viewport().mapToGlobal(local)).y()
+        y=max(4,min(center-self.choices.height()//2,
+                    self.gutter.height()-self.choices.height()-4))
+        if self.choices.y()!=y:
+            self.choices.move(0,y)
 
-    def revert(self):
-        self._choose(True)
+    def _actions(self,*_):
+        comparing=self.compare.isChecked()
+        valid=self.block>=0 and self.block<len(self.blocks)
+        self.location.setText(f'{self.block+1 if valid else "–"} / {len(self.blocks)} 处')
+        self.location.setVisible(comparing)
+        for control in (self.previous,self.following):
+            control.setVisible(comparing and bool(self.blocks))
+        self.gutter.setVisible(bool(self.doc and comparing))
+        # While debounce runs there is deliberately no old actionable row.
+        self.choices.setVisible(bool(self.doc and comparing and valid and not self.busy
+                                     and not self._timer.isActive()))
+        if not self.doc:
+            self.status.setText('正在核对预览和当前工作区…' if self.busy else self.note)
+            return
+        self._place_choices()
+        self.undo.setEnabled(self.right.document().isUndoAvailable() and not self.busy)
+        self.redo.setEnabled(self.right.document().isRedoAvailable() and not self.busy)
+        dirty=self.right.document().isModified() if self._timer.isActive() else self._dirty
+        self.write.setEnabled(dirty and not self.busy)
+        if self.busy:
+            self.status.setText('正在核对文件和 Git 基线…')
+            return
+        if self.original.isChecked():
+            self.status.setText('打开时的原始补丁，不含草稿。')
+            return
+        hint='右侧可直接编辑。点选差异或右键取用，确认保存前不会写文件。'
+        if not self._valid_draft:
+            hint='草稿超出限制或含不支持内容，暂不对比。请缩小草稿后再试。'
+        elif not self.doc.base_exists:
+            hint='左侧没有此文件；采用左侧只清空草稿，不删除文件。'
+        if self.doc.staged:
+            hint+=' 保存不改变 Git 暂存区。'
+        self.status.setText(('草稿未保存 · ' if dirty else '')+hint)
+
+    def _context(self,side,point):
+        self._fresh()
+        pane=(self.left,self.right)[side]
+        clicked=self._find(side,pane.cursorForPosition(point).blockNumber())
+        if clicked>=0:
+            self.block=clicked
+            self._paint()
+        menu=pane.createStandardContextMenu(point)
+        if self.doc and clicked>=0 and not self.busy:
+            first=menu.actions()[0] if menu.actions() else None
+            for label,choice in (('采用左侧',0),('采用右侧（打开时的内容）',1)):
+                action=QAction(label,menu)
+                action.triggered.connect(lambda _checked,c=choice:self._choose_context(side,point,c))
+                menu.insertAction(first,action)
+            menu.insertSeparator(first)
+        menu.exec(pane.viewport().mapToGlobal(point))
+        menu.deleteLater()
+
+    def _choose_context(self,side,point,choice):
+        self._fresh()
+        pane=(self.left,self.right)[side]
+        self.block=self._find(side,pane.cursorForPosition(point).blockNumber())
+        self._choose(choice)
+
+    def _position(self,line):
+        doc=self.right.document()
+        block=doc.findBlockByNumber(line)
+        return block.position() if block.isValid() else doc.characterCount()-1
+
+    def _choose(self,choice):
+        self._fresh()
+        if not self.doc or self.busy or not self.compare.isChecked() or self.block<0:
+            return
+        a,b,c,d,e,f=self.blocks[self.block]
+        selected=self._base[a:b] if choice==0 else self._opening[c:d]
+        if selected==self._draft[e:f]:
+            return
+        cursor=QTextCursor(self.right.document())
+        cursor.setPosition(self._position(e))
+        cursor.setPosition(self._position(f),QTextCursor.KeepAnchor)
+        self._refreshing=True
+        try:
+            cursor.beginEditBlock()
+            cursor.insertText(''.join(selected))
+            cursor.endEditBlock()
+        finally:
+            self._refreshing=False
+        self._refresh_hunks(e)
 
     def _undo(self,redo):
-        (self.draft.redo if redo else self.draft.undo)()
-        if not self.edit.isChecked():
-            self._compare()
+        self._fresh()
+        line=self._span(self.blocks[self.block],1)[0] if self.block>=0 else None
+        (self.right.redo if redo else self.right.undo)()
+        self._refresh_hunks(line)
 
     def _save(self):
         if self.busy or not self.doc or not self.write.isEnabled():
             return
-        draft = self._text()
-        if draft == self.doc.right:
-            self.draft.document().setModified(False)
+        draft=self._text()
+        if draft==self.doc.right:
+            self._dirty=False
+            self.right.document().setModified(False)
             self._actions()
             return
         if not _plain(draft) or len(draft.encode('utf8'))>_MAX:
-            QMessageBox.warning(self,'未保存','草稿超出限制或包含不支持的字符或敏感内容。')
+            QMessageBox.warning(self,'未保存','草稿超出限制或包含不支持的字符、敏感内容。')
             return
-        self._review_draft = True
         self._compare()
+        detail=('草稿为空，将清空文件内容，但保留文件，不删除。' if not draft else
+                '将右侧草稿写入这个文件，覆盖工作区中的内容。')
         if not _ask(self,'保存工作区文件？',
-                    self.path+'\n\n将右侧草稿写入这个文件，覆盖工作区中的内容。Git 暂存区保持不变，原审查预览将失效。'):
+                    self.path+'\n\n'+detail+'Git 暂存区保持不变，原审查预览将失效。'):
             return
-        self.busy = True
+        self.busy=True
         self._actions()
         self.setEnabled(False)
 
@@ -831,23 +1027,23 @@ class DiffDialog(QDialog):
         self.parent().pool.submit(save)
 
     def _finished(self,error):
-        self.busy = False
+        self.busy=False
         self.setEnabled(True)
         self._actions()
         if error:
             QMessageBox.warning(self,'未保存',error)
             return
-        parent = self.parent()
-        parent.plan = None
-        parent.latest = None
-        parent.lastreport = ''
+        parent=self.parent()
+        parent.plan=None
+        parent.latest=None
+        parent.lastreport=''
         self.accept()
         parent.refresh()
 
     def reject(self):
         if self.busy:
             return
-        if (self.doc and self.draft.document().isModified() and self._text()!=self.doc.right
+        if (self.doc and self.right.document().isModified() and self._text()!=self.doc.right
                 and not _ask(self,'放弃草稿？','关闭后将丢失未保存的编辑和还原。')):
             return
         super().reject()

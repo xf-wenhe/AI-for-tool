@@ -19,7 +19,7 @@
   const safe = (n, fallback) => Number.isFinite(n) ? n : fallback;
   const toRange = (n, lo, hi, fallback) => clamp(safe(n, fallback), lo, hi);
   const TAU = Math.PI * 2;
-  const KEY = 'neondrift:run:v1';
+  const KEY = 'neondrift:run:future-city:v1'; // Do not fall back to the old slot; move progress by explicit JSON import.
   const spawn = () => ({ x: 0, y: 0, z: 5, hp: 100, maxHp: 100, stamina: 100, credits: 120, heat: 0 });
   // null = an empty slot, undefined = storage is temporarily unreadable.
   function savedBytes() {
@@ -95,11 +95,14 @@
     const cube = new T.BoxGeometry(1,1,1), materials = new Map();
     const coat = 0x1d304a, dark = 0x10192c, steel = 0x50648b;
     const coral = 0xff6545, cyan = 0x6afff4;
-    function block(parent, x,y,z, w,h,d, col, glow=false) {
+    function finish(col,glow=false) {
       const key = String(col)+glow;
       if (!materials.has(key)) materials.set(key, glow ?
-        new T.MeshBasicMaterial({color: col}) : new T.MeshLambertMaterial({color: col}));
-      const mesh = new T.Mesh(cube, materials.get(key));
+        new T.MeshBasicMaterial({color:col}) : new T.MeshLambertMaterial({color:col}));
+      return materials.get(key);
+    }
+    function block(parent, x,y,z, w,h,d, col, glow=false) {
+      const mesh = new T.Mesh(cube,finish(col,glow));
       mesh.scale.set(w,h,d); mesh.position.set(x,y,z); parent.add(mesh); return mesh;
     }
     function joint(parent,x,y,z) {
@@ -113,8 +116,23 @@
     block(body,0,1.155,.269,.268,.277,.04,steel);
     block(body,0,1.205,.292,.174,.034,.012,cyan,true);
     block(body,0,1.125,.292,.088,.017,.012,cyan,true);
-    block(body,0,1.595,0,.35,.338,.329,dark);
-    block(body,0,1.728,-.018,.34,.102,.335,steel);
+    // Closed commuter helmet: jaw, visor rim, crown. Replaces the two
+    // boxes with the same 24 triangles and two existing material draws.
+    const helmet = new T.BufferGeometry();
+    helmet.setAttribute('position',new T.Float32BufferAttribute([
+      -.110,1.426,-.126, .110,1.426,-.126, .110,1.426,.145, -.110,1.426,.145,
+      -.098,1.658,-.1855, .098,1.658,-.1855, .175,1.658,-.012,
+       .112,1.658,.1645, -.112,1.658,.1645, -.175,1.658,-.012,
+      -.091,1.779,-.097, .091,1.779,-.097, .091,1.779,.087, -.091,1.779,.087
+    ],3));
+    helmet.setIndex([
+      0,1,2, 0,2,3, 0,4,5, 0,5,1, 1,5,6, 1,6,2,
+      2,6,7, 2,7,8, 2,8,3, 3,8,9, 3,9,0, 0,9,4,
+      10,12,11, 10,13,12, 10,5,4, 10,11,5, 11,6,5, 11,12,6,
+      12,7,6, 12,8,7, 12,13,8, 13,9,8, 13,10,9, 10,4,9
+    ]);
+    helmet.addGroup(0,36,0);helmet.addGroup(36,36,1);helmet.computeVertexNormals();
+    const head=new T.Mesh(helmet,[finish(dark),finish(steel)]);body.add(head);
     block(body,0,1.603,-.159,.365,.092,.063,cyan,true);
     block(body,0,1.612,.169,.19,.034,.02,coral,true);
     const limbs = [-1,1].map(side => {
@@ -231,6 +249,10 @@
     let dialogName = '', modalId = 0, firstPerson = false;
     let dragId = null, hoverId = null, lastX = 0, lastY = 0;
     let touchDrag = false, dragTravel = 0, dragStart = 0;
+    // The movement thumb and look gesture own separate pointer IDs. Never put
+    // synthetic touch keys into the physical keyboard set (hybrid devices).
+    let touchPad = null, stickId = null, stickX = 0, stickY = 0;
+    let stickCX = 0, stickCY = 0, stickRadius = 1;
     let lookMode = 'move', invertY = false, reducedEffects = false;
     let pendingX = 0, pendingY = 0, edgeTurn = 0, edgeTime = 0;
     let sensitivity = 1, quality = 'medium', time = 0, titleTime = 0;
@@ -257,18 +279,18 @@
         return true;
       } : null,
       districtAt: (x,z) => world.districtAt(x,z),
-      track: id => {
+      track: (id,cancel) => {
         if (mode !== 'paused' || !loaded || !gameplay.track) return;
-        gameplay.track(id); updateHUD(); save();
+        gameplay.track(id,cancel); updateHUD(); save();
       },
     });
-    applySettings(hud.settings);
+    applySettings(hud.settings,true);
     const gameplay = new window.CityGameplay(scene,world,{
       player, save, returnHome, travelTo, motion, notice: msg => hud.notice(msg), sound: name => audio.play(name),
       dialog, closeDialog, look: () => new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),
     });
     function resize() {
-      endLook();
+      endLook(); endStick();
       const w = Math.max(1,innerWidth), h = Math.max(1,innerHeight);
       const budget = {low:900000, medium:2060000, high:3686400}[quality];
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6, Math.sqrt(budget/(w*h))));
@@ -276,7 +298,8 @@
       needsRedraw = true;
       camera.aspect = w/h; camera.updateProjectionMatrix();
     }
-    function applySettings(opts = {}) {
+    function applySettings(opts = {}, initial = false) {
+      const oldQuality = quality, oldEffects = reducedEffects, oldVolume = audio.volume, oldLook = lookMode;
       sensitivity = toRange(opts.sensitivity,.5,2,sensitivity);
       if (['move','drag','lock'].includes(opts.lookMode)) {
         lookMode = opts.lookMode;
@@ -284,12 +307,17 @@
       if (typeof opts.invertY === 'boolean') invertY = opts.invertY;
       if (typeof opts.reducedEffects === 'boolean') reducedEffects = opts.reducedEffects;
       audio.volume = toRange(opts.volume,0,1,audio.volume);
-      audio.sync();
+      if (initial || audio.volume !== oldVolume) audio.sync();
       if (['low','medium','high'].includes(opts.quality)) quality = opts.quality;
-      world.setEffects?.({quality,reducedEffects});
-      resize();
+      if (initial || quality !== oldQuality || reducedEffects !== oldEffects) {
+        world.setEffects?.({quality,reducedEffects});
+        needsRedraw = true;
+      }
+      // Resizing reallocates the WebGL drawing buffer. Audio/input sliders do not change its size.
+      if (initial || quality !== oldQuality) resize();
+      else if (lookMode !== oldLook) endLook();
     }
-    function save() {
+    function save(reason) {
       if (!loaded || mode === 'title' || player.hp <= 0) return false;
       sinceSave = 0;
       let raw;
@@ -310,7 +338,10 @@
         if (current !== saveBase && current !== raw) {
           return keepLocal('其他页面已更改存档。本局仅保留在此页，请从主菜单导出。');
         }
-        localStorage.setItem(KEY,raw);
+        // Re-check the actual slot every time. A known identical, already saved snapshot needs no second lifecycle write.
+        if (!(reason === 'lifecycle' && !storageWarning && current === saveBase && current === raw)) {
+          localStorage.setItem(KEY,raw);
+        }
         rememberSave(memorySave, raw);
         return true;
       } catch (_) {
@@ -318,7 +349,7 @@
       }
     }
     function clearInput() {
-      keys.clear(); endLook(); jumpQueued = false; ride?.stop(); audio.rideTone?.update(null);
+      keys.clear(); endLook(); endStick(); jumpQueued = false; ride?.stop(); audio.rideTone?.update(null);
       vx = vz = 0;
     }
     function resetMotion() {
@@ -406,15 +437,17 @@
       hud.title(!!currentSave());
       if (storageWarning) hud.notice(storageWarning);
     }
-    function pause(remember=true) {
+    function pause(remember=true, cause='manual') {
       if (mode !== 'playing') return;
-      updateHUD();
-      mode = 'paused'; clearInput(); if (remember) save();
-      audio.active = false; audio.sync(); hud.pause();
+      updateHUD(false);
+      mode = 'paused'; clearInput();
+      const stored = remember && save(cause === 'focus' ? 'lifecycle' : undefined);
+      audio.active = false; audio.sync(); hud.pause(cause);
       if (storageWarning) hud.notice(storageWarning);
+      return stored;
     }
     function resume() {
-      if (mode !== 'paused' || !canRender()) return;
+      if (mode !== 'paused' || document.hidden || !canRender()) return;
       mode = 'playing'; audio.active = true; audio.enable();
       hud.play(); updateHUD(); focusGame();
     }
@@ -487,7 +520,77 @@
       yaw = (yaw - dx) % TAU;
       pitch = clamp(pitch - dy,-1.15,1.2);
     }
+    function toggleView() {
+      firstPerson = !firstPerson; audio.play('click');
+      hud.notice(firstPerson ? '第一人称' : '第三人称'); updateHUD();
+    }
+    function interact() {
+      if (ride?.active) {
+        if (ride.speed >= .15) { hud.notice('先按空格刹车，再调查'); return; }
+        ride.leave(); updateHUD();
+      }
+      gameplay.interact();
+    }
     const held = code => keys.has(code) ? 1 : 0;
+    // Only used when a thumb is down during a ride. The desktop path keeps
+    // the actual key set and the existing brake/steering simulation.
+    const touchRideKeys = {has(code) {
+      return keys.has(code) || (code === 'KeyW' && stickY < -.28) || (code === 'KeyS' && stickY > .28) ||
+        (code === 'KeyA' && stickX < -.28) || (code === 'KeyD' && stickX > .28);
+    }};
+    function endStick() {
+      if (stickId === null) return;
+      const id = stickId;
+      stickId = null; stickX = stickY = 0;
+      touchPad.classList.remove('nd-active');
+      touchPad.style.removeProperty('--nd-stick-x'); touchPad.style.removeProperty('--nd-stick-y');
+      if (touchPad.hasPointerCapture?.(id)) touchPad.releasePointerCapture(id);
+    }
+    function setStick(e) {
+      const x = (e.clientX-stickCX)/stickRadius, y = (e.clientY-stickCY)/stickRadius;
+      const length = Math.hypot(x,y);
+      // Radial deadzone; partial travel is a slow walk. Diagonals never add speed.
+      const scale = length > .16 ? Math.min(1,(length-.16)/.84)/length : 0;
+      stickX = x*scale; stickY = y*scale;
+      touchPad.style.setProperty('--nd-stick-x',stickX.toFixed(3));
+      touchPad.style.setProperty('--nd-stick-y',stickY.toFixed(3));
+    }
+    const pad = document.getElementById('nd-touch-pad'), touchPause = document.getElementById('nd-touch-pause');
+    const touchInteract = document.getElementById('nd-prompt');
+    if (pad && touchPause && touchInteract && hud.ui?.live) {
+      touchPad = pad;
+      pad.addEventListener('pointerdown', e => {
+        if (mode !== 'playing' || stickId !== null || e.pointerType !== 'touch') return;
+        const r = pad.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        stickId = e.pointerId; stickCX = r.left+r.width/2; stickCY = r.top+r.height/2;
+        stickRadius = Math.max(1, Math.min(r.width,r.height)/2);
+        e.preventDefault(); focusGame(); pad.classList.add('nd-active'); setStick(e);
+        try { pad.setPointerCapture(stickId); } catch (_) { /* Document handles an uncaptured contact. */ }
+      });
+      document.addEventListener('pointermove', e => { if (e.pointerId === stickId) setStick(e); });
+      const releaseStick = e => { if (e.pointerId === stickId) endStick(); };
+      document.addEventListener('pointerup', releaseStick);
+      document.addEventListener('pointercancel', releaseStick);
+      pad.addEventListener('lostpointercapture', releaseStick);
+      touchPause.addEventListener('click', () => { if (mode === 'playing') pause(); });
+      touchInteract.addEventListener('click', () => {
+        if (mode !== 'playing' || touchInteract.hidden) return;
+        interact();
+        if (mode === 'playing') focusGame();
+      });
+      hud.ui.live.classList.add('nd-touch-ready');
+      const touchView = document.getElementById('nd-touch-view');
+      const coarse = touchView && window.matchMedia?.('(pointer: coarse)');
+      if (touchView && coarse) {
+        touchView.addEventListener('click', () => {
+          if (!coarse.matches || mode !== 'playing' || document.hidden || photo?.active ||
+              hud.isOptionsOpen?.() || !canRender()) return;
+          toggleView(); focusGame();
+        });
+        hud.ui.live.classList.add('nd-touch-camera-ready');
+      }
+    }
     const bindings = new Set(('KeyW KeyA KeyS KeyD ShiftLeft ShiftRight Space KeyV KeyE KeyF KeyP KeyM ' +
       'ArrowLeft ArrowRight ArrowUp ArrowDown Escape KeyJ KeyB KeyK Tab').split(' '));
     window.addEventListener('keydown', event => {
@@ -513,23 +616,19 @@
         if (!event.repeat) { pause(); hud.journal(true); }
         return;
       }
+      event.preventDefault();
+      // A key held through blur must not steer the new session via autorepeat.
+      if (event.repeat && !keys.has(code)) return;
       if (code.startsWith('Arrow')) resetHover();
-      event.preventDefault(); keys.add(code);
+      keys.add(code);
       if (event.repeat) return;
       switch (code) {
-        case 'KeyE':
-          if (ride?.active) {
-            if (ride.speed >= .15) { hud.notice('先按空格刹车，再调查'); break; }
-            ride.leave(); updateHUD();
-          }
-          gameplay.interact(); break;
+        case 'KeyE': interact(); break;
         case 'KeyB':
           if (ride?.toggle(gameplay)) { vx = vz = vy = stance = punch = shake = 0; jumpQueued = false; updateHUD(); }
           break;
         case 'KeyF': attack(); break;
-        case 'KeyV':
-          firstPerson = !firstPerson; audio.play('click');
-          hud.notice(firstPerson ? '第一人称' : '第三人称'); updateHUD(); break;
+        case 'KeyV': toggleView(); break;
         case 'Space': jumpQueued = !ride?.active; break;
         case 'KeyM':
           audio.muted = !audio.muted; audio.sync();
@@ -545,8 +644,9 @@
     canvas.addEventListener('pointerenter', resetHover);
     canvas.addEventListener('pointerleave', resetHover);
     canvas.addEventListener('pointerdown', event => {
-      if (mode !== 'playing' || dragId !== null || event.isPrimary === false) return;
       const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
+      if (mode !== 'playing' || dragId !== null ||
+          (event.isPrimary === false && !(event.pointerType === 'touch' && stickId !== null))) return;
       if (!touch && event.button === 0 && !(event.buttons & 2)) {
         if (lookMode !== 'lock') resetHover();
         focusGame(); attack(); return;
@@ -599,30 +699,34 @@
       if (event.pointerId === hoverId && (event.type !== 'pointerup' || lookMode !== 'lock')) resetHover();
       if (event.pointerId !== dragId) return;
       const tap = touchDrag && event.type === 'pointerup' &&
-        dragTravel < 7 && event.timeStamp-dragStart < 360;
+        dragTravel + Math.hypot(event.clientX-lastX,event.clientY-lastY) < 7 && event.timeStamp-dragStart < 360;
       endLook();
       if (tap) attack();
     }
     document.addEventListener('pointerup', finishLook);
     document.addEventListener('pointercancel', finishLook);
     canvas.addEventListener('lostpointercapture', finishLook);
-    // Only the bare backdrop resumes. Settings, photo, journal, and their
-    // backdrops keep ownership of their clicks, including rapid open/close.
+    // Only the ordinary bare backdrop resumes. A focus interruption, settings,
+    // photo, and journal keep ownership of their clicks.
     document.addEventListener('pointerdown', event => {
       if (lookMode !== 'lock' || event.button !== 0 || event.isPrimary === false) return;
       if ((mode !== 'paused' && mode !== 'dialog') || photo?.active || hud.isOptionsOpen?.() || !canRender()) return;
+      if (mode === 'paused' && hud.isFocusPause()) return;
       if (event.target !== canvas && event.target !== document.getElementById('nd-screen')) return;
       event.preventDefault();
       if (mode === 'dialog') closeDialog(); else resume();
     });
     window.addEventListener('blur', () => {
-      if (mode === 'playing') pause();
+      if (mode === 'playing') pause(true, 'focus');
       else clearInput();
     });
-    window.addEventListener('pagehide', save);
+    window.addEventListener('pagehide', () => save('lifecycle'));
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { pause(); save(); }
+      if (!document.hidden) return;
+      if (mode === 'playing' && pause(true, 'focus')) return;
+      // Keep the original retry after an unsuccessful focus save, and flush unrelated paused/dialogue changes.
+      save('lifecycle');
     });
     // A context-restored event only reinitializes WebGL. Keep the simulation
     // frozen until Three has uploaded the scene and actually drawn a new frame.
@@ -690,17 +794,17 @@
       rotate((held('ArrowRight')-held('ArrowLeft'))*2.05*turnRate,
         (held('ArrowDown')-held('ArrowUp'))*1.34*turnRate);
       if (ride?.active) {
-        yaw = ride.step(dt,yaw,keys);
+        yaw = ride.step(dt,yaw,stickId === null ? keys : touchRideKeys);
         vx = vz = vy = stance = punch = shake = 0; jumpQueued = false;
         if (time >= regenAt) player.stamina = Math.min(100,player.stamina+19*dt);
         return;
       }
-      const forward = held('KeyW')-held('KeyS'), right = held('KeyD')-held('KeyA');
+      const forward = clamp(held('KeyW')-held('KeyS')-stickY,-1,1), right = clamp(held('KeyD')-held('KeyA')+stickX,-1,1);
       const magnitude = Math.hypot(forward,right);
       if (player.stamina <= 0) tired = true;
       if (player.stamina >= 20) tired = false;
       const running = (held('ShiftLeft') || held('ShiftRight')) && magnitude && !tired;
-      const speed = (running ? 8.8 : 4.75) / (magnitude || 1);
+      const speed = (running ? 8.8 : 4.75) / Math.max(1,magnitude);
       const sin = Math.sin(yaw), cos = Math.cos(yaw);
       const accel = 1-Math.exp(-dt*(magnitude ? 14 : 19));
       vx += ((right*cos - forward*sin)*speed-vx)*accel;
@@ -763,7 +867,7 @@
       return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
     }
     const district = () => world.districtAt(player.x,player.z);
-    function updateHUD() {
+    function updateHUD(streetGuide=mode==='playing') {
       sinceHUD = 0;
       const neighborhood = district();
       audio.ambience?.update(neighborhood,hours());
@@ -771,7 +875,7 @@
       const bike = ride?.state();
       audio.rideTone?.update(bike);
       hud.update({
-        ...gameplay.getHUD(), player, district:neighborhood, weather, time:clock(), yaw, firstPerson,
+        ...gameplay.getHUD(streetGuide), player, district:neighborhood, weather, time:clock(), yaw, firstPerson,
         places:world.places || [], lookMode, invertY, ride:bike,
         sound:!audio.muted && audio.volume > 0, quality,
       });
@@ -855,7 +959,7 @@
     }
     // Read-only diagnostic snapshot: no references into mutable simulation objects.
     function snapshot() {
-      const h = gameplay.getHUD();
+      const h = gameplay.getHUD(mode==='playing');
       return JSON.parse(JSON.stringify({
         ...h, mode, graphics, ...player, player, firstPerson, yaw, pitch, clock:clock(),
         time, district:district(), hasSave:!!currentSave(),

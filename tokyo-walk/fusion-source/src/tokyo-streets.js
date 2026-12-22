@@ -1,3 +1,4 @@
+import {coastMirrorUniforms,createCoastMirrorCamera} from 'city/coast-reflection';
 import { paintGardens, gardenProps, crossing, pondAt, greenAt, nearWater, initPonds } from 'city/tokyo-gardens';
 import { buildRails, railNearby, nearBoarding, stationArea, paintStation } from 'city/tokyo-railway';
 import * as THREE from 'three';
@@ -41,7 +42,8 @@ function roadDust(){
 const grit=roadDust();
 const wet={value:0},evening={value:0};
 export function streetCondition(time){
-  wet.value=time==='rain'?1:time==='night'?.34:0;
+  // Clear night keeps the shop and lamp glow, but does not imply standing rainwater.
+  wet.value=time==='rain'?1:0;
   evening.value=time==='afternoon'?0:time==='golden'?.16:time==='blue'?.54:1;lighting(time);precinctTime(evening.value);
 }
 // A half-rate, low-resolution projection of the *rendered street*, not a sky
@@ -54,16 +56,100 @@ export function createStreetReflection(renderer,scene,camera,compact=false) {
   camera.layers.enable(1);
   const virtual=new THREE.PerspectiveCamera(),look=new THREE.Vector3();
   const previous=new THREE.Vector3(),rotation=new THREE.Quaternion();
+  const coast=coastMirrorUniforms(),coastRig=createCoastMirrorCamera();
+  const coastPrevious=new THREE.Vector3(),coastRotation=new THREE.Quaternion(),clear=new THREE.Color();
+  const coastForward=new THREE.Vector3();
+  let coastKey='',coastTime=1,coastHidden=0,coastFrame=0,coastCalls=0,coastObjects=0,owner='street';
+  let lastPass=null,targetCreates=0,targetDisposals=0;
   let target=null,elapsed=1,previousZoom=0,frames=0,calls=0;
-  function update(dt,quality,inside){
+  // A single target owner. Rain/pond size and camera path stay unchanged;
+  // High bay uses that same allocation, never a simultaneous render target.
+  function useTarget(width,height){
+    if(!target){
+      target=new THREE.WebGLRenderTarget(width,height,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
+      target.texture.name='Tokyo rain street projection';targetCreates++;
+    }else target.setSize(width,height);
+    return target;
+  }
+  function releaseTarget(){
+    if(!target)return;
+    coast.coastMirrorColor.value=null;mirrorColor.value=null;
+    target.dispose();target=null;targetDisposals++;
+  }
+  function canPass(frame){
+    if(frame==null)return true;
+    if(lastPass===frame)return false;
+    lastPass=frame;return true;
+  }
+  function leaveCoast(){
+    if(owner!=='coast')return;
+    owner='street';coast.coastMirrorStrength.value=0;
+    coast.coastMirrorColor.value=null;
+    coastCalls=coastObjects=0;coastHidden=0;
+    mirrorStrength.value=0;elapsed=1;
+  }
+  function updateCoast(dt,quality,time,dz,wake,makeScene,frame){
+    if(owner!=='coast'){
+      owner='coast';mirrorStrength.value=0;calls=0;
+      coastTime=1;coastKey='';coastHidden=0;
+    }
+    const strength=coast.coastMirrorStrength;
+    // Low/Balanced need no coastal RT, even after a previous visit in High.
+    if(quality!=='high'){
+      strength.value=0;coastKey='';coastTime=1;coastCalls=coastObjects=0;releaseTarget();return;
+    }
+    camera.getWorldDirection(coastForward);
+    // When inland facing away or looking above the horizon, the water isn't
+    // read: cancel blending immediately, release the allocation after a short
+    // grace interval to avoid reallocating on every small camera oscillation.
+    if(!wake||camera.position.y<.16||Math.abs(dz)>104||
+        camera.rotation.x>camera.getEffectiveFOV()*Math.PI/360+.028||
+        (dz>3.8&&coastForward.z>.56)){
+      strength.value=0;coastKey='';coastTime=1;coastCalls=coastObjects=0;coastHidden+=dt;
+      if(coastHidden>.65)releaseTarget();
+      return;
+    }
+    coastHidden=0;coastTime+=dt;
+    const zoom=camera.getEffectiveFOV(),key=time+':'+camera.aspect+':'+zoom;
+    const changed=key!==coastKey;
+    const motion=coastPrevious.distanceToSquared(camera.position);
+    const turn=coastRotation.angleTo(camera.quaternion);
+    // Cap refresh rate even while photo zoom/aspect is changing. Dated
+    // projection is hidden rather than reprojected with the wrong clip.
+    if(coastTime<.23||(!changed&&motion<.12&&turn<.075)){
+      if(changed||motion>5.76||turn>.58)strength.value=0;
+      return;
+    }
+    if(!coastRig.fit(camera)||!canPass(frame)){strength.value=0;return;}
+    const view=makeScene();
+    const width=Math.max(128,Math.round(768*Math.min(1,camera.aspect)));
+    const height=Math.max(128,Math.round(768*Math.min(1,1/camera.aspect)));
+    const old=renderer.getRenderTarget(),shadow=renderer.shadowMap.needsUpdate;
+    const alpha=renderer.getClearAlpha();renderer.getClearColor(clear);
+    try{
+      renderer.shadowMap.needsUpdate=false;
+      view.sync(scene);
+      renderer.setClearColor(0x000000,0);
+      renderer.setRenderTarget(useTarget(width,height));
+      renderer.render(view.scene,coastRig.camera);
+      coastCalls=renderer.info.render.calls;coastObjects=view.objects;coastFrame++;
+    }finally{
+      renderer.setRenderTarget(old);renderer.setClearColor(clear,alpha);
+      renderer.shadowMap.needsUpdate=shadow;
+    }
+    coast.coastMirrorProjection.value.multiplyMatrices(coastRig.camera.projectionMatrix,coastRig.camera.matrixWorldInverse);
+    coast.coastMirrorColor.value=target.texture;
+    coastPrevious.copy(camera.position);coastRotation.copy(camera.quaternion);
+    coastKey=key;coastTime=0;strength.value=.85;
+  }
+  function update(dt,quality,inside,frame){
+    leaveCoast();
     const pond=nearWater(camera.position.x,camera.position.z);
     if(inside||wet.value<=0&&!pond||quality==='low'||camera.rotation.x>camera.fov*Math.PI/360+.04){
       mirrorStrength.value=0;
       calls=0;elapsed=1;
-      if(target&&(quality==='low'||!wet.value)){
-        mirrorColor.value=null;
-        target.dispose();target=null;
-      }
+      // Preserve the existing night-pond target while looking away; dry streets never retain it.
+      if(quality==='low'||(!wet.value&&(!pond||evening.value<1)))releaseTarget();
       return;
     }
     elapsed+=dt;
@@ -75,13 +161,11 @@ export function createStreetReflection(renderer,scene,camera,compact=false) {
     const light=compact&&!high;
     const changing=distance>(light?.44:.18)||rotated>.18||Math.abs(camera.zoom-previousZoom)>.04;
     if(elapsed<(high?.05:light?.12:.085)&&!changing)return;
+    if(!canPass(frame))return;
     const span=high?768:light?352:480;
     const width=Math.max(128,Math.round(span*Math.min(1,camera.aspect)));
     const height=Math.max(128,Math.round(span*Math.min(1,1/camera.aspect)));
-    if(!target){
-      target=new THREE.WebGLRenderTarget(width,height,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-      target.texture.name='Tokyo rain street projection';
-    }else target.setSize(width,height);
+    useTarget(width,height);
     camera.getWorldDirection(look);look.y=-look.y;
     virtual.position.copy(camera.position);virtual.position.y=.03-camera.position.y;
     virtual.up.set(0,1,0).applyQuaternion(camera.quaternion);virtual.up.y*=-1;
@@ -107,7 +191,12 @@ export function createStreetReflection(renderer,scene,camera,compact=false) {
     mirrorColor.value=target.texture;
     elapsed=0;
   }
-  return {update,get stats(){return {reflectionFrames:frames,reflectionCalls:calls};}};
+  return {update,updateCoast,leaveCoast,coastUniforms:coast,
+    get stats(){return {reflectionFrames:frames,reflectionCalls:calls,
+      coastReflectionFrames:coastFrame,coastReflectionCalls:coastCalls,coastReflectionObjects:coastObjects,
+      reflectionTargetCount:target?1:0,reflectionOwner:owner,
+      reflectionTargetCreates:targetCreates,reflectionTargetDisposals:targetDisposals};}};
+
 }
 function groundShader(shader) {
   shader.uniforms.mirrorColor=mirrorColor;
@@ -133,6 +222,19 @@ function groundShader(shader) {
   `).replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
     roughnessFactor=mix(.89,.19,puddle);
+  `).replace('#include <lights_fragment_maps>',`
+    #include <lights_fragment_maps>
+    #if defined(USE_MAP) && defined(RE_IndirectDiffuse)
+      // Estimate missing diffuse sky bounce on dark, neutral dry asphalt only.
+      // Use the unmodified tile albedo; do not relight colored terrain or emit light.
+      if(wetPaving<.001 && evening>.99){
+        vec3 paving=sampledDiffuseColor.rgb;
+        float hi=max(paving.r,max(paving.g,paving.b));
+        float lo=min(paving.r,min(paving.g,paving.b));
+        float asphalt=(1.-smoothstep(.030,.075,hi-lo))*(1.-smoothstep(.14,.27,hi));
+        irradiance*=1.+.24*asphalt;
+      }
+    #endif
   `).replace('#include <emissivemap_fragment>',`
     #ifdef USE_EMISSIVEMAP
       vec2 poolUV=vEmissiveMapUv;

@@ -98,6 +98,22 @@ def _masked(text):
     return mask(SECRET.sub('[敏感字段已隐藏]', text))
 
 
+class InvalidFileReference(ValueError):
+    """Report fixed field/type metadata without keeping a model's rejected value."""
+    def __init__(self, field, value):
+        super().__init__('文件编号必须是本批有效整数')
+        self.field = field
+        self.reason = {
+            int: '整数不在本批范围',
+            str: '文本不是本批整数编号',
+            bool: '布尔值不是编号',
+            float: '浮点数不是编号',
+            dict: '对象不是编号',
+            list: '数组不是编号',
+            type(None): '编号缺失或为 null',
+        }.get(type(value), '编号类型无效')
+
+
 def validate(obj, batch):
     """Trust only explicit integer IDs from this batch; never persist arbitrary reply fields."""
     allowed = {p['file']: p for p in batch}
@@ -106,9 +122,9 @@ def validate(obj, batch):
     if any(not isinstance(obj.get(k, []), list) for k in ('checks', 'skipped', 'impact')):
         raise ValueError('审查结果列表格式不正确')
 
-    def file_id(i):
+    def file_id(i, field):
         if type(i) is not int or i <= 0 or i not in allowed:
-            raise ValueError('文件编号必须是本批有效整数')
+            raise InvalidFileReference(field, i)
         return i
 
     def content(text):
@@ -116,13 +132,13 @@ def validate(obj, batch):
             raise ValueError('审查意见或证据为空')
         return _masked(text.strip())
 
-    reviewed = [file_id(i) for i in obj['reviewed']]
+    reviewed = [file_id(i, f'reviewed[{n}]') for n, i in enumerate(obj['reviewed'])]
     seen = set(reviewed)
     if len(seen) != len(reviewed):
         raise ValueError('已审文件编号重复')
     skipped = {}
-    for s in obj.get('skipped', []):
-        i = file_id(s.get('file') if isinstance(s, dict) else None)
+    for n, s in enumerate(obj.get('skipped', [])):
+        i = file_id(s.get('file') if isinstance(s, dict) else None, f'skipped[{n}].file')
         if i in seen or i in skipped:
             raise ValueError('已审与跳过的文件编号重复或冲突')
         skipped[i] = content(s.get('reason'))
@@ -132,8 +148,8 @@ def validate(obj, batch):
     actual = obj.get('reported_model')
     actual = actual if isinstance(actual, str) and MODEL.fullmatch(actual) and not SECRET.search(actual) else ''
     findings = []
-    for f in obj['findings']:
-        i = file_id(f.get('file') if isinstance(f, dict) else None)
+    for n, f in enumerate(obj['findings']):
+        i = file_id(f.get('file') if isinstance(f, dict) else None, f'findings[{n}].file')
         if i not in seen or f.get('severity') not in SEVERITY:
             raise ValueError('问题不属于已审文件，或缺少有效的严重级别')
         start, end = f.get('start_line', 0), f.get('end_line', 0)
@@ -187,12 +203,7 @@ def prepare(root, target, cancel=None, selected=None):
     folder = history(root, snap['branch'], 'reviews')
     old = [x for x in latest(folder) if x['state'] != '已复验修复']
     patches, skip = [], {}
-    def diff_for(entry):
-        if cancel and cancel.is_set():
-            raise RuntimeError('已取消')
-        return scope.diff(entry['path'])
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        diffs=list(pool.map(diff_for,files))
+    diffs = scope.diffs((entry['path'] for entry in files), cancel)
     for index, entry in enumerate(files, 1):
         path = entry['path']
         patch=diffs[index-1]
@@ -363,8 +374,14 @@ def track(prior, results, models, paths):
                                                   -len(f['sources']), f['id']))
 
 
+class _NotDispatched(RuntimeError):
+    """A batch that never reached its transport."""
+
+
 def _error(exc, cancel):
     reason = _masked(str(exc)).strip()[:540] or type(exc).__name__
+    if isinstance(exc, _NotDispatched):
+        return '已取消', '取消前尚未派发'
     if reason == '已取消' or (cancel and cancel.is_set() and reason=='已取消或等待客户端超时'):
         return '已取消', '任务已取消，已发送的请求无法撤回'
     if isinstance(exc, TimeoutError) or re.search('超时|timed? ?out', reason, re.I):
@@ -388,13 +405,13 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
 
     def worker(m, i):
         if cancel and cancel.is_set():
-            raise RuntimeError('已取消')
+            raise _NotDispatched('已取消')
         notify(f'{m}  审查第 {i+1}/{len(plan["batches"])} 批…')
         # The legacy Tk UI still displays and submits its original shared payload.
         payload = (review_policy.message(plan, routes[m].provider.api, i)
                    if '_review_profiles' in plan else plan['payloads'][i])
         if cancel and cancel.is_set():
-            raise RuntimeError('已取消')
+            raise _NotDispatched('已取消')
         response = reviewer(routes[m], payload, cancel)
         if cancel and cancel.is_set():
             raise RuntimeError('已取消')
@@ -417,8 +434,9 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
                     if future.done():
                         done.add(future)
                     else:
-                        future.cancel()
-                        attempts[tasks[future]] = None, '已取消', '任务已取消，已发送的请求无法撤回'
+                        queued = future.cancel()
+                        attempts[tasks[future]] = (None, '已取消',
+                            '取消前尚未派发' if queued else '任务已取消，已发送的请求无法撤回')
                 pending.clear()
             for future in done:
                 m, i = tasks[future]
@@ -437,24 +455,46 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
         route = routes[m]
         name = route.provider.name if isinstance(route, Route) else m
         chosen = route.model if isinstance(route, Route) and not route.provider.api.endswith('_desktop') else ''
+        api = route.provider.api if isinstance(route, Route) else ''
         errors, reported, count = [], [], 0
+        uncovered = {paths[n]:dict(kind='未派发', reason=reason)
+                     for n, reason in plan['skip'].items() if n in paths}
         for i, batch in enumerate(plan['batches']):
             obj, state, reason = attempts[m, i]
             if obj is None:
-                failures.append(f'{m} 第 {i+1} 批{state}  {reason}')
-                errors.append(dict(batch=i+1, state=state, reason=reason))
+                if reason == '取消前尚未派发':
+                    kind = '未派发'
+                elif api.endswith('_desktop') and reason in (
+                        '已跳过客户端', '本批未继续客户端手动交接，未自动重发。'):
+                    kind = '跳过'
+                elif api in ('workbuddy', 'qoder', 'codebuddy', 'codex', 'claude') and re.match(
+                        r'^(?:WorkBuddy|Qoder|CodeBuddy Code|Codex|Claude(?: Code)?) CLI 未登录(?:[，。或]|$)', reason):
+                    kind = '需登录'
+                else:
+                    kind = state
+                failures.append(f'{m} 第 {i+1} 批{kind}  {reason}')
+                errors.append(dict(batch=i+1, state=state, reason=reason, kind=kind))
                 reasons[m].update({p['file']:state for p in batch})
+                uncovered.update({p['path']:dict(kind=kind, reason=reason) for p in batch})
                 continue
             successes.append((m, obj))
             cover[m].update(obj['reviewed'])
             reasons[m].update(obj['skipped'])
+            for item in batch:
+                n = item['file']
+                if n in obj['skipped']:
+                    uncovered[item['path']] = dict(kind='跳过', reason=obj['skipped'][n])
+                elif n not in obj['reviewed']:
+                    uncovered[item['path']] = dict(kind='未确认', reason='模型未确认覆盖')
             count += len(obj['findings'])
             if obj['reported_model'] and obj['reported_model'] not in reported:
                 reported.append(obj['reported_model'])
         missing = {paths[n]:reasons[m].get(n, '模型未确认覆盖') for n in paths if n not in cover[m]}
         state = ('部分失败' if cover[m] else errors[0]['state']) if errors else ('有跳过' if missing else '已返回')
         route_results.append(dict(label=m, name=name, selected=chosen, reported=reported, state=state,
-                                  errors=errors, missing=missing, reviewed=len(cover[m]), count=count))
+                                  errors=errors, missing=missing, reviewed=len(cover[m]), count=count,
+                                  api=api, uncovered={path:uncovered.get(path, dict(kind='未确认', reason=reason))
+                                                      for path, reason in missing.items()}))
     try:
         stale = not unchanged(plan['root'], plan['snap'], plan['target'] == TARGETS[1])
     except (RuntimeError, ValueError, OSError):
@@ -468,16 +508,18 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
         status = '已取消，覆盖不完整'
     lines = [status + '    模型意见需核实，未执行修复或提交。']
     lines.extend(f"已选未发送  {f['path']}  {f.get('reason', '本机排除')}" for f in excluded)
-    for m in models:
-        n = len(cover[m])
-        lines.append(f'{m}    可审 {len(paths)}    已审 {n}    跳过 {len(paths)-n}    覆盖率 {n/len(paths):.1%}')
+    for result in route_results:
+        m = result['label']
+        n = result['reviewed']
+        rate = n/len(paths) if paths else 0
+        lines.append(f'{m}    可审 {len(paths)}    已审 {n}    未覆盖 {len(paths)-n}    覆盖率 {rate:.1%}')
         actual = sorted({s['reported_model'] for k,s in successes if k==m and s.get('reported_model')})
         if actual:
             lines.append('  审查响应模型  ' + ', '.join(actual))
         if m in plan.get('preflight',{}):
             lines.append('  派发前  ' + plan['preflight'][m])
-        for i in sorted(set(paths)-cover[m]):
-            lines.append(f"  {paths[i]}  {reasons[m].get(i, '模型未确认覆盖')}")
+        for path, detail in result['uncovered'].items():
+            lines.append(f"  {path}  {detail['kind']}  {detail['reason']}")
     lines += failures + ['', '问题与复验跟踪']
     if not issues:
         lines.append('已返回的结果中没有问题记录。' if successes else '没有有效审查结果。')

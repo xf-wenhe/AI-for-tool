@@ -1,5 +1,6 @@
 """Build a read-only Git review scope. All UI/report paths are project-relative."""
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
 import json
@@ -10,6 +11,8 @@ from pathlib import Path
 from jobs import cli, git, local_file, run, snapshot, scan
 
 _DIFF = ('--no-ext-diff', '--no-textconv', '--no-color', '--no-renames')
+_RAW_PATCH = re.compile(r'^diff --git ', re.MULTILINE)
+_LITERAL_TEXT = re.compile(r'^[^"\x00-\x1f\x7f]+$')
 _SENSITIVE = re.compile(r'(?i)(^|/)(\.env([.].*)?|credentials.*|id_rsa|.*\.(pem|pfx|key|jks))$')
 
 
@@ -243,6 +246,86 @@ class Changes:
                 groups.append(dict(group, group_id=len(groups)+1,
                                    files=[prefix+p for p in group['files']]))
         return groups
+
+    def diffs(self, paths, cancel=None):
+        '''Combine ordinary tracked patches per Git source without changing the selected bytes.'''
+        paths = list(paths)
+        grouped = defaultdict(list)
+        work = []
+        for path in paths:
+            src = self.files.get(path)
+            if (src and not (src.new and not src.prefix) and not _SENSITIVE.search(path)
+                    and _LITERAL_TEXT.fullmatch(path) and path[len(src.prefix):] not in src.untracked):
+                grouped[src.prefix].append(path)
+            else:
+                work.append((None, [path]))
+        for prefix, group in grouped.items():
+            chunk, size = [], 0
+            for path in group:
+                chars = len(path) + 3
+                if chunk and (len(chunk) == 32 or size + chars > 4800):
+                    work.append((prefix, chunk))
+                    chunk, size = [], 0
+                chunk.append(path)
+                size += chars
+            if chunk:
+                work.append((prefix, chunk))
+
+        def read(task):
+            prefix, names = task
+            if cancel and cancel.is_set():
+                raise RuntimeError('已取消')
+            batch = None
+            if prefix is not None and len(names) > 1:
+                src = self.sources[prefix]
+                try:
+                    batch = self._tracked_patches(src, names, cancel)
+                except (OSError, RuntimeError):
+                    if cancel and cancel.is_set():
+                        raise
+            if batch is not None:
+                return batch
+            result = {}
+            for path in names:
+                if cancel and cancel.is_set():
+                    raise RuntimeError('已取消')
+                result[path] = self.diff(path)
+            return result
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = {}
+            for chunk in pool.map(read, work):
+                results.update(chunk)
+        return [results[path] for path in paths]
+
+    @staticmethod
+    def _tracked_patches(src, paths, cancel):
+        # NUL raw metadata identifies each exact file. Also require its literal
+        # per-file patch header, in the same order. Unfamiliar output fails back to
+        # the established single-file command rather than guessing boundaries.
+        names = [path[len(src.prefix):] for path in paths]
+        pre, post = 'a/'+src.prefix, 'b/'+src.prefix
+        refs = [src.old] + ([src.new] if src.new else [])
+        _, raw, _ = run(src.root, ['git', '--no-pager', '-c', 'core.quotepath=false',
+            '--literal-pathspecs', 'diff', *_DIFF, '--src-prefix='+pre, '--dst-prefix='+post,
+            '--raw', '--patch', '-z', *refs, '--', *names], cancel=cancel)
+        records, sep, body = raw.partition('\0\0')
+        if not sep:
+            return None
+        fields = records.split('\0')
+        matches = list(_RAW_PATCH.finditer(body))
+        if (len(fields) != 2*len(names) or len(matches) != len(names) or matches[0].start()
+                or set(fields[1::2]) != set(names)):
+            return None
+        result = {}
+        for i, (match, path) in enumerate(zip(matches, fields[1::2])):
+            start = match.start()
+            end = matches[i+1].start() if i+1 < len(matches) else len(body)
+            if (not fields[2*i].startswith(':') or fields[2*i].rsplit(' ', 1)[-1] not in ('A','M','D')
+                    or not body.startswith(f'diff --git {pre}{path} {post}{path}\n', start)):
+                return None
+            result[src.prefix+path] = body[start:end]
+        return result
 
     def diff(self, path):
         src = self.files.get(path)

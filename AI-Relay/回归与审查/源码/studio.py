@@ -16,7 +16,7 @@ import threading
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
-from studio_theme import STYLE, label, btn, frame, icon, Combo, Qt, QSize, QApplication
+from studio_theme import STYLE, label, btn, frame, icon, Combo, Qt, QSize, QApplication, WorkspaceSplit
 from PySide6.QtCore import Signal, QObject, QTimer, QUrl
 from importlib.util import find_spec
 
@@ -25,7 +25,7 @@ AUTO_SEND = WINDOWS and win32gui is not None and all(
 
 from relay_performance import ChangeTree
 from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QButtonGroup,QStackedWidget,
-    QCheckBox,QScrollArea,QPlainTextEdit,QMessageBox,QFileDialog,QMenu,QDialog,QProgressBar,QSizePolicy,QSplitter)
+    QCheckBox,QScrollArea,QPlainTextEdit,QMessageBox,QFileDialog,QMenu,QDialog,QProgressBar,QSizePolicy)
 from PySide6.QtGui import QDesktopServices,QTextOption,QFont,QTextCursor,QPainter,QColor
 from providers import CODEX,DEFAULT,LEVELS,Provider,Route,MODEL,catalog
 from providers import FAMILIES, detected_routes, family_choices, route_binding
@@ -39,6 +39,7 @@ from routing_ui import inspect_routes,SETTINGS
 from regression import SUITES, regression
 from client_review import APPS,reviewer_for,launcher
 import review_cli
+import cli_setup
 import review_policy
 
 
@@ -211,7 +212,9 @@ class Reviewer:
         self.cli_timer.timeout.connect(self._poll_cli_models)
         self.cli_job=None
         self.cli_cancel=None
+        self.cli_attempt=None
         self.row.destroyed.connect(self._stop_cli_models)
+        self.row.destroyed.connect(self._stop_cli_attempt)
         self.row.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Fixed)
         top,h=frame(gap=12)
         b.addWidget(top)
@@ -292,6 +295,8 @@ class Reviewer:
         if self._unavailable is not None and entry.get('binding'):
             self._unavailable['binding']=entry['binding']
         self._outside=key
+        self._stable_family_key=key
+        self._pending_family_cli=None
         self.provider.blockSignals(True)
         self.provider.clear()
         for family,route in family_choices(self.ui.providers,key).items():
@@ -313,15 +318,28 @@ class Reviewer:
     def _family_changed(self):
         if self.provider.currentIndex()<0:
             return
+        key=self.provider.currentData()
+        candidate=self.ui.providers.get(key)
+        if candidate and candidate.api in cli_setup.NAMES and key!=self._stable_family_key:
+            # Qt updates the combo before activated; hold the previous route until setup succeeds.
+            self._pending_family_cli=candidate.api
+            self.provider.blockSignals(True)
+            mark=self.provider.findData(self._stable_family_key) if self._unavailable is None else -1
+            self.provider.setCurrentIndex(mark)
+            self.provider.blockSignals(False)
+            return
+        self._pending_family_cli=None
+        self._stable_family_key=key
         self._outside=''
         self._unavailable=None
         self.on.setEnabled(True)
         self.change()
 
     def _family_activated(self,*_):
-        # 'activated' means a user gesture; restoring or reloading preferences is not one.
-        if self.p and self.p.api in ('workbuddy','qoder'):
-            self._read_cli_models()
+        # Restoring preferences is never an install/login gesture.
+        api,self._pending_family_cli=self._pending_family_cli,None
+        if api:
+            self._connect_cli(api)
 
     def _choose_route(self,key):
         if key==self.route_key() and self.p:
@@ -357,61 +375,206 @@ class Reviewer:
             api=self.p.api.removesuffix('_desktop')
             return next((p for p in self.ui.providers.values() if p.api==api and not p.reason),None)
 
+    def _tool_cli(self):
+        if self.p:
+            api=self.p.api.removesuffix('_desktop')
+            return api if api in cli_setup.NAMES else None
+        key=(self._unavailable or {}).get('provider')
+        return next((api for api,title in cli_setup.NAMES.items() if title==key),None)
+
     def _choose_with_catalog(self,key):
-        changed=key!=self.route_key()
-        self._choose_route(key)
-        if changed and self.p and self.p.api in ('workbuddy','qoder'):
-            self._read_cli_models()
+        p=self.ui.providers.get(key)
+        if p and p.api in cli_setup.NAMES:
+            self._connect_cli(p.api)
+        else:
+            self._choose_route(key)
 
     def _show_transports(self):
         p=self.p
-        retry=not p and self._unavailable is not None and self._unavailable.get('provider')=='Qoder'
-        family=FAMILIES.get(p.api) if p else ('Qoder' if retry else None)
+        api=self._tool_cli()
         box=self.transport
         box.clear()
-        box.setVisible(family in ('WorkBuddy','Qoder'))
-        if family not in ('WorkBuddy','Qoder'):
-            return
+        box.setVisible(bool(api))
+        if not api:return
+        family=cli_setup.NAMES[api]
         for key,candidate in self.ui.providers.items():
             if FAMILIES.get(candidate.api)==family and not candidate.reason:
                 box.addItem('桌面客户端' if candidate.api in APPS else '自动 CLI',key)
-        if retry or (p.api=='qoder_desktop' and not self._cli_choice()):
+        if not self.p or (self.p.api in APPS and not self._cli_choice()):
             box.addItem('连接自动 CLI…',None)
-        box.setPlaceholderText('重新连接 CLI' if retry else '选择接入方式')
+        box.setPlaceholderText('选择或重新连接 CLI')
         box.setCurrentIndex(box.findData(self.route_key()))
-        box.setEnabled(box.count()>1 or retry)
+        box.setEnabled(box.count()>1 or not p)
 
     def _set_transport(self,index):
         key=self.transport.itemData(index)
+        current=self.route_key()
+        if key and key==current and self.p:
+            # Reselecting the applied choice does not reconnect or reload.
+            # Login and model refresh have separate explicit actions.
+            return
+        self.transport.setCurrentIndex(self.transport.findData(current))
         if key:
             self._choose_with_catalog(key)
-        elif ((self.p and self.p.api=='qoder_desktop') or
-              (self._unavailable is not None and self._unavailable.get('provider')=='Qoder')):
-            # This is an explicit, read-only account-status action, not a model call.
-            self.transport.setCurrentIndex(self.transport.findData(self.route_key()))
-            source=self.p
-            key_before=self.route_key()
-            restore=dict(self._unavailable) if self._unavailable is not None else None
-            def work():
-                if not review_cli.qoder_status(self.ui.stop):
-                    raise RuntimeError('Qoder CLI 未登录。请在终端运行 qodercli login，再点「连接自动 CLI」。桌面线路未改变。')
-                models=review_cli.model_catalog('qoder')
-                return Provider('Qoder','qoder','cli://Qoder',models)
-            def done(p):
-                if self in self.ui.rows and self.p is source and self.route_key()==key_before:
-                    self.ui.providers[p.name]=p
-                    self._restore_provider({'provider':p.name})
-                    if restore:
-                        if restore.get('model'):
-                            self.model.setCurrentText(restore['model'])
-                        if self.effort.findText(restore['effort'])>=0:
-                            self.effort.setCurrentText(restore['effort'])
-                        else:
-                            self._stale_effort=restore['effort']
-                        self.on.setChecked(False)  # reconnecting does not auto-enable a saved sender
-                    self.ui.count()
-                    self._read_cli_models()
-            self.ui.task('核对本机 Qoder CLI 登录状态',work,done)
+        elif self._tool_cli():
+            self._connect_cli(self._tool_cli())
+
+    def _login_choice(self,api,allow_confirmed):
+        title=cli_setup.NAMES[api]
+        box=QMessageBox(self.ui)
+        box.setWindowTitle(title+' 官方 CLI 登录')
+        box.setText('自动 CLI 需要独立登录，不能用桌面会话代替。')
+        box.setInformativeText('请在厂商自己的窗口登录。AI Relay 不会索取密码、验证码或密钥。'
+                               '连接成功也不会开始审查，需要你再点「派发审查」。')
+        login=box.addButton('打开官方登录',QMessageBox.AcceptRole)
+        known=box.addButton('我已登录，继续配置',QMessageBox.ActionRole) if allow_confirmed else None
+        box.addButton(QMessageBox.Cancel)
+        box.exec()
+        clicked=box.clickedButton()
+        return 'login' if clicked is login else ('confirmed' if known and clicked is known else '')
+
+    def _workbuddy_headless_choice(self, allow_continue):
+        box=QMessageBox(self.ui)
+        box.setWindowTitle('WorkBuddy 内置 CLI · 无交互登录')
+        box.setText('此版本的 WorkBuddy CLI 只有无界面运行组件，不能在这里打开 CLI 登录。')
+        box.setInformativeText('可打开厂商官方应用，应用的账号与模型不会自动用于 Relay 的 CLI。'
+                               '若你已在其他受支持的方式完成 CLI 配置，可继续，但 Relay 不标记登录成功。')
+        app=box.addButton('打开 WorkBuddy 官方应用',QMessageBox.ActionRole)
+        known=box.addButton('继续配置已知可用的 CLI',QMessageBox.AcceptRole) if allow_continue else None
+        box.addButton(QMessageBox.Cancel)
+        box.exec()
+        clicked=box.clickedButton()
+        return 'app' if clicked is app else ('confirmed' if known and clicked is known else '')
+
+    def _stop_cli_attempt(self,*_):
+        if self.cli_attempt is not None:
+            self.cli_attempt.set()
+            self.cli_attempt=None
+
+    def _connect_cli(self,api,sign_in=False):
+        if api not in cli_setup.NAMES or self.ui.active or self.ui.stopping:return
+        self._stop_cli_attempt()
+        attempt=self.cli_attempt=threading.Event()
+        title=cli_setup.NAMES[api]
+        source,key=self.p,self.route_key()
+        restore=dict(self._unavailable) if self._unavailable is not None else None
+        if api=='workbuddy':
+            self.info('正在检查本机 WorkBuddy CLI 类型；当前接入方式和型号尚未更改。')
+
+        def current():
+            present=self in self.ui.rows or self.ui.cli_setup_pending is self
+            return present and not attempt.is_set() and self.p is source and self.route_key()==key
+
+        def apply(verified):
+            if not current():return
+            known=next((p for p in self.ui.providers.values() if p.api==api and not p.reason),None)
+
+            def persist(stop):
+                cancelled=lambda:stop.is_set() or attempt.is_set()
+                if cancelled():return None
+                choice=known or Provider(title,api,'cli://'+title,review_cli.model_catalog(api))
+                try:
+                    if cli_setup.remember_connection(api,cancelled=cancelled) is False:return None
+                except OSError:
+                    if cancelled():return None
+                    raise RuntimeError('无法保存 CLI 接入状态；已保留原接入方式。') from None
+                return choice
+
+            def commit(choice):
+                if choice is None or not current():return
+                self.ui.providers[choice.name]=choice
+                self._choose_route(choice.name)
+                if restore:
+                    if restore.get('model'):
+                        self.model.setCurrentText(restore['model'])
+                    if self.effort.findText(restore['effort'])>=0:
+                        self.effort.setCurrentText(restore['effort'])
+                    else:
+                        self._stale_effort=restore['effort']
+                    self.on.setChecked(False)  # A saved disconnected row stays disabled.
+                if self.ui.cli_setup_pending is self:
+                    self.ui.cli_setup_pending=None
+                    self.ui._add_reviewer(self)
+                    self.ui.sc.ensureWidgetVisible(self.row)
+                self.ui.count()
+                message=title+(' CLI 登录通过' if verified else ' CLI 已选择；登录未由 Relay 验证')
+                self.ui.notice(message+'；未派发审查。')
+                self._read_cli_models()
+
+            self.ui.task('正在配置 '+title+' CLI（不派发审查）',persist,commit,with_token=True)
+
+        def check():
+            return cli_setup.inspect(api,self.ui.stop)
+
+        def after_login(terminal):
+            if not current():return
+            if terminal:
+                self.ui.notice('请完成官方 CLI 登录，随后重新连接。')
+                if prompt(self.ui,'在终端完成 CLI 登录',terminal+'\n\n仅复制，不会执行。','复制命令'):
+                    QApplication.clipboard().setText(terminal)
+                return
+            if api=='qoder':
+                self.ui.task('正在核对 '+title+' 登录',check,
+                             lambda state:apply(True) if state=='ready' else
+                             self.ui.notice(title+' CLI 尚未确认登录，未切换线路。请重新连接。'))
+            elif prompt(self.ui,'确认 WorkBuddy CLI 登录',
+                        'CLI 终端已正常退出。若你已在该终端完成登录，可继续配置；Relay 无法读取认证，不会派发审查。',
+                        '已完成，继续配置'):
+                apply(False)
+            else:
+                self.ui.notice(title+' CLI 登录未确认，保留原接入方式。')
+
+        def launch():
+            self.ui.task('等待 '+title+' 官方登录（完成后关闭终端）',
+                         lambda:cli_setup.signin(api,self.ui.stop),after_login)
+
+        def checked(state,installed=False):
+            if not current():return
+            if state=='missing':
+                if installed:
+                    self.ui.notice('未检测到 '+title+' CLI；请检查官方安装，未切换线路。')
+                    return
+                name,detail=cli_setup.PACKAGES[api]
+                app_only=api=='workbuddy'
+                caption='安装 WorkBuddy 官方应用' if app_only else '安装 '+title+' 自动 CLI'
+                next_step=('内置组件可能只有无界面模式，安装不等于可独立登录 CLI。' if app_only
+                           else '完成后仍需登录。')
+                if prompt(self.ui,caption,name+'\n\n'+detail+'\n\n仅从固定官方地址安装；'+next_step+'不会发送任何文件。',
+                          '安装官方应用' if app_only else '安装并连接'):
+                    self.ui.task('正在下载、校验并安装 '+name,lambda:cli_setup.install(api,self.ui.stop),
+                                 lambda _:self.ui.task('安装结束，正在检测 '+title,check,
+                                                       lambda ready:checked(ready,True)))
+                else:
+                    self.ui.notice('未安装 '+title+'；保留原接入方式。')
+            elif state=='runtime':
+                self.ui.notice('WorkBuddy 内置 CLI 已安装，但需要 Node.js。请通过 nodejs.org 安装后再连接。')
+            elif state=='config':
+                self.ui.notice('WorkBuddy CLI 的自定义安装路径无效；请改正后重新连接。')
+            elif state=='incomplete':
+                self.ui.notice('已检测到 WorkBuddy，但 CLI 安装组件不完整。未打开登录窗口，原接入方式未改。')
+            elif state=='headless':
+                msg='WorkBuddy 内置 CLI 无交互登录。没有启动 CLI 终端，原接入方式未改。'
+                self.info(msg)
+                self.ui.notice(msg)
+                action=self._workbuddy_headless_choice(not sign_in)
+                if action=='app' and current():
+                    self.ui.task('正在打开 WorkBuddy 官方应用（不是 CLI 登录）',
+                                 lambda:cli_setup.open_workbuddy_app(self.ui.stop),
+                                 lambda _:self.ui.notice('已打开 WorkBuddy 官方应用。原 CLI 路线和登录验证状态未改变。'))
+                elif action=='confirmed' and not sign_in:
+                    apply(False)
+            elif state=='ready' and not sign_in:
+                apply(True)
+            else:
+                action=self._login_choice(api,state in ('unknown','ready'))
+                if action=='login':
+                    launch()
+                elif action=='confirmed':
+                    apply(state=='ready')
+                else:
+                    self.ui.notice(title+' CLI '+('未登录' if state=='signin' else '登录未确认')+'；保留原接入方式。')
+
+        self.ui.task('正在检测 '+title+' 自动 CLI',check,checked)
 
     def _stop_cli_models(self,*_):
         if self.cli_cancel is not None:
@@ -425,6 +588,9 @@ class Reviewer:
         # An intentional switch to CLI queries its own listing without blocking
         # dispatch. Saved rows and the desktop route do not trigger network/login.
         if self.cli_job is not None or not self.p:
+            return
+        if self.p.api=='workbuddy':
+            self.info(review_cli.WORKBUDDY_MODELS_NOTE)
             return
         self.cli_cancel=threading.Event()
         self.cli_source=self.p
@@ -458,9 +624,13 @@ class Reviewer:
         elif self._stale_effort:
             self.info('原推理强度未确认支持，已停用。重新启用即采用当前显示的强度。')
         elif p.api in APPS:
-            self.info('模型在客户端内选择；目录只读。'+('自动 CLI 独立登录，账号可能不同。' if self._cli_choice()
-                            else '未发现已配置的 CLI。'))
+            clue = ('选择「自动 CLI」可免手动交接；CLI 独立登录，账号可能不同。'
+                    if self._cli_choice() else '未发现已配置的 CLI。可选择「连接自动 CLI…」安装或登录。')
+            self.info('模型在客户端内选择；目录只读。'+clue)
         else:
+            if p.api=='workbuddy':
+                self.info(review_cli.WORKBUDDY_MODELS_NOTE)
+                return
             if p.api in review_cli.NAMES:
                 text='自动 CLI · 独立登录 · 自动派发/回收 · 可在 … 读取可用模型'
             else:
@@ -471,6 +641,7 @@ class Reviewer:
             self.info(text)
 
     def change(self,*_):
+        self._stop_cli_attempt()
         p=self.p
         self.snapshot_timer.stop()
         self.cli_timer.stop()
@@ -592,8 +763,10 @@ class Reviewer:
         self._route_menu(menu)
         p=self.p
         if p and p.api in review_cli.NAMES:
-            menu.addAction('登录 CLI',self.login)
-            menu.addAction('读取可用模型',self.fetch)
+            menu.addAction('检查 WorkBuddy CLI 登录方式' if p.api=='workbuddy' else '登录 CLI',self.login)
+            menu.addAction('WorkBuddy CLI 型号说明' if p.api=='workbuddy' else '读取可用模型',self.fetch)
+        elif self._tool_cli():
+            menu.addAction('连接自动 CLI…',lambda:self._connect_cli(self._tool_cli()))
         if p and p.api in APPS:
             menu.addAction('刷新客户端目录与最近记录（只读）',self.refresh_desktop)
             menu.addAction('打开客户端',lambda:self.ui.launch(p.api))
@@ -602,6 +775,9 @@ class Reviewer:
         menu.exec(self.options.mapToGlobal(self.options.rect().bottomLeft()))
 
     def login(self):
+        if self._tool_cli():
+            self._connect_cli(self._tool_cli(),True)
+            return
         try:
             terminal=review_cli.login(self.p.api)
             if terminal:
@@ -614,6 +790,9 @@ class Reviewer:
             self.info(str(e))
 
     def _apply_model_names(self,names):
+        if self.p and self.p.api=='workbuddy':
+            self.info(review_cli.WORKBUDDY_MODELS_NOTE)
+            return
         choices=list(dict.fromkeys(v for v in names if isinstance(v,str) and MODEL.fullmatch(v)))[:256]
         if not choices:
             self.info('未读到完整模型 ID；保留本机候选和手动输入。')
@@ -629,6 +808,10 @@ class Reviewer:
 
     def fetch(self):
         source=self.p
+        if source and source.api=='workbuddy':
+            self.info(review_cli.WORKBUDDY_MODELS_NOTE)
+            self.ui.notice(review_cli.WORKBUDDY_MODELS_NOTE)
+            return
         def done(names):
             if self in self.ui.rows and self.p is source:
                 self._apply_model_names(names)
@@ -642,7 +825,7 @@ class Window(QMainWindow):
         self.setWindowIcon(icon('logo','#098a7c',32))
         area=QApplication.primaryScreen().availableGeometry()
         self.resize(min(1210,area.width()-48),min(830,area.height()-60))
-        self.setMinimumSize(910,640)
+        self.setMinimumSize(850,600)
         self.pool=ThreadPoolExecutor(max_workers=3)
         # Optional model history must not occupy workers needed for an authorized send.
         self.snapshot_pool=ThreadPoolExecutor(max_workers=2)
@@ -651,6 +834,7 @@ class Window(QMainWindow):
         self.bus.notice.connect(self.notice)
         self.bus.review.connect(self.review_event)
         self.rows=[]
+        self.cli_setup_pending=None
         self.providers={}
         self.stopping=False
         self.loading=''
@@ -711,10 +895,10 @@ class Window(QMainWindow):
     def ui(self):
         host,h=frame('main',gap=0)
         self.setCentralWidget(host)
-        rail,r=frame('rail',True,(13,23,13,20),7)
-        rail.setFixedWidth(177)
+        rail,r=frame('rail',True,(12,21,12,16),5)
+        rail.setFixedWidth(165)
         h.addWidget(rail)
-        brand,b=frame(margin=(8,0,0,22),gap=10)
+        brand,b=frame(margin=(6,0,0,18),gap=8)
         stamp=label('','brandMark')
         stamp.setAlignment(Qt.AlignCenter)
         stamp.setFixedSize(36,36)
@@ -723,7 +907,7 @@ class Window(QMainWindow):
         b.addWidget(label('AI Relay','brand'))
         b.addStretch()
         r.addWidget(brand)
-        e=label('工作空间','eyebrow')
+        e=label('本地工作区','eyebrow')
         e.setMargin(10)
         r.addWidget(e)
         self.nav=[]
@@ -738,6 +922,10 @@ class Window(QMainWindow):
         r.addStretch()
         self.api_key_btn=btn('  API Key 直连',self.add_api_key,'plus','dark','配置上游协议、基础地址和本次会话密钥')
         r.addWidget(self.api_key_btn)
+        self.setup_cli_btn=btn('  连接自动 CLI…',self.cli_setup_menu,'plus','dark',
+                               '新安装也可用。为所选的 Qoder 或 WorkBuddy 从官方安装并登录。')
+        self.setup_cli_btn.setAccessibleName('安装并连接自动 CLI')
+        r.addWidget(self.setup_cli_btn)
         r.addWidget(btn('  报告目录',self.open_folder,'folder','dark'))
         r.addWidget(btn('  使用说明',self.open_help,'paper','dark'))
         rule,_=frame('rule')
@@ -750,10 +938,14 @@ class Window(QMainWindow):
         h.addWidget(right,1)
         top,t=frame('top',margin=(25,11,23,11),gap=14)
         self.project=btn(self.root.name,self.choose,'folder','flat','切换项目目录')
+        self.project.setMaximumWidth(310)
         t.addWidget(self.project)
         t.addStretch()
         self.branch=label('正在读取项目…','mono')
-        t.addWidget(self.branch)
+        self.branch.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Preferred)
+        self.branch.setMaximumWidth(320)
+        self.branch.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        t.addWidget(self.branch,1)
         self.refreshbtn=btn('',self.refresh,'refresh','flat','刷新工作区；没有可用工具时重新扫描')
         t.addWidget(self.refreshbtn)
         v.addWidget(top)
@@ -762,11 +954,15 @@ class Window(QMainWindow):
         self.progress.setFixedHeight(3)
         self.progress.setRange(0,1)
         v.addWidget(self.progress)
-        content,c=frame('main',True,(25,17,25,16),14)
+        content,c=frame('main',True,(18,12,18,10),10)
         v.addWidget(content,1)
-        header,a=frame(gap=10)
+        header,a=frame('workspaceHeader',margin=(12,6,10,6),gap=8)
+        title_group, titles=frame(vertical=True,gap=0)
         self.title=label('模型审查','title')
-        a.addWidget(self.title)
+        self.work_hint=label('核对所选改动，再派发给已启用的线路','workspaceHint')
+        titles.addWidget(self.title)
+        titles.addWidget(self.work_hint)
+        a.addWidget(title_group)
         a.addStretch()
         self.scope=Combo(TARGETS)
         self.scope.setFixedWidth(145)
@@ -781,14 +977,13 @@ class Window(QMainWindow):
         a.addWidget(self.runbtn)
         self.runbtn.hide()
         c.addWidget(header)
-        self.split=QSplitter(Qt.Vertical)
-        self.split.setChildrenCollapsible(False)
-        self.split.setHandleWidth(12)
+        self.split=WorkspaceSplit()
         c.addWidget(self.split,1)
         self.review,rb=frame('card',True,1,0)
         self.split.addWidget(self.review)
-        actions,k=frame(margin=(16,8,13,8),gap=8)
-        k.addWidget(label('审查模型','h'))
+        actions,k=frame('sectionHead',margin=(12,5,9,5),gap=6)
+        k.addWidget(label('01','sectionNo'))
+        k.addWidget(label('审查线路','h'))
         self.countText=label('','green')
         k.addWidget(self.countText)
         k.addStretch()
@@ -804,7 +999,7 @@ class Window(QMainWindow):
         k.addWidget(self.clients)
         k.addWidget(btn('添加审查',self.add,'plus','accent'))
         rb.addWidget(actions)
-        head,z=frame('header',margin=(16,7,12,7),gap=12)
+        head,z=frame('header',margin=(16,5,12,5),gap=12)
         for title,stretch,width in [('启用',0,31),('AI 工具',4,0),('模型',5,0),('推理强度',0,111),('',0,36)]:
             lab=label(title,'muted')
             if width:lab.setFixedWidth(width)
@@ -812,7 +1007,7 @@ class Window(QMainWindow):
         rb.addWidget(head)
         self.sc,self.listing=scroll()
         rb.addWidget(self.sc,1)
-        self.review.setMinimumHeight(173)
+        self.review.setMinimumHeight(137)
         self.tests,tb=frame('card',True,18,13)
         self.split.addWidget(self.tests)
         f,l=frame()
@@ -829,9 +1024,10 @@ class Window(QMainWindow):
         tb.addWidget(label('自动匹配优先检查未提交的改动，工作区干净时检查最近提交。仅在可信仓库运行。','muted'))
         self.tests.hide()
         self.out,ob=frame('card',True,1,0)
-        self.out.setMinimumHeight(126)
+        self.out.setMinimumHeight(158)
         self.split.addWidget(self.out)
-        control,cc=frame(margin=(10,3,12,0),gap=9)
+        control,cc=frame('workspaceTabs',margin=(9,2,8,0),gap=5)
+        cc.addWidget(label('02','sectionNo'),0,Qt.AlignVCenter)
         self.views=[]
         self.group=QButtonGroup(self)
         for i,title in enumerate(['变更清单','发送内容','审查结果']):
@@ -856,10 +1052,19 @@ class Window(QMainWindow):
         cc.addWidget(self.raw)
         self.batch=Combo()
         self.batch.currentIndexChanged.connect(self.render_payload)
-        self.batch.setFixedWidth(132)
+        self.batch.setFixedWidth(112)
         cc.addWidget(self.batch)
         self.meta=label('','muted')
+        self.meta.setSizePolicy(QSizePolicy.Preferred,QSizePolicy.Preferred)
         cc.addWidget(self.meta)
+        self.focus_result=btn('',self.split.toggle_result,'open','flat','扩大下方工作区')
+        self.focus_result.setAccessibleName('扩大下方工作区')
+        def result_focus(active):
+            text='恢复双区比例' if active else '扩大下方工作区'
+            self.focus_result.setToolTip(text)
+            self.focus_result.setAccessibleName(text)
+        self.split.focused.connect(result_focus)
+        cc.addWidget(self.focus_result)
         ob.addWidget(control)
         ob.addWidget(line())
         self.stack=QStackedWidget()
@@ -876,11 +1081,12 @@ class Window(QMainWindow):
         self.payload=PreviewView(self)
         self.stack.addWidget(self.payload)
         self.report=ReviewResults(editor())
+        self.report.open_route.connect(self.focus_review_route)
         self.stack.addWidget(self.report)
         self.waiting=ReviewWait()
         self.stack.addWidget(self.waiting)
         ob.addWidget(self.stack,1)
-        self.split.setSizes([245,0,310])
+        self.split.use_page(0)
         footer,fl=frame('foot',margin=(20,5,20,5))
         self.msg=label('正在加载…','muted')
         self.msg.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
@@ -896,7 +1102,7 @@ class Window(QMainWindow):
         self.msg.setText(msg)
         self.msg.setToolTip(msg)
 
-    def task(self,text,fn,done,quiet=False,*,loading=''):
+    def task(self,text,fn,done,quiet=False,*,loading='',with_token=False):
         if self.active or self.stopping:return
         self.active=True
         self.loading=loading
@@ -910,7 +1116,7 @@ class Window(QMainWindow):
         def worker():
             result=error=None
             try:
-                result=fn(token) if loading else fn()
+                result=fn(token) if loading or with_token else fn()
             except Exception as exc:
                 error=exc
             if not (loading and token.is_set()):
@@ -1017,6 +1223,7 @@ class Window(QMainWindow):
         self.sendbtn.setAccessibleDescription(hint)
         self.previewbtn.setEnabled(chosen)
         self.api_key_btn.setEnabled(ready)
+        self.setup_cli_btn.setEnabled(idle)
 
     def init_data(self):
         if self.active or self.providers or self.stopping:return
@@ -1077,6 +1284,29 @@ class Window(QMainWindow):
         QTimer.singleShot(80,lambda:self.sc.ensureWidgetVisible(row.row) if row in self.rows else None)
         self.notice('已启用客户端。请核对其他已选线路，点「保存配置」可保留下次使用。')
 
+    def cli_setup_menu(self):
+        if self.active or self.stopping:return
+        menu=QMenu(self)
+        for api,title in cli_setup.NAMES.items():
+            menu.addAction(title+' · 自动 CLI',
+                           lambda checked=False,tool=api:self.begin_cli_setup(tool))
+        menu.exec(self.setup_cli_btn.mapToGlobal(self.setup_cli_btn.rect().bottomLeft()))
+
+    def begin_cli_setup(self,api):
+        if self.active or self.stopping or api not in cli_setup.NAMES:return
+        if self.page!=0:self.switch(0)
+        row=next((r for r in self.rows if r.p and r.p.api==api),None)
+        if row:
+            self.sc.ensureWidgetVisible(row.row)
+        else:
+            if self.cli_setup_pending:
+                self.cli_setup_pending._stop_cli_attempt()
+                self.cli_setup_pending.row.deleteLater()
+            # Keep the provisional row off-screen and out of config until setup succeeds.
+            row=Reviewer(self,dict(provider=cli_setup.NAMES[api],enabled=False))
+            self.cli_setup_pending=row
+        row._connect_cli(api)
+
     def add_api_key(self):
         if self.active or self.stopping:return
         from api_profiles_ui import ApiDialog
@@ -1102,18 +1332,22 @@ class Window(QMainWindow):
             pick=next((key for family,key in choices.items() if family not in existing),None)
             item={'provider':pick or next(iter(choices.values()),''),'enabled':bool(pick)}
         row=Reviewer(self,item)
+        self._add_reviewer(row)
+        if follow:
+            QTimer.singleShot(70,lambda:self.sc.ensureWidgetVisible(row.row) if row in self.rows else None)
+            self.notice('已添加，请核对工具与型号。接入方式和直连网关在右侧 … 菜单。')
+
+    def _add_reviewer(self,row):
         row.provider.currentIndexChanged.connect(self.count)
         self.rows.append(row)
         self.listing.addWidget(row.row)
         self.count()
-        if follow:
-            QTimer.singleShot(70,lambda:self.sc.ensureWidgetVisible(row.row) if row in self.rows else None)
-            self.notice('已添加，请核对工具与型号。接入方式和直连网关在右侧 … 菜单。')
 
     def remove(self,r):
         if len(self.rows)==1:
             self.notice('至少保留一行，可取消勾选。')
             return
+        r._stop_cli_attempt()
         self.rows.remove(r)
         self.listing.removeWidget(r.row)
         r.row.hide()
@@ -1155,7 +1389,9 @@ class Window(QMainWindow):
             w.setVisible(i==0 or n!=1)
         self.views[0].setText(['变更清单','变更清单','近期报告'][i])
         self.views[2].setText(['审查结果','测试结果','报告详情'][i])
-        self.split.setSizes([245,0,320] if i==0 else [0,122 if i==1 else 0,450])
+        self.work_hint.setText(('核对所选改动，再派发给已启用的线路','选择回归范围，运行后查看日志','从本机报告快速恢复上次上下文')[i])
+        self.focus_result.setVisible(i!=2)
+        self.split.use_page(i)
         if i==2:
             self.view(0)
             self.read_history()
@@ -1343,10 +1579,11 @@ class Window(QMainWindow):
                             and self.scope_key()==key and path in self.selections.get(key,()))
                 if scope==TARGETS[1]:
                     dialog.note='历史提交快照，只读。编辑当前文件请切换到「未提交改动」。'
-                elif item.get('status') in ('added','untracked','deleted','renamed'):
-                    dialog.note='新增、删除或改名文件没有可核验的同路径基准；仅查看原始快照。'
+                elif item.get('status') in ('deleted','renamed'):
+                    dialog.note='删除或改名文件仅可查看原始快照。'
                 elif (plan.get('target')==TARGETS[0] and plan.get('root')==root and
-                      'fingerprint' in expected and item.get('status')=='modified' and same_selection()):
+                      'fingerprint' in expected and item.get('status') in ('modified','added','untracked')
+                      and same_selection()):
                     dialog.offer_live(lambda:open_live_preview(root,path,expected,patch),same_selection)
                 else:
                     dialog.note='文件不在当前勾选范围或工作区快照无法验证；请重新勾选并预览。'
@@ -1439,6 +1676,33 @@ class Window(QMainWindow):
                 self.notice('没有可发送的补丁。请核对排除原因或重新生成本地预览。')
             elif after:after()
         self.task('生成 OCR 预览',lambda:prepare(root,target,self.stop,selected=chosen),done)
+
+    def focus_review_route(self,label):
+        if self.active or self.stopping:
+            self.notice('请等当前任务结束后定位线路。')
+            return
+        for row in self.rows:
+            p=row.p
+            if not p:
+                continue
+            rec=row.config()
+            try:
+                same=Route(p,rec['model'],rec['effort']).label==label
+            except ValueError:
+                same=False
+            if not same:
+                continue
+            if self.page!=0:
+                self.switch(0)
+            self.sc.ensureWidgetVisible(row.row)
+            row.options.setFocus(Qt.OtherFocusReason)
+            if p.api=='workbuddy':
+                self.notice('已定位 '+p.name+'，在该行 … 菜单查明适用的 CLI 登录方式。')
+            else:
+                self.notice('已定位 '+p.name+('，可在该行 … 菜单打开官方 CLI 登录。' if p.api in cli_setup.NAMES
+                                            else '；未改配置或重发。'))
+            return
+        self.notice('找不到与报告相同的线路。若模型、强度或工具已变更，请在模型审查页重新选择。')
 
     def routes(self):
         routes=[]
@@ -1671,6 +1935,10 @@ class Window(QMainWindow):
         if self.active:
             event.ignore()
             return
+        if self.cli_setup_pending:
+            self.cli_setup_pending._stop_cli_attempt()
+            self.cli_setup_pending.row.deleteLater()
+            self.cli_setup_pending=None
         for row in self.rows:
             row.snapshot_timer.stop()
             row.cli_timer.stop()

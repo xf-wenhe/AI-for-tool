@@ -3,12 +3,23 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const unit=(v)=>clamp(v,0,1);
 const blend=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>(t=unit(t),t*t*(3-2*t));
-export const shoreline=x=>1.8*Math.sin(.032*x)-.6*Math.sin(.09*x+1.4);
+// One profile for collision, walk/wade/swim and the shore shading. The
+// symbolic terms stay shared, while GLSL has no dependency on player state.
+const coastShape={wide:1.8,wideRate:.032,ridge:.6,ridgeRate:.09,phase:1.4,
+ dry:.026,dune:.00043,sea:.068,shelf:.0015,shoulder:14,floor:-5.5};
+const {wide,wideRate,ridge,ridgeRate,phase,dry,dune,sea,shelf,shoulder,floor}=coastShape;
+export const shoreline=x=>wide*Math.sin(wideRate*x)-ridge*Math.sin(ridgeRate*x+phase);
 export function coastGround(x,z){
- const distance=z-shoreline(x);
- if(distance>=0)return .026*distance+.00043*distance*distance;
- return Math.max(-5.5,.068*distance+.0015*distance*Math.min(0,distance+14)*-1);
+ const d=z-shoreline(x);
+ if(d>=0)return dry*d+dune*d*d;
+ return Math.max(floor,sea*d-shelf*d*Math.min(0,d+shoulder));
 }
+const glslNumber=x=>Number.isInteger(x)?x.toFixed(1):String(x);
+export const coastProfileGLSL=`
+${Object.entries(coastShape).map(([key,value])=>`const float shore_${key}=${glslNumber(value)};`).join('\n')}
+float shore(float x){return shore_wide*sin(shore_wideRate*x)-shore_ridge*sin(shore_ridgeRate*x+shore_phase);}
+float seafloor(float d){return max(shore_floor,shore_sea*d-shore_shelf*d*min(0.,d+shore_shoulder));}
+`;
 export function coastState(x,z){
  const floor=coastGround(x,z),depth=Math.max(0,-floor);
  const swim=smooth((depth-.5)/.79),wade=smooth((depth-.045)/.55);

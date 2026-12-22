@@ -156,6 +156,15 @@ def message(plan, api, index):
     """Single source for raw preview, CLI/API stdin and desktop handoff."""
     count = len(plan['batches'][index])
     intro = f'请仅审查勾选的改动（本批 {count} 个文件）。'+profile(plan, api, index).instruction+'\n'
+    if api=='qoder' and count:
+        ids = [p['file'] for p in plan['batches'][index]]
+        numbers = ', '.join(map(str,ids))
+        intro += (f'Qoder 回执：本批可用文件编号只有 [{numbers}]。'
+                  'reviewed 的元素、skipped 的 file、findings 的 file 都必须精确复制下方补丁的 file 整数；'
+                  '不要填路径、文件名、行号、清单位置、字符串或旧问题 ID。'
+                  f'仅作格式示例：确实审过编号 {ids[0]} 时，写 "reviewed":[{ids[0]}]。'
+                  '未审的用 skipped 说明，不能同时算已审；findings 只引用已审编号。'
+                  '复验旧问题仍用 checks 的字符串 id。\n')
     body = plan['payloads'][index]
     if api not in TAGGED:
         return intro+body

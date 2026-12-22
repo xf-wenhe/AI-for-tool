@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const settingsKey = 'neondrift.hud.preferences.v1';
+  const settingsKey = 'neondrift.hud.future-city.preferences.v1';
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const qualities = ['low', 'medium', 'high'];
   const dotColors = {
@@ -54,18 +54,19 @@
   const base = [
     '<section id="nd-live" hidden aria-label="城市探索">',
     '<div class="nd-task"><div class="nd-task-head"><i class="nd-diamond"></i><span id="nd-mission"></span><small id="nd-stage"></small><span id="nd-timer"></span></div>',
-    '<p id="nd-objective"></p><div id="nd-route"><i id="nd-bearing" aria-hidden="true">↑</i><span id="nd-distance"></span></div></div>',
-    '<div class="nd-wealth"><div class="nd-credits"><small>CR</small> <span id="nd-credits"></span></div>',
+    '<p id="nd-objective"></p><div id="nd-route"><i id="nd-bearing" aria-hidden="true">↑</i><div class="nd-route-copy"><span id="nd-route-cue"></span><span id="nd-distance"></span></div></div></div>',
+    '<div class="nd-wealth"><button id="nd-touch-pause" data-nd-touch="pause" type="button" tabindex="-1" aria-label="暂停游戏"><i aria-hidden="true"></i>暂停</button><div class="nd-credits"><small>CR</small> <span id="nd-credits"></span></div>',
     '<div id="nd-rep"></div><div id="nd-heat" class="nd-heat">警戒 <span class="nd-heat-track"><i id="nd-heat-bar"></i></span><span id="nd-heat-num"></span></div></div>',
     '<div class="nd-radar"><canvas id="nd-map" width="320" height="320" aria-label="街区雷达，北朝上"></canvas>',
     '<div class="nd-location"><span id="nd-district"></span><time id="nd-clock"></time><span id="nd-weather" hidden></span></div></div>',
-    '<div class="nd-state"><div class="nd-vital" id="nd-hp"><b>生命</b><div class="nd-meter"><i id="nd-hp-bar"></i></div><output id="nd-hp-num"></output></div>',
+    '<div class="nd-state"><div id="nd-calm" hidden><i aria-hidden="true"></i>体况良好</div><div class="nd-vital" id="nd-hp"><b>生命</b><div class="nd-meter"><i id="nd-hp-bar"></i></div><output id="nd-hp-num"></output></div>',
     '<div class="nd-vital nd-stamina" id="nd-stamina"><b>体力</b><div class="nd-meter"><i id="nd-stamina-bar"></i></div><output id="nd-stamina-num"></output></div>',
     '<div class="nd-vital nd-ride" id="nd-ride" hidden><b id="nd-ride-status">潮行 07</b><div class="nd-meter"><i id="nd-ride-charge"></i></div><span id="nd-ride-power"></span><output id="nd-ride-speed"></output></div>',
-    '<div class="nd-readout"><b id="nd-view"></b><span>' + key('V') + ' 切换</span><span>' + key('J') + ' 手账</span><span>' + key('Esc') + ' 暂停</span></div></div>',
+    '<div class="nd-readout"><b id="nd-view"></b><button id="nd-touch-view" data-nd-touch="view" type="button" tabindex="-1"></button><span>' + key('V') + ' 切换</span><span>' + key('J') + ' 手账</span><span>' + key('Esc') + ' 暂停</span></div></div>',
     '<div id="nd-hostile" class="nd-hostile nd-centre" hidden><span id="nd-enemy"></span><div class="nd-meter"><i id="nd-enemy-bar"></i></div></div>',
     '<i id="nd-aim" class="nd-centre" aria-hidden="true"></i>',
-    '<div id="nd-prompt" class="nd-centre" hidden>' + key('E') + '<span id="nd-prompt-label"></span></div>',
+    '<div id="nd-touch-pad" data-nd-touch="move" role="group" aria-label="移动方向盘，按住并向想走的方向滑动"><i aria-hidden="true"></i></div>',
+    '<button type="button" id="nd-prompt" class="nd-centre" data-nd-touch="interact" tabindex="-1" hidden>' + key('E') + '<b class="nd-touch-caption" aria-hidden="true">互动</b><span id="nd-prompt-label"></span></button>',
     '<div id="nd-hint" class="nd-centre" hidden></div><div id="nd-wound"></div></section>',
     '<section id="nd-screen" hidden></section><section id="nd-extra" class="nd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="nd-extra-title"></section>',
     '<div id="nd-notice" aria-live="polite"></div>'
@@ -93,6 +94,56 @@
   function text(el, value) {
     const next = String(value ?? '');
     if (el.textContent !== next) el.textContent = next;
+  }
+
+  const bearings = ['前方','右前方','右侧','右后方','身后','左后方','左侧','左前方'];
+  function routeSector(angle, previous) {
+    // Hold the displayed word for an extra five degrees at either boundary;
+    // the decorative arrow still follows the camera continuously.
+    const turns = angle / (Math.PI/4);
+    if (previous >= 0 && Math.abs(((turns-previous+4)%8+8)%8-4) <= .5+1/9) return previous;
+    return ((Math.round(turns)%8)+8)%8;
+  }
+
+  function paintRoute(ui, goal, route, x, z, yaw) {
+    show(ui.route,goal);
+    if (!goal) {
+      ui.route._cue = null;
+      return;
+    }
+    const next = route?.next;
+    const via = !!next && [next.x,next.z,goal.x,goal.z].every(Number.isFinite) &&
+      Math.hypot(next.x-goal.x,next.z-goal.z) > .25;
+    const aim = via ? next : goal, dx=aim.x-x, dz=aim.z-z;
+    const leg = Math.hypot(dx,dz), angle = Math.atan2(dx,-dz)+yaw;
+    const valid = Number.isFinite(leg) && Number.isFinite(angle);
+    const knownRoute = Number.isFinite(route?.metres) && route.metres >= 0;
+    const remaining = knownRoute ? route.metres :
+      Number.isFinite(goal.distance) && goal.distance >= 0 ? Math.round(goal.distance) :
+      Number.isFinite(goal.x-x) && Number.isFinite(goal.z-z) ? Math.round(Math.hypot(goal.x-x,goal.z-z)) : null;
+    const length = remaining === null ? '' : !knownRoute && !via && leg>0 && leg<1 ? '直线不足 1 m' :
+      (knownRoute ? '沿街剩余 ' : '直线 ')+remaining+' m';
+    text(ui.distance,[goal.label,length].filter(Boolean).join(' / '));
+    const id=goal.id ?? goal.label, px=via?aim.x:null, pz=via?aim.z:null;
+    const last=ui.route._cue, same=last && last.id===id && last.px===px && last.pz===pz;
+    const near=valid && leg < (same && last.near ? 1.25 : 1);
+    show(ui.bearing,valid && !near);
+    show(ui['route-cue'],valid);
+    if (!valid) { ui.route._cue=null; return; }
+    if (near) {
+      text(ui['route-cue'],via ? '路点就在附近' : '目标就在附近');
+      if (!same || !last.near) ui.route._cue={id,px,pz,sector:-1,near:true};
+      return;
+    }
+    const sector=routeSector(angle,same ? last.sector : -1);
+    if (!same || last.near || last.sector!==sector)
+      ui.route._cue={id,px,pz,sector,near:false};
+    text(ui['route-cue'],via ? '下一路点：'+bearings[sector]+' '+Math.round(leg)+' m' : '目标在'+bearings[sector]);
+    const turn=angle.toFixed(3);
+    if (ui.bearing._turn !== turn) {
+      ui.bearing.style.transform='rotate('+turn+'rad)';
+      ui.bearing._turn=turn;
+    }
   }
 
   function meter(el, amount, max) {
@@ -635,7 +686,7 @@
         }
       } else if (index === 1) {
         append(intro,'strong','','地点索引 · ' + this.items.length);
-        append(intro,'p','','拖动平移，滚轮缩放。黄实线为步行参考，虚线仅指示方向。');
+        append(intro,'p','','选地点后点「追踪」，回到街上就能跟着指引走。实线是步行路线，虚线只指方向。');
       } else {
         append(intro,'strong','','发现记录 · ' + this.items.length);
         if (!this.items.length) append(intro,'p','','走近地标，记录这座城的故事。');
@@ -717,7 +768,7 @@
       if (!eligible || item.readonly || item.id == null || !this.hud.actions.track) return;
       const label = item.tracked ? '取消追踪' : '追踪';
       const track = button(this.detail,label,() => {
-        this.hud.actions.track(item.tracked ? '' : item.id);
+        this.hud.actions.track(item.id,!!item.tracked);
         this.sync();
         this.page(this.current);
         const action = this.detail.querySelector('button');
@@ -835,12 +886,15 @@
         if (!e.repeat) scope.querySelectorAll('.nd-response')[Number(e.key) - 1]?.click();
         return;
       }
+      // Ignore non-navigation keys before querying every control for a layout rectangle.
+      const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+      if (e.key !== 'Tab' && e.key !== 'Enter' && !vertical) return;
+      if (vertical && document.activeElement?.matches('input[type="range"]')) return;
       const controls = [...scope.querySelectorAll('button:not(:disabled):not([tabindex="-1"]), input, [tabindex="0"]:not(button)')]
         .filter(control => !control.disabled && !control.closest('[hidden],[inert]') && control.getClientRects().length);
       if (!controls.length) return;
       const index = controls.indexOf(document.activeElement);
-      if (e.key === 'Tab' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        if (e.key !== 'Tab' && document.activeElement?.matches('input[type="range"]')) return;
+      if (e.key === 'Tab' || vertical) {
         stop();
         const backwards = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey);
         const next = index < 0 ? (backwards ? controls.length - 1 : 0) :
@@ -885,8 +939,11 @@
 
     title(hasSave = false) {
       const screen = this.changeMode('title');
+      const intro = !hasSave && this.ui.live.classList.contains('nd-touch-ready') &&
+        window.matchMedia?.('(pointer: coarse)').matches
+        ? '左侧摇杆移动，拖动右侧画面环视' : '穿过霓虹与人潮，选一条自己的路。';
       screen.innerHTML = '<div class="nd-panel">' + kicker('NIGHT SHIFT &nbsp; / &nbsp; OPEN CITY') + logo +
-        '<p class="nd-strap">穿过霓虹与人潮，选一条自己的路。</p>' +
+        '<p class="nd-strap">' + intro + '</p>' +
         '<div class="nd-stack"></div></div>' +
         '<div class="nd-floathelp"><div class="nd-look">' + this.lookHint() + '</div><div class="nd-keys"><span>' + key('WASD') + ' 移动</span><span>' +
         key('E') + ' 互动</span><span>' + key('V') + ' 切换视角</span><span>' + key('Esc') + ' 暂停</span></div></div>';
@@ -904,13 +961,43 @@
       button(stack, '游戏设置', () => this.options(), false, 'SETTINGS');
     }
 
-    pause() {
+    isFocusPause() {
+      return this.mode === 'pause' && this.ui.screen.classList.contains('nd-focus-pause');
+    }
+
+    pause(cause = 'manual') {
       const screen = this.changeMode('pause');
+      if (cause === 'focus') {
+        screen.classList.add('nd-focus-pause');
+        screen.setAttribute('aria-label', '暂时离开游戏');
+        screen.innerHTML = '<section class="nd-reentry" aria-labelledby="nd-reentry-title">' +
+          '<div class="nd-reentry-copy">' + kicker('STANDBY') +
+          '<h2 id="nd-reentry-title">暂歇，街景已停住</h2><p class="nd-reentry-place" hidden></p></div>' +
+          '<div class="nd-reentry-actions"></div></section>';
+        const district = this.last?.district;
+        const place = screen.querySelector('.nd-reentry-place');
+        const name = typeof district === 'string' ? district : district?.name;
+        text(place, name || '');
+        show(place, name);
+        const actions = screen.querySelector('.nd-reentry-actions');
+        const resume = button(actions, '继续游戏', () => this.actions.resume?.(), true);
+        button(actions, '暂停菜单', () => this.pause(), false);
+        if (document.hasFocus()) resume.focus({preventScroll:true});
+        return;
+      }
       screen.innerHTML = '<div class="nd-panel">' + kicker('NEON // DRIFT') +
         '<h2 class="nd-shorttitle">已暂停</h2>' +
-        '<p class="nd-strap"><span class="nd-look">' + this.lookHint() + '</span><br>左键或 F 近战，E 互动</p><div class="nd-stack"></div></div>';
+        '<div class="nd-stop"><div class="nd-stop-place"></div><p class="nd-stop-next"></p><small class="nd-stop-vitals"></small></div><div class="nd-stack"></div></div>';
+      // Read the same snapshot as the journal. Pausing should explain where the player left off.
+      const state = this.last || {}, player = state.player;
+      const district = state.district?.name || (typeof state.district === 'string' ? state.district : '');
+      text(screen.querySelector('.nd-stop-place'), [district, state.time, state.weather].filter(Boolean).join('  ·  '));
+      text(screen.querySelector('.nd-stop-next'), state.objective || state.mission || '沿街探索，认识附近的人。');
+      if (player) text(screen.querySelector('.nd-stop-vitals'), '生命 ' + Math.ceil(player.hp ?? 100) + '/' +
+        (player.maxHp || 100) + '　体力 ' + Math.ceil(player.stamina ?? 100) + '/100');
       const stack = screen.querySelector('.nd-stack');
-      button(stack, '继续游戏', () => this.actions.resume?.(), true);
+      const resume = button(stack, '继续游戏', () => this.actions.resume?.(), true);
+      if (document.hasFocus()) resume.focus({preventScroll:true});
       button(stack, '城市手账', () => this.journal(), false, 'J / TAB');
       if (this.actions.photo) button(stack, '城市摄影', () => this.actions.photo(), false, 'K');
       this.menuBasics(stack);
@@ -1001,7 +1088,7 @@
 
     savePanel() {
       if (!this.actions.reviewSave || this.mode !== 'title') return;
-      const html = '<p>导出后可跨目录或浏览器继续。文件仅留本机。</p>' +
+      const html = '<p>本版使用独立存档，不会读取旧版进度。要接着玩，请先在旧版导出 JSON，再在这里核对导入。请把两版放在不同目录。文件仅留本机。</p>' +
         '<label class="nd-save-pick">选择本地 JSON 存档<input type="file" accept=".json,application/json" aria-label="选择本地 JSON 存档" data-save-source></label>' +
         '<p class="nd-save-status" role="status" aria-live="polite"></p>' +
         '<p class="nd-save-status" data-save-feedback role="status" aria-live="polite" hidden></p>';
@@ -1015,7 +1102,7 @@
       const message = value => { if (open()) text(status,value); };
       const showBackup = value => { if (open()) { text(feedback,value); show(feedback,value); } };
       const backup = button(stack,'导出当前进度',() => {
-        try { const name = this.actions.exportSave?.(); showBackup(name ? '已导出：'+name : '没有可导出的进度。'); }
+        try { const name = this.actions.exportSave?.(); showBackup(name ? '已请求下载：'+name+'。请在浏览器的下载记录中确认。' : '没有可导出的进度。'); }
         catch (error) { showBackup(error?.message || '未能导出存档。'); }
       }, false,'JSON');
       backup.disabled = !this.actions.hasPortableSave?.();
@@ -1085,9 +1172,11 @@
         ['城市手账', 'J / Tab'], ['切换手账页', '1–4'], ['快速存档', 'P'], ['静音', 'M'],
         ['暂停 / 返回', 'Esc'], ['选择', 'Enter'], ...(this.actions.photo ? [['城市摄影','K']] : [])
       ];
+      const touchGuide = this.ui.live.classList.contains('nd-touch-ready') && window.matchMedia?.('(pointer: coarse)').matches
+        ? '<p>触屏：左手滑动方向盘走路，右手拖动画面环视。靠近地点后点互动提示；点右上角「暂停」可打开手账。</p>' : '';
       const guide = controls.map(([label, keys]) => '<div>' + label + key(keys) + '</div>').join('');
       const stack = this.openExtra('CONTROLS', '操作指南',
-        '<div class="nd-guide-content" tabindex="0" aria-label="按键与操作提示"><div class="nd-guide">' + guide + '</div>' +
+        '<div class="nd-guide-content" tabindex="0" aria-label="按键与操作提示">' + touchGuide + '<div class="nd-guide">' + guide + '</div>' +
         '<p>' + (this.settings.lookMode === 'drag'
           ? '按住鼠标右键拖动环视。到达窗口边缘时，松开右键，把光标移回中间后再拖动。'
           : this.settings.lookMode === 'lock'
@@ -1099,12 +1188,13 @@
 
     options() {
       const stack = this.openExtra('SETTINGS', '游戏设置',
+        '<div class="nd-settings-fields">' +
         '<label class="nd-control"><span>鼠标灵敏度<output></output></span><input aria-label="鼠标灵敏度" type="range" min=".5" max="2" step=".05"></label>' +
         '<label class="nd-control"><span>音量<output></output></span><input aria-label="音量" type="range" min="0" max="1" step=".05"></label>' +
         '<div class="nd-control">环视方式<div class="nd-choices" data-mode="lookMode" aria-label="环视方式" role="group"></div></div>' +
         '<div class="nd-control">鼠标纵向<div class="nd-choices" data-mode="invertY" aria-label="鼠标纵向" role="group"></div></div>' +
         '<div class="nd-control">画面质量<div class="nd-choices" data-mode="quality" aria-label="画面质量" role="group"></div></div>' +
-        '<div class="nd-control">减少闪烁与动效<div class="nd-choices" data-mode="reducedEffects" aria-label="减少闪烁与动效" role="group"></div></div>');
+        '<div class="nd-control">减少闪烁与动效<div class="nd-choices" data-mode="reducedEffects" aria-label="减少闪烁与动效" role="group"></div></div>' + '</div>');
       const form = this.ui.extra;
       const change = (key, value) => {
         this.settings[key] = value;
@@ -1184,7 +1274,6 @@
       meter(ui['hp-bar'], hp, p.maxHp);
       meter(ui['stamina-bar'], stamina, 100);
       const bike = state.ride;
-      show(ui.stamina,!bike);
       show(ui.ride,bike);
       if (bike) {
         text(ui['ride-status'],bike.blocked ? '前方受阻' : bike.braking ? '刹车' : bike.reverse ? '倒车' : bike.boosting ? '加力' : '潮行 07');
@@ -1206,7 +1295,16 @@
       text(ui.clock, state.time);
       text(ui.weather, state.weather || '');
       show(ui.weather,state.weather);
-      text(ui.view, state.firstPerson ? '第一人称' : '第三人称');
+      const view = state.firstPerson ? '第一人称' : '第三人称';
+      text(ui.view, view);
+      if (ui.live.classList.contains('nd-touch-camera-ready')) {
+        const next = state.firstPerson ? '第三人称' : '第一人称';
+        const changeView = ui['touch-view'], label = '切到' + next;
+        if (changeView.textContent !== label) {
+          changeView.textContent = label;
+          changeView.setAttribute('aria-label', '当前' + view + '，切换到' + next);
+        }
+      }
       text(ui.mission, state.mission || '城市漫游');
       text(ui.stage, state.stage && state.stage !== 'OPEN' ? state.stage : '');
       show(ui.stage, ui.stage.textContent);
@@ -1215,14 +1313,7 @@
       text(ui.timer, state.timer > 0 ? Math.ceil(state.timer) + ' 秒' : '');
       const goal = state.target;
       const route = this.guide?.get(state,now) || null;
-      show(ui.route, goal);
-      if (goal) {
-        const aim = route?.next || goal;
-        const dx = aim.x - x, dz = aim.z - z;
-        const length = route ? route.metres + ' m · 沿街' : Math.round(goal.distance ?? Math.hypot(dx,dz)) + ' m';
-        text(ui.distance, [goal.label, length].filter(Boolean).join('  /  '));
-        ui.bearing.style.transform = 'rotate(' + (Math.atan2(dx, -dz) + yaw).toFixed(3) + 'rad)';
-      }
+      paintRoute(ui,goal,route,x,z,yaw);
       show(ui.prompt, state.prompt);
       text(ui['prompt-label'], state.prompt || '');
       const enemy = state.hostile;
@@ -1231,9 +1322,20 @@
         text(ui.enemy, enemy.name);
         meter(ui['enemy-bar'], enemy.hp, enemy.maxHp);
       }
-      const showHelp = !bike && now < this.welcomeUntil;
+      // Keep the horizon clear at rest, but reveal numbers immediately when they matter.
+      const calm = !bike && !enemy && heat === 0 &&
+        (p.hp ?? 100) >= (p.maxHp || 100) && (p.stamina ?? 100) >= 100;
+      show(ui.calm,calm);
+      show(ui.hp,!calm);
+      show(ui.stamina,!calm && !bike);
+      show(ui.heat,heat > 0 || !!enemy);
+      const showHelp = !bike && !enemy && !state.prompt && now < this.welcomeUntil;
       show(ui.hint, showHelp);
-      if (showHelp) text(ui.hint, 'WASD 移动　' + this.lookHint());
+      if (showHelp) {
+        if (!this.hintMedia) this.hintMedia = window.matchMedia?.('(pointer: coarse)');
+        const touch = this.hintMedia?.matches && ui.live.classList.contains('nd-touch-ready');
+        text(ui.hint, touch ? '左手滑动方向盘走路，右手拖动画面环视' : 'WASD 移动　' + this.lookHint());
+      }
       if (this.ctx && now >= this.nextMap) {
         this.nextMap = now + 85;
         this.map(x, z, yaw, state.mapPoints || [], goal, route);

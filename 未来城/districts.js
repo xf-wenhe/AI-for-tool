@@ -24,7 +24,7 @@
     '清晨的菜价跌了一半。运费省下的钱建了零件互助仓，义体店的两种升级都打七五折。',
     '车厢坐人，车顶栽菜。云轨车站的路牌第一次画上了小番茄。配送额外加奖 20，治疗半价。'
   ];
-  const trackedIds = new Set(['','echo','night','letters','survey','roof','relay','hub','shop','shard','rail','rainwalk',
+  const trackedIds = new Set(['','echo','night','letters','survey','roof','relay','hub','shop','shard','rail','rainwalk','lostframe','foldstep',
     ...landmarks.map(v=>v[0])]);
   const distance = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
   const btn = (label,action = () => {}) => ({ label, action });
@@ -385,6 +385,7 @@
     }
     track(id) {
       const g=this.g,d=this.d;
+      if ((id==='lostframe'||id==='foldstep')&&(!g.nightarts||g.nightarts.done(id))) return false;
       if (!trackedIds.has(id)||(id==='rainwalk'&&(!g.rainwalk||g.rainwalk.state?.step===4))) return false;
       if ((id==='echo'&&g.story.stage>=4) || (id==='night'&&(g.story.stage<4||d.night===4)) ||
           (id==='letters'&&d.letters>=3) || (id==='roof'&&d.shelf) || (id==='survey'&&d.song)) return false;
@@ -398,6 +399,7 @@
       if (this.nodes[id]) return this.nodes[id];
       switch (id) {
         case 'night':return [this.nodes.station,this.nodes.garden,this.nodes.dock,this.nodes.market][d.night];
+        case 'lostframe':case 'foldstep':return g.nightarts?.next(id)||null;
         case 'rainwalk':return g.rainwalk?.next()||null;
         case 'echo':return [g.fixer,g.rival,g.archive,g.tower][g.story.stage];
         case 'letters':return d.letters<2?this.nodes.archive:d.letters===2?this.nodes.garden:null;

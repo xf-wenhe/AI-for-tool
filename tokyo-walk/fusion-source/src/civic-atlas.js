@@ -1,7 +1,7 @@
 import * as T from 'three';
 // A single, lazy 1024×512 locally painted atlas for the whole exhibition.
 // Each style has a 6px inset and gutter. No per-building image allocations.
-let shared;
+let shared,field;
 export function surfaces(){
  if(shared)return shared;
  const c=document.createElement('canvas');c.width=1024;c.height=512;
@@ -27,7 +27,7 @@ export function surfaces(){
    rect(x+.75,y+.5,w-1.4,.78,'#fff5da7d');rect(x+1,y+h-1.15,w-1.1,.74,'#21190e3a');
   }
   for(let i=0;i<3200;i++)rect(r()*256,r()*256,r()*1.8+.32,.61,r()<.5?'#654e301c':'#ffffff49');
-  shade(0,0,256,256,'#34363769','#ffffff00');
+  shade(0,0,256,256,'#5c5a521f','#ffffff00');
  }
  block(0,()=>mineral(false));block(1,()=>mineral(true));
  block(2,()=>{
@@ -41,7 +41,7 @@ export function surfaces(){
    p.strokeStyle=r()<.6?'#603f2f27':'#ffffff39';p.lineWidth=r()*.8+.23;
    p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+r()*5-2.5,y+24,x,y+25+r()*98);p.stroke();
   }
-  shade(0,0,256,256,'#170e0a94','#fff4ce05');
+  shade(0,0,256,256,'#412c2038','#fff4ce05');
  });
  block(3,()=>{
   shade(0,0,256,256,'#a1a5aa','#dad9d3',true);
@@ -52,7 +52,7 @@ export function surfaces(){
   shade(0,0,256,256,'#ffffff42','#657c8c4b');
  });
  function glaze(tall){
-  shade(0,0,256,256,'#d0e0e8','#7c8d96');
+  shade(0,0,256,256,'#b8ccd8','#71858e');
   const cols=tall?11:3,rows=tall?8:1,w=256/cols,h=256/rows;
   for(let i=0;i<18;i++){
    const x=i*16-4,y=105+r()*105;
@@ -69,7 +69,7 @@ export function surfaces(){
    rect(x,y,w,tall?2.36:6.74,'#2c3a3bc4');rect(x,y+(tall?2.43:6.87),w,1.31,'#c3cecdad');
   }
   p.save();p.transform(1,0,-.46,1,80,0);
-  shade(22,0,72,256,'#dff5ff00','#e2f5ff46',true);shade(175,0,48,256,'#dbe6eb52','#dfeaff00',true);
+  shade(22,0,72,256,'#dff5ff00','#e2f5ff25',true);shade(175,0,48,256,'#dbe6eb28','#dfeaff00',true);
   p.restore();
  }
  block(4,()=>glaze(false));block(5,()=>glaze(true));
@@ -94,6 +94,67 @@ export function surfaces(){
   rect(0,0,26,26,'#ffffff');
  });
  shared=new T.CanvasTexture(c);shared.colorSpace=T.SRGBColorSpace;shared.anisotropy=4;return shared;
+}
+// Linear relief / perceptual roughness / metalness for the albedo above.
+// A single tiny shared texture, generated once on the first exhibit. It has
+// the same tile layout and referenced neutral swatch as the albedo; no masks
+// are inferred from RGB or dependent on lighting or screenshot data.
+const materialRanges=[
+  [.77,0],[.80,0],[.67,0],[.41,.29],[.29,0],[.24,0],[.62,0],[.89,0]
+];
+const salt=(x,y)=>((Math.imul(x+20,1597334677)^Math.imul(y+17,1376312589))>>>8&255)/255-.5;
+const mod=(x,m)=>((x%m)+m)%m;
+const edge=(x,y,w,h)=>Math.min(mod(x,w),w-mod(x,w),mod(y,h),h-mod(y,h));
+const soften=x=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v);};
+function surfacePixel(tile,x,y){
+  const [r,m]=materialRanges[tile];
+  const grain=salt(x>>1,y>>1);
+  let h=0,rough=r,metal=m;
+  if(tile===0||tile===1){
+    const rows=tile===1?27:9,w=tile===1?23:45,step=256/rows;
+    const row=Math.floor(y/step),join=edge(x-(row%2)*w/2,y,w,step);
+    h=soften((join-.62)/3.4)*.52-.26;
+    rough+=.09*(1.-soften(join/4))+.077*grain;
+  }else if(tile===2){
+    const join=edge(x,12,21,256);
+    h=soften(join/2.2)*.42-.21;
+    h+=.12*Math.sin(x*2.18+Math.sin(y*.080)+.3*Math.sin(y*.15+x*.54));
+    rough+=.088*grain;
+  }else if(tile===3){
+    h=Math.sin(y*.86)*.038;
+    rough+=.14*grain;
+  }else if(tile===4||tile===5){
+    const w=tile===5?256/11:256/3,hg=tile===5?32:256;
+    const rim=1.-soften((edge(x,y,w,hg)-1.15)/1.9);
+    rough+=.30*rim;
+    metal=.19*rim;
+    h=.06*rim;
+  }else if(tile===6){
+    h=.32*(.5-.5*Math.cos(y*(2*Math.PI/10.5)))+.16*Math.cos(x*(2*Math.PI/6.5))-.20;
+    rough+=.07*grain;
+  }else if(x<27&&y<27){
+    rough=.78;
+  }else{
+    h=.052*grain;
+    rough+=.05*grain;
+  }
+  return [h+.5,rough,metal,1];
+}
+export function civicOptics(){
+ if(field)return field;
+ const w=512,h=256,bytes=new Uint8Array(w*h*4);
+ for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+   const x=xx*2,y=yy*2,tile=(x>>8)+(y>>8)*4;
+   const optics=surfacePixel(tile,x%256,y%256);
+   // Canvas base map is stored flipped by the renderer; use the same V here.
+   const dest=((h-1-yy)*w+xx)*4;
+   for(let k=0;k<4;k++)bytes[dest+k]=Math.round(Math.max(0,Math.min(1,optics[k]))*255);
+ }
+ field=new T.DataTexture(bytes,w,h,T.RGBAFormat);
+ field.generateMipmaps=true;field.minFilter=T.LinearMipmapLinearFilter;field.magFilter=T.LinearFilter;
+ field.name='civic 512x256 linear relief/roughness/metalness';
+ field.needsUpdate=true;
+ return field;
 }
 export function coat(geo,tile){
  const uv=geo.attributes.uv;

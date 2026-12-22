@@ -230,8 +230,15 @@ def _marked(path):
 def _configured(api):
     if api.endswith('_desktop'):
         return _desktop_used(api)
+    if api in ('qoder','workbuddy'):
+        from cli_setup import was_connected
+        if was_connected(api):
+            return True
+        if api=='workbuddy':
+            # Explicit Relay configuration, not vendor desktop credentials or an unauthenticated catalog.
+            return False
     home = Path.home()/('.'+api)
-    if api in ('workbuddy','codebuddy'):
+    if api=='codebuddy':
         from review_cli import custom_models
         if custom_models(api):
             return True

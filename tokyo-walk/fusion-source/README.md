@@ -1,6 +1,8 @@
 # 东京漫步 · 城市手帖与东京湾
 
-**游玩：双击同目录的 `index.html`，使用 Microsoft Edge。** 文件本身包含游戏、地图、Three.js 和画面素材；游玩无需安装 Node、Python、服务器或联网。不需要双击 `shell.html`。启动页“开始漫步”无需鼠标权限；主动选择“进入沉浸视角”才会请求浏览器锁定鼠标。Esc 或 Q 可退出沉浸视角。
+当前正式版 R1.4.2：70 个游戏模块，正式入口在上一级；本目录包括构建器及纹理署名、许可证和来源记录。
+
+**游玩：双击上级目录的 `index.html`，使用 Microsoft Edge。** 文件本身包含游戏、地图、Three.js 和画面素材；游玩无需安装 Node、Python、服务器或联网。不需要双击 `shell.html`。启动页“开始漫步”无需鼠标权限；主动选择“进入沉浸视角”才会请求浏览器锁定鼠标。Esc 或 Q 可退出沉浸视角。
 
 ## 从哪里开始
 
@@ -19,10 +21,9 @@
 | `vendor/` | 随游戏提供的同版本 Three.js 模块与 MIT 许可证 |
 | `modules.json` | 参与构建的模块与源文件对应关系 |
 | `build.py` | 使用 Python 3.9+ 标准库，从上列文件离线重建 `index.html`。不从旧版 HTML 读取任何运行时内容 |
-| `index.html` | 构建完成的单文件游戏 |
-| `verify-merge.mjs` | 开发者核验用；不参与打包、不影响游戏启动 |
+| `../index.html` | 构建完成的单文件游戏 |
 
-重编译：在此目录执行 `python -B build.py`。开发者静态/CPU 核验：Node 24 下执行 `node --no-warnings --experimental-vm-modules verify-merge.mjs`。地图来源标记、OSM 数据许可与 Three.js 版权说明已保留在游戏中。
+构建与只读校验命令见下方“独立源码目录布局”。地图来源标记、OSM 数据许可与 Three.js 版权说明已保留在游戏中。
 
 ## 两次输入留样及验证范围
 
@@ -37,12 +38,11 @@
 - 只核对，不写盘：`python -B build.py --check ../index.html`
 - 输出根目录首次正式单页：`python -B build.py --output ../index.html`
 - 目标为已有不同内容时，先核对待替换内容，再显式加 `--replace-sha <待替换文件的准确SHA256>`；不匹配会拒绝。若想只生成自己的试验版本，默认 `python -B build.py` 会将单页写在源码目录内，不改上层正式入口。
-- 针对上层入口运行核验：`node --no-warnings --experimental-vm-modules verify-merge.mjs ../index.html`。
 - 构建和游玩都不读取旧目录；不要求安装 npm 包、联网抓地图或使用其它旧游戏文件。
 
 
-### R2：场馆终态成绩
+### 历史 R2：场馆终态成绩
 
-单页 SHA-256：`D4C2223327FF0A7435B425EEBF4AD82AA70906567D646BF5F27887C22AED129B`。R2 仅修改 `src/tokyo-venues.js`。刚结束就重开，不会丢掉旧局成绩；离场、定期刷新和重开共用同一个写入入口。同一局最多计一次；没完成的局不计。
+当时的单页 SHA-256（非当前版本）：`D4C2223327FF0A7435B425EEBF4AD82AA70906567D646BF5F27887C22AED129B`。R2 仅修改 `src/tokyo-venues.js`。刚结束就重开，不会丢掉旧局成绩；离场、定期刷新和重开共用同一个写入入口。同一局最多计一次；没完成的局不计。
 
-`node --no-warnings --experimental-vm-modules verify-restart-score.mjs index.html` 检查 7 条 CPU 回归，其中实际 NightTram 的完成状态先于周期刷新，用来覆盖 2325 分立即重开。R1 在其中四条失败，R2 七条均通过；浏览器会话与真实存档读写由独立 QA 另验。HTML 外壳、主入口和其他 66 个导入模块与 R1 完全不变。
+历史 R2 的 7 条 CPU 成绩回归已随旧版验收材料归档，不属于当前运行依赖。

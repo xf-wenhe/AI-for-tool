@@ -14,22 +14,30 @@ const vertexShader=`
 varying vec3 vDirection;
 void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
 `;
-const fragmentShader=`
-varying vec3 vDirection;
-uniform vec3 top, horizon, cloudLight, sunDir;
-uniform float cloudCover, windTime, solar;
+// Shared between the visible sky and the shore shaders. Passing a constant
+// false keeps the two smallest cloud octaves out of the water program.
+export const skyRadianceGLSL=`
+uniform vec3 top, horizon, cloudLight, sunDir, sunTint, ambientTint;
+uniform float cloudCover, windTime, solar, disc;
 uniform sampler2D turbulence;
-void main(){
-  vec3 d=normalize(vDirection);
+vec3 skyRadiance(vec3 d, bool cloudDetail){
   vec3 sky=mix(horizon,top,pow(max(d.y,0.),.56));
-  float r=max(dot(d,sunDir),0.);
   vec2 p=d.xz/(.09+max(.001,d.y))*.024;
   p.x+=windTime*.00009;
-  float n=texture2D(turbulence,p).r*.62+texture2D(turbulence,p*2.35).r*.22+
-          texture2D(turbulence,p*5.37).r*.114+texture2D(turbulence,p*11.7).r*.046;
+  float n=texture2D(turbulence,p).r*.62+texture2D(turbulence,p*2.35).r*.22;
+  n+=cloudDetail?texture2D(turbulence,p*5.37).r*.114+texture2D(turbulence,p*11.7).r*.046:.08;
   float clouds=smoothstep(.56,.758,n+(cloudCover-.5)*.34)*smoothstep(.01,.32,d.y);
-  sky=mix(sky,cloudLight*(.65+n*.49),clouds);
-  sky+=vec3(1.,.78,.56)*solar*(pow(r,3400.)*3.+pow(r,52.)*.32+pow(r,8.)*.1);
+  return mix(sky,cloudLight*(.65+n*.49),clouds);
+}
+`;
+const fragmentShader=`
+varying vec3 vDirection;
+${skyRadianceGLSL}
+void main(){
+  vec3 d=normalize(vDirection);
+  vec3 sky=skyRadiance(d,true);
+  float r=max(dot(d,sunDir),0.);
+  sky+=sunTint*(disc*pow(r,3400.)*3.+solar*(pow(r,52.)*.32+pow(r,8.)*.1));
   gl_FragColor=vec4(sky,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -100,20 +108,25 @@ function skyProbe(renderer){
 export function createAtmosphere(scene,renderer,sun,hemi) {
   const uniforms={turbulence:{value:noise()},top:{value:new THREE.Color()},horizon:{value:new THREE.Color()},
     cloudLight:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3()},cloudCover:{value:.54},
-    windTime:{value:0},solar:{value:1}};
+    windTime:{value:0},solar:{value:1},disc:{value:1},
+    sunTint:{value:new THREE.Color()},ambientTint:{value:new THREE.Color()}};
   const sky=new THREE.Mesh(new THREE.SphereGeometry(490,32,16),new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,uniforms,vertexShader,fragmentShader
   }));
   sky.frustumCulled=false;sky.renderOrder=100;scene.add(sky);
   const {rain,u,cover}=rainCurtain();scene.add(rain);
   scene.environment=skyProbe(renderer);
-  let style=styles.afternoon,clock='afternoon',seconds=0,anchorX=Infinity,anchorZ=Infinity,lastScene='',sceneKey='';
+  let style=styles.afternoon,clock='afternoon',seconds=0,anchorX=Infinity,anchorZ=Infinity,lastScene='',sceneKey='',isVenue=false,exposure=style.exposure,adaptExposure=false;
   renderer.shadowMap.autoUpdate=false;
   function sync(time,quality){
     style=styles[time]||styles.afternoon;clock=time;
     for(const field of ['top','horizon','cloudLight'])uniforms[field].value.set(style[field]);
     uniforms.cloudCover.value=style.cloud;uniforms.solar.value=style.power/3.55;
     uniforms.sunDir.value.set(style.x,style.height,style.z).normalize();
+    uniforms.sunTint.value.set(style.sun);
+    uniforms.ambientTint.value.set(style.hemisphere).multiplyScalar(style.hemi);
+    // Overcast retains a soft lobe, never a clear disc.
+    uniforms.disc.value=time==='rain'?0:time==='night'?.14:time==='blue'?.21:uniforms.solar.value;
     scene.fog=new THREE.Fog(style.fog,time==='rain'?19:time==='night'?49:75,quality==='low'?(time==='rain'?205:266):time==='rain'?226:351);
     facades.setFacadeTime?.(time==='rain'?'night':time);
     streetCondition(time);
@@ -137,6 +150,12 @@ export function createAtmosphere(scene,renderer,sun,hemi) {
     const high=!!city.deck,altitude=city.deck?.height??0;
     sceneKey=clock+':'+quality+':'+altitude+':'+(indoor?city.active.id+':'+city.floor:'street');
     if(sceneKey!==lastScene){
+      const wasVenue=isVenue;
+      // City gives the live interior a synthetic inside-… id. The
+      // unchanged source building id survives through the real doorway.
+      const sourceId=indoor?city.insideSource?.id:null;
+      isVenue=sourceId==='osm-138522542'||sourceId==='osm-137626339';
+      adaptExposure=(isVenue||wasVenue)&&lastScene!=='';
       lastScene=sceneKey;
       sky.scale.setScalar(high?2.44:1);camera.far=high?1320:580;camera.updateProjectionMatrix();
       scene.fog.near=high?(clock==='rain'?80:175):(clock==='rain'?19:clock==='night'?49:75);
@@ -154,9 +173,15 @@ export function createAtmosphere(scene,renderer,sun,hemi) {
       hemi.color.set(indoor?0xfff6e6:style.hemisphere);hemi.groundColor.set(indoor?0xc1aa91:style.bounce);
       hemi.intensity=indoor?({afternoon:1.78,golden:1.67,blue:1.51,rain:1.41,night:1.32}[clock]??1.78):high?Math.max(style.hemi,1.42):style.hemi;
       scene.environmentIntensity=indoor?.25:style.reflection;
-      renderer.toneMappingExposure=indoor?1:style.exposure;
+      exposure=indoor?(isVenue?(clock==='night'?.93:clock==='rain'?.96:.99):1):style.exposure;
+      if(!adaptExposure)renderer.toneMappingExposure=exposure;
       renderer.shadowMap.needsUpdate=true;
       anchorX=Infinity;
+    }
+    if(adaptExposure){
+      const value=renderer.toneMappingExposure;
+      if(Math.abs(value-exposure)<.002){renderer.toneMappingExposure=exposure;adaptExposure=false;}
+      else renderer.toneMappingExposure=THREE.MathUtils.damp(value,exposure,3.6,Math.max(0,dt));
     }
     if(Math.abs(x-anchorX)>6||Math.abs(z-anchorZ)>6){
       anchorX=Math.round(x/3)*3;anchorZ=Math.round(z/3)*3;
@@ -165,5 +190,5 @@ export function createAtmosphere(scene,renderer,sun,hemi) {
       renderer.shadowMap.needsUpdate=true;
     }
   }
-  return {sync,update};
+  return {sync,update,skyUniforms:uniforms};
 }

@@ -6,9 +6,9 @@ from functools import lru_cache
 from relay_platform import APP_HOME, MAC, WINDOWS
 if (APP_HOME / 'desktop').is_dir():
     sys.path.insert(0, str(APP_HOME / 'desktop'))
-from PySide6.QtCore import Qt, QSize, QRectF, QByteArray
+from PySide6.QtCore import Qt, QSize, QRectF, QByteArray, Signal
 from PySide6.QtWidgets import (QFrame,QLabel,QPushButton,QHBoxLayout,QVBoxLayout,QToolButton,
-                              QComboBox,QStyle,QStyledItemDelegate,QProxyStyle,QApplication)
+                              QComboBox,QStyle,QStyledItemDelegate,QProxyStyle,QApplication,QSplitter,QSplitterHandle)
 from PySide6.QtGui import QPixmap,QIcon,QPainter,QColor,QPen
 from PySide6.QtSvg import QSvgRenderer
 
@@ -97,21 +97,157 @@ class Combo(QComboBox):
         icon('down','#667990',16).paint(p,self.width()-24,(self.height()-16)//2,16,16)
         p.end()
 
+class WorkspaceHandle(QSplitterHandle):
+    """Paint the full drag target independent of the platform splitter style."""
+    def __init__(self, orientation, splitter):
+        super().__init__(orientation, splitter)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setCursor(Qt.SplitVCursor)
+        self.setAccessibleName('调整结果区高度')
+        tip = '上下拖动；Tab 聚焦后按 ↑ ↓，Home 扩大结果，End 扩大配置，双击恢复'
+        self.setToolTip(tip)
+        self.setAccessibleDescription(tip)
+        self.setAttribute(Qt.WA_Hover)
+
+    def paintEvent(self, _):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        active = self.underMouse() or self.hasFocus()
+        middle = self.height()/2
+        scale = self.width()/2
+        painter.setPen(QPen(QColor('#c1cfdb'), 1))
+        painter.drawLine(6, round(middle), max(6,round(scale)-66), round(middle))
+        painter.drawLine(round(scale)+66, round(middle), max(0,self.width()-6), round(middle))
+        painter.setPen(QPen(QColor('#247968' if active else '#b9c8d4'), 1.15))
+        painter.setBrush(QColor('#ccefe6' if active else '#ecf3f6'))
+        painter.drawRoundedRect(QRectF(scale-62,middle-9,min(self.width(),124),18),6,6)
+        painter.setPen(QColor('#164b43' if active else '#425d70'))
+        x,y = round(scale-41), round(middle)
+        painter.drawLine(x,y-4,x,y+4)
+        painter.drawLine(x,y-4,x-2,y-2)
+        painter.drawLine(x,y-4,x+2,y-2)
+        painter.drawLine(x,y+4,x-2,y+2)
+        painter.drawLine(x,y+4,x+2,y+2)
+        painter.drawText(QRectF(scale-32,middle-9,88,18), Qt.AlignCenter, '拖动调整高度')
+        painter.end()
+
+    def enterEvent(self, event):
+        super().enterEvent(event)
+        self.update()
+
+    def leaveEvent(self, event):
+        super().leaveEvent(event)
+        self.update()
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        self.update()
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        self.update()
+
+    def mouseDoubleClickEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.splitter().reset_split()
+            event.accept()
+        else:
+            super().mouseDoubleClickEvent(event)
+
+    def keyPressEvent(self, event):
+        key = event.key()
+        splitter = self.splitter()
+        i = splitter.indexOf(self)
+        if i > 0 and key in (Qt.Key_Up, Qt.Key_Down, Qt.Key_Home, Qt.Key_End):
+            low, high = splitter.getRange(i)
+            step = 42 if event.modifiers() & Qt.ShiftModifier else 18
+            pos = low if key==Qt.Key_Home else high if key==Qt.Key_End else self.y()+(step if key==Qt.Key_Down else -step)
+            self.moveSplitter(self.closestLegalPosition(pos))
+            event.accept()
+        else:
+            super().keyPressEvent(event)
+
+
+class WorkspaceSplit(QSplitter):
+    """Two visible panes; remember drag ratios per page, never in user settings."""
+    focused = Signal(bool)
+    DEFAULT = (0.43, 0.27)
+
+    def __init__(self):
+        super().__init__(Qt.Vertical)
+        self.setChildrenCollapsible(False)
+        self.setHandleWidth(24)
+        self.setOpaqueResize(True)
+        self.page = 0
+        self.ratio = {}
+        self.expanded = None
+        self.splitterMoved.connect(self.remember)
+
+    def createHandle(self):
+        return WorkspaceHandle(self.orientation(), self)
+
+    def use_page(self, page):
+        self.expanded = None
+        self.focused.emit(False)
+        self.page = page
+        if page == 2:
+            self.setSizes([0,0,1000])
+        else:
+            self.apply_ratio(self.ratio.get(page, self.DEFAULT[page]))
+
+    def apply_ratio(self, ratio):
+        top = round(max(0.18,min(0.68,ratio))*1000)
+        self.setSizes([top if self.page==0 else 0,top if self.page==1 else 0,1000-top])
+
+    def remember(self, *_):
+        if self.page not in (0,1):
+            return
+        if self.expanded is not None:
+            self.expanded = None
+            self.focused.emit(False)
+        sizes = self.sizes()
+        total = sizes[self.page]+sizes[2]
+        if total > 0:
+            self.ratio[self.page]=sizes[self.page]/total
+
+    def reset_split(self):
+        if self.page in (0,1):
+            self.ratio.pop(self.page,None)
+            self.use_page(self.page)
+
+    def toggle_result(self):
+        if self.page not in (0,1):
+            return
+        if self.expanded is None:
+            self.expanded = self.ratio.get(self.page,self.DEFAULT[self.page])
+            self.setSizes([1 if self.page==0 else 0, 1 if self.page==1 else 0, 1000])
+            self.focused.emit(True)
+        else:
+            ratio, self.expanded = self.expanded, None
+            self.apply_ratio(ratio)
+            self.focused.emit(False)
+
+
 STYLE="""
 QWidget{font: 13px "Microsoft YaHei UI";color:#192c41;}
-QMainWindow,QDialog,QFrame#main{background:#f4f6f9;}
+QMainWindow,QDialog,QFrame#main{background:#edf2f6;}
 QLabel,QFrame{border:none;background:transparent}
-QFrame#rail{background:#142339} QLabel#brand{font:bold 21px "Segoe UI";color:#fff}
+QFrame#rail{background:#15273b} QLabel#brand{font:bold 21px "Segoe UI";color:#fff}
 QLabel#brandMark{background:#0c9584;border-radius:10px}
 QLabel#eyebrow{color:#889bb3;font-size:11px;font-weight:600;letter-spacing:1px}
 QLabel#railInfo{color:#aac0d4;font-size:12px;}
 QFrame#rule{background:#2a3a51} QFrame#line{background:#e6ebf0}
-QFrame#card,QFrame#top{background:white;border:1px solid #e0e6ee;border-radius:12px}
+QFrame#card,QFrame#top{background:white;border:1px solid #ccd9e5;border-radius:11px}
 QFrame#top{border-radius:0;border:none;border-bottom:1px solid #e1e7ef}
 QFrame#header{background:#f6f8fb;border-bottom:1px solid #e7ebef}
 QFrame#row{background:white;border-bottom:1px solid #ecf0f4}
 QFrame#row:hover{background:#f7fbfb}
 QFrame#foot{background:#fff;border-top:1px solid #e3e9ef}
+QFrame#workspaceHeader{background:#fff;border:1px solid #d4e0e9;border-radius:11px}
+QFrame#sectionHead{background:#f3f7fb}
+QFrame#workspaceTabs{background:#f6f9fc}
+QLabel#sectionNo{color:#1c665b;background:#e4f4ef;padding:3px 7px;border-radius:5px;font:bold 11px "Segoe UI"}
+QLabel#workspaceHint{font-size:12px;color:#51687c}
 QLabel#title{font-size:23px;font-weight:bold;letter-spacing:1px}
 QLabel#h{font-size:15px;font-weight:bold}
 QLabel#muted{font-size:12px;color:#67788b}
@@ -124,8 +260,9 @@ QPushButton:hover{background:#f0f6f8;border-color:#a6b9c9}
 QPushButton:pressed{background:#dce9ed}
 QPushButton:disabled{color:#97a4b3;background:#f3f5f8;border-color:#e2e8ef}
 QPushButton#nav,QPushButton#dark{background:transparent;border:none;min-height:42px;border-radius:8px;text-align:left;padding:0 13px;color:#c2cde0;font-size:14px}
+QPushButton#dark{padding-left:9px;padding-right:6px}
 QPushButton#nav:hover,QPushButton#dark:hover{background:#20324c}
-QPushButton#nav:checked{background:#244858;color:#fff;font-weight:bold}
+QPushButton#nav:checked{background:#245268;color:#fff;font-weight:bold;border-left:3px solid #86e0c7;padding-left:10px}
 QPushButton#primary{background:#087e70;border:1px solid #087e70;color:white;font-weight:bold;padding:0 16px}
 QPushButton#primary:hover{background:#08695f}
 QPushButton#primary:disabled{background:#87bcb5;border-color:#87bcb5}
@@ -133,7 +270,8 @@ QPushButton#flat,QPushButton#accent,QPushButton#tab{border:none;background:trans
 QPushButton#accent{color:#007769;font-weight:bold}
 QPushButton#flat:hover,QPushButton#accent:hover,QPushButton#tab:hover{background:#eaf1f4}
 QPushButton#tab{font-size:14px;min-height:39px;padding:0 10px;border-radius:0;color:#6a798b;}
-QPushButton#tab:checked{font-weight:bold;color:#007768;border-bottom:2px solid #008c7c}
+QPushButton#tab:checked{font-weight:bold;color:#006354;background:#e9f7f3;border-bottom:2px solid #008c7c}
+QPushButton:focus{outline:0;border-color:#187f72}
 QComboBox,QLineEdit{background:#fff;border:1px solid #dbe2eb;border-radius:6px;min-height:31px;padding:0 9px;}
 QComboBox{padding-right:24px}QComboBox::drop-down{border:0;width:23px;}QComboBox::down-arrow{image:none}
 QComboBox QLineEdit{border:0;padding:0;min-height:23px;}

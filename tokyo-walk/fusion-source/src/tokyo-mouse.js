@@ -4,24 +4,33 @@ export class MouseLook {
   constructor(canvas,state,mode,available,look,edgeHint) {
     Object.assign(this,{canvas,state,mode,available,look,edgeHint});
     this.free=false;this.paused=false;this.edge=0;this.edgeAt=0;this.edgeVisible=0;
-    this.last=null;
+    this.last=null;this.canvasOnly=false;
     canvas.addEventListener('pointerdown',event=>this.down(event));
     canvas.addEventListener('pointermove',event=>this.move(event));
-    canvas.addEventListener('pointerleave',()=>{
-      if(this.state.dragPointer===null||this.free)this.clear();
+    canvas.addEventListener('pointerleave',e=>{
+      if(e.pointerType!=='mouse')return;
+      const owner=state.dragPointer;
+      if(owner!==null&&e.pointerId!==owner)return;
+      // Only a captured mouse drag may continue outside. Re-entry otherwise
+      // starts a fresh baseline, even if no hover occurred before the press.
+      if(owner===null||this.free||!canvas.hasPointerCapture?.(owner))this.clear();
     });
     canvas.addEventListener('pointerup',event=>{
       if(event.pointerId!==state.dragPointer)return;
       if(this.free)this.endDrag();else this.clear();
     });
-    canvas.addEventListener('pointercancel',()=>this.clear());
-    canvas.addEventListener('lostpointercapture',()=>this.clear());
+    canvas.addEventListener('pointercancel',e=>{
+      if(e.pointerType==='mouse'&&(state.dragPointer===null||e.pointerId===state.dragPointer))this.clear();
+    });
+    canvas.addEventListener('lostpointercapture',e=>{
+      if(e.pointerId===state.dragPointer)this.clear();
+    });
     window.addEventListener('resize',()=>this.clear());
   }
   endDrag() {
-    const id=this.state.dragPointer;
-    this.state.drag=false;this.state.dragPointer=null;
-    if(id!==null&&this.canvas.hasPointerCapture?.(id))this.canvas.releasePointerCapture(id);
+    const id=this.state.dragPointer,local=this.canvasOnly;
+    this.state.drag=false;this.state.dragPointer=null;this.canvasOnly=false;
+    if(!local&&id!==null&&this.canvas.hasPointerCapture?.(id))this.canvas.releasePointerCapture(id);
   }
   clear() {
     this.endDrag();this.last=null;
@@ -47,19 +56,40 @@ export class MouseLook {
     else this.edgeHint.removeAttribute('data-side');
   }
   direct() {return !this.paused&&this.available()&&this.mode()==='direct';}
-  down(e) {
+  localMouseEvent(e) {
+    const doc=this.canvas.ownerDocument;
+    return e.isTrusted&&e.target===this.canvas&&doc&&!doc.hidden&&doc.hasFocus()&&!this.canvas.hasPointerCapture?.(e.pointerId);
+  }
+  down(e,canvasOnly=false) {
     if(e.pointerType!=='mouse'||e.button!==0||this.paused||!this.available())return;
     const direct=this.direct();
-    this.state.drag=true;this.state.dragPointer=e.pointerId;
+    this.state.drag=true;this.state.dragPointer=e.pointerId;this.canvasOnly=canvasOnly&&!direct;
     this.last={x:e.clientX,y:e.clientY};
-    if(!direct){try{this.canvas.setPointerCapture(e.pointerId);}catch{}}
+    if(!direct&&!this.canvasOnly){try{this.canvas.setPointerCapture(e.pointerId);}catch{}}
     e.preventDefault();
   }
   move(e) {
     if(e.pointerType!=='mouse')return;
     if(this.paused||!this.available()){this.clear();return;}
     const direct=this.direct(),dragged=this.state.dragPointer===e.pointerId;
-    if(!direct&&!dragged){this.clear();return;}
+    if(!direct){
+      // A secondary button can keep the pointer active after primary release.
+      // Chord changes use pointermove, not an extra pointerdown/up pair.
+      if(dragged&&this.canvasOnly&&(!this.localMouseEvent(e)||!Number.isInteger(e.buttons))){this.clear();return;}
+      if(dragged&&Number.isInteger(e.buttons)&&!(e.buttons&1)){this.clear();return;}
+      if(!dragged){
+        // Only a fresh primary transition can acquire this drag, never a held
+        // button entering the canvas after blur, cancellation or capture loss.
+        if(this.state.dragPointer===null&&e.button===0&&(e.buttons&1)){
+          // When a new primary edge arrives with right already held, a canvas-local
+          // drag is enough. A held move never starts or restores this drag.
+          const local=e.isTrusted&&e.buttons===3;
+          if(!local||this.localMouseEvent(e))this.down(e,local);
+          else this.clear();
+        }else this.clear();
+        return;
+      }
+    }
     // Capture exists only in the explicit drag mode. Ordinary hover respects
     // the canvas boundary, real settings/buttons and the browser window.
     this.hover(direct);
