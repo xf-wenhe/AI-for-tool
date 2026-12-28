@@ -50,6 +50,11 @@ def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=
 
 
 def cli(name):
+    if name=='codex':
+        from codex_runtime import selected
+        command,_=selected()
+        if not command:raise RuntimeError('未找到兼容的 Codex CLI，请安装或升级')
+        return list(command)
     if not WINDOWS:
         native = which_tool(name)
         if native:
@@ -57,14 +62,11 @@ def cli(name):
         raise RuntimeError('找不到可用命令 ' + name)
     native = shutil.which(name + '.exe')
     shim = shutil.which(name + '.cmd')
-    if shim and name in ('ocr', 'codex'):
-        if name=='ocr':
-            exe=Path(shim).parent/'node_modules/@alibaba-group/open-code-review/node_modules/@alibaba-group/ocr-win32-x64/bin/opencodereview.exe'
-            if exe.is_file():
-                return [str(exe)]
-        js = {'ocr': '@alibaba-group/open-code-review/bin/ocr.js',
-              'codex': '@openai/codex/bin/codex.js'}[name]
-        script = Path(shim).parent / 'node_modules' / js
+    if shim and name=='ocr':
+        exe=Path(shim).parent/'node_modules/@alibaba-group/open-code-review/node_modules/@alibaba-group/ocr-win32-x64/bin/opencodereview.exe'
+        if exe.is_file():
+            return [str(exe)]
+        script=Path(shim).parent/'node_modules/@alibaba-group/open-code-review/bin/ocr.js'
         if script.is_file() and shutil.which('node.exe'):
             return [shutil.which('node.exe'), str(script)]
     if native:

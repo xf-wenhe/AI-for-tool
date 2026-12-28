@@ -1,4 +1,4 @@
-# AI Relay · 回归与审查 R5
+# AI Relay · 回归与审查 R6.2
 
 AI Relay 是本机 Git 变更核对、模型审查与 Flutter 回归工具。平时启动单一文件 `Release/AI-Relay-Review.pyz`，开发时修改 `源码/`。双击、选择项目并不等于授权向模型发送代码；执行“派发审查”才会按所选文件和启用线路发送。
 
@@ -40,7 +40,9 @@ python3 -m venv "$HOME/.venvs/ai-relay"
 
 ## 线路和登录
 
-- **API 直连**：可选择 OpenAI Responses / Chat Completions、Anthropic Messages 或 Gemini 原生协议。基础地址与密钥由用户提供；连接第三方会将获准发送的内容交给该第三方。API Key 直连面板添加的密钥只在本次会话中保留。额度/模型能力以服务实际返回为准。
+启动时检查 PATH 和常见安装位置中的 Codex CLI，按审查所需参数和功能筛选，再选择版本号最高的可用项。线路提示显示版本与路径。升级后请重启。登录、检测和派发共用同一入口。启动只检查本机 CLI 授权状态。Codex、Claude Code 或直连线路需要点击「测试连接」才能验证，测试会发送固定短句，可能计费。切换模型、推理强度或重启后需重新测试。获取模型只查目录，目录失败时仍可手填模型测试。授权按钮调用官方 CLI 登录流程，授权后仍需测试。
+
+- **API 直连**：可选择 OpenAI Responses / Chat Completions、Anthropic Messages 或 Gemini 原生协议。基础地址与密钥由用户提供；连接第三方会将获准发送的内容交给该第三方。手填密钥存入 macOS 钥匙串、Windows 凭据管理器（依赖 pywin32）或 Linux Secret Service（需安装 libsecret 的 secret-tool 并解锁桌面密钥环）。凭据库不可用时停止保存并保留表单，配置文件不写入密钥。移除线路不删除系统凭据。CC Switch 供应商以只读方式引用，修改供应商后重新打开应用。Anthropic 官方地址默认使用 x-api-key，其他地址默认 Bearer，也可手动指定。额度/模型能力以服务实际返回为准。
 - **CLI**：选择已安装并支持当前平台的命令行工具，并在该工具内完成登录。Qoder、WorkBuddy、CodeBuddy 等相互独立；桌面登录不代表 CLI 已登录。某个厂商在当前系统没有发布对应 CLI、未安装、未登录或未返回模型，不会冒充可用，也不能以其他厂商替代。没有可用的自动登录入口时，根据提示在终端完成后重试。不要把令牌写进项目。
 - **桌面客户端**：Windows 的自动交接还取决于可识别的客户端界面、可用桌面和 Windows 组件。自动派发期间不要切换焦点，停在未识别/状态不明时不要重复发送。macOS/Linux 不使用 Windows 桌面自动粘贴/点击，可用手动交接或独立的可用 CLI/API；手动交接按界面给出的批号导入对应回复。不同系统不保证相同的供应商覆盖。
 - 新增、启用线路与真正派发是不同动作。需要查看本批费用、原文和模型时，以实际线路状态为准；未知型号或失败都不是成功。“查额度”仅在选定的线路间请求额度，并不发送 Git 补丁。
@@ -51,14 +53,13 @@ python3 -m venv "$HOME/.venvs/ai-relay"
 
 程序、报告和工程分开。Windows 使用 `%LOCALAPPDATA%\AI-Relay`；macOS 使用 `~/Library/Application Support/AI-Relay`；Linux 使用 `$XDG_DATA_HOME/AI-Relay`（默认 `~/.local/share/AI-Relay`）。报告可能含私有路径、诊断、审查意见。更新发行文件无须删除历史和配置；打包时不会收集它们。
 
-## 维护者：重新构建
+## 重新构建
 
-相邻“会话接力”仍可调用 `源码/studio.py`。运行模块只有这一处维护；`源码/tools/standalone/` 是构建及离线自检工具，并非需要给用户选择的启动器。不保留旧 Tk 界面、展开版或按系统各一套源码。
+在 `源码` 目录执行以下命令。输出路径必须是尚不存在的文件。
 
-在源码目录执行 `python -B tools/standalone/build_standalone.py` 作轻量自检。构建新包时先输出到一个不存在的候选路径：
-
-```text
-python -B tools/standalone/build_standalone.py --output <新候选文件.pyz>
+```sh
+python3 -B tools/standalone/build_standalone.py --output ../Release/AI-Relay-Review-new.pyz
+python3 -B ../Release/AI-Relay-Review-new.pyz --check
 ```
 
-验收候选后再替换正式 `Release/AI-Relay-Review.pyz`。不要直接覆盖正在使用的包。若整包移到异机，先用可信来源提供的 SHA-256 检查整个文件，再执行 `--check`；内置完整性检查本身不是数字签名。
+Windows 可将 `python3` 换成 `py -3`。验证通过后，用新包替换 `Release/AI-Relay-Review.pyz`。省略 `--output` 只执行内置自检。相邻“会话接力”仍可调用 `源码/studio.py`。

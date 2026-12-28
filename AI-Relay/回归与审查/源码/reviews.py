@@ -43,6 +43,31 @@ def review_rules(groups):
     return rows
 
 
+def cli_failure(stderr,stdout):
+    # CLI output can contain prompts, account details and tokens. Only emit fixed labels.
+    lines=[line for line in (stderr+'\n'+stdout).splitlines()
+           if re.search(r'(?i)\berror\b|unexpected status|^fatal:|^unauthorized',line)]
+    detail='\n'.join(lines)
+    for pattern,hint in [
+        ('refresh_token_reused','刷新凭据已被使用，请重新授权'),
+        ('token_expired|token has expired','登录凭据过期，请重新授权'),
+        ('invalidated|revoked','凭据已失效，请重新授权'),
+        ('model_not_found|model .*not supported','当前账号或 CLI 不支持所选模型'),
+        ('unknown feature|unexpected argument|upgrade your client','CLI 版本不兼容'),
+        ('usage_limit_reached|rate limit|insufficient_quota','额度或速率受限'),
+        ('certificate|tls handshake','TLS 证书校验或握手失败'),
+        ('dns error|failed to lookup','域名解析失败')]:
+        if re.search(pattern,detail,re.I):return hint
+    status=re.findall(r'(?i)\b(?:HTTP(?:/[\d.]+)?|status(?: code)?|response)[: =]+([45]\d\d)\b',detail)
+    if status:
+        code=status[-1]
+        return 'HTTP '+code+' · '+{'400':'请求参数无效','401':'服务拒绝凭据，请重新授权',
+            '403':'无访问权限','404':'接口或模型不存在','429':'额度或速率受限'}.get(code,'上游请求失败')
+    if re.search(r'(?i)unauthorized|not logged in',detail):return '需要授权'
+    if re.search(r'(?i)connection|network|timed out|stream disconnected',detail):return '网络连接中断或超时'
+    return '未确认失败原因，请核对 CLI 版本、模型和授权'
+
+
 def routed_call(route, payload, cancel=None, probe=False):
     api = route.provider.api
     if api in ('qoder','workbuddy','codebuddy'):
@@ -71,7 +96,7 @@ def routed_call(route, payload, cancel=None, probe=False):
         code, text, err = run(work, cmd, stdin=payload, timeout=60 if probe else 480, cancel=cancel,
                               check=False, isolated=api)
         if code:
-            raise RuntimeError(f'{api} CLI 退出 {code}，请检查官方账号登录、模型与推理强度。')
+            raise RuntimeError(f'{api} CLI 退出 {code} · '+cli_failure(err,text))
         if api == 'codex':
             return output.read_text(encoding='utf8'), ''
         obj = json.loads(text)

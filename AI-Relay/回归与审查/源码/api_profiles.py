@@ -77,14 +77,17 @@ def checked_model(api, value):
 class SessionProvider(Provider):
     # Not a dataclass field: an exported provider, repr or vars never contains the API key.
     __slots__=('_secret','manual_model')
-    def __init__(self,api,url,key,models=None):
+    def __init__(self,api,url,key,models=None,auth='auto',uid=None):
         base=endpoint(api,url)
         if not isinstance(key,str) or not re.fullmatch(r'[\x21-\x7e]{1,4096}',key):
             raise ValueError('请填写有效的 API Key，不能含空格或换行。')
         if key in base:raise ValueError('不要在地址中放入 API Key。')
-        uid=uuid.uuid4().hex
+        uid=uid or uuid.uuid4().hex
+        if auth=='auto':
+            auth='key' if api=='anthropic' and parse.urlsplit(base).hostname=='api.anthropic.com' else 'bearer'
+        if auth not in ('key','bearer'):raise ValueError('鉴权方式无效')
         super().__init__(f'{FORMATS[api][0]} · {parse.urlsplit(base).netloc} · {uid[:6]}',
-                         api,base,dict(models or {}),('manual-session',uid),'key')
+                         api,base,dict(models or {}),('manual-session',uid),auth)
         object.__setattr__(self,'_secret',key)
         object.__setattr__(self,'manual_model',None)
 
@@ -142,10 +145,29 @@ class SessionProvider(Provider):
             return obj
         except error.HTTPError as exc:
             code=exc.code
-            exc.close()
-            raise RuntimeError(f'HTTP {code}：请核对基础地址、凭证及模型权限；未重试。') from None
+            try:detail=error_detail(json.loads(exc.read(8192)),key)
+            except Exception:detail=''
+            finally:exc.close()
+            hint={401:'凭据被拒绝，请核对目标地址与鉴权方式',403:'无访问权限',404:'路径或模型不存在',429:'额度或速率受限'}.get(code,'上游拒绝请求')
+            method=next(iter(headers))
+            path=parse.urlsplit(url).path
+            raise RuntimeError(f'HTTP {code} · {req.get_method()} {path} · {method} · {hint} {detail}') from None
+        except error.URLError as exc:
+            raise RuntimeError(f'连接失败 · {type(exc.reason).__name__} · 请检查网络和证书') from None
+        except TimeoutError:
+            raise RuntimeError(f'请求超时 · {timeout} s') from None
         except (OSError,ValueError,RecursionError):
             raise RuntimeError('接口未及时返回有效 JSON，或响应过大。') from None
+
+def error_detail(obj,key):
+    from relay_mask import mask
+    err=obj.get('error') or obj
+    if not isinstance(err,dict):err={'message':err}
+    info=' '.join(str(err[k]) for k in ('type','code','message') if isinstance(err.get(k),(str,int)))
+    info=mask(info.replace(key,'[已隐藏]'))
+    info=re.sub(r'(?i)sk-[^ ,，]+','[已隐藏]',info)
+    return ' '.join(info.split())[:220]
+
 
 def check_completion(api,obj):
     if api=='openai_responses':

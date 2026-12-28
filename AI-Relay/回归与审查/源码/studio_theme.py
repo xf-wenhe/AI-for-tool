@@ -39,6 +39,16 @@ PATHS={
 @lru_cache(maxsize=180)
 def icon(name,color='#465569',size=18):
     svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{PATHS[name]}" stroke="{color}" stroke-width="{3.5 if name=="more" else 1.8}" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>'
+    if name=='logo':
+        svg="""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <defs><linearGradient id="bg" x1="0%" y1="0%" x2="90%" y2="100%">
+        <stop stop-color="#20beff"/><stop offset=".48" stop-color="#4359f2"/>
+        <stop offset="1" stop-color="#9b35df"/></linearGradient></defs>
+        <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+        <g stroke="#cdf5ff" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M23 11v6m9-6v6m9-6v6M23 47v6m9-6v6m9-6v6M11 23h6m-6 9h6m-6 9h6M47 23h6m-6 9h6m-6 9h6"/>
+        <rect x="17" y="17" width="30" height="30" rx="6" stroke="white"/>
+        <path d="M24 32l6 6 11-12" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/></g></svg>"""
     pix=QPixmap(size*2,size*2)
     pix.fill(Qt.transparent)
     painter=QPainter(pix)
@@ -233,7 +243,7 @@ QWidget{font: 13px "Microsoft YaHei UI";color:#192c41;}
 QMainWindow,QDialog,QFrame#main{background:#edf2f6;}
 QLabel,QFrame{border:none;background:transparent}
 QFrame#rail{background:#15273b} QLabel#brand{font:bold 21px "Segoe UI";color:#fff}
-QLabel#brandMark{background:#0c9584;border-radius:10px}
+QLabel#brandMark{background:transparent;border-radius:10px}
 QLabel#eyebrow{color:#889bb3;font-size:11px;font-weight:600;letter-spacing:1px}
 QLabel#railInfo{color:#aac0d4;font-size:12px;}
 QFrame#rule{background:#2a3a51} QFrame#line{background:#e6ebf0}

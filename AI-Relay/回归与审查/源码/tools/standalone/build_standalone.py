@@ -1,8 +1,7 @@
 """Reproducible one-file Release; explicit allowlist, no user-data collection.
 
 python -B tools/standalone/build_standalone.py --output <new .pyz file>
-Without output, run archive and launcher self-checks only. Use --gui-smoke
-explicitly on a suitable isolated QA machine to test the real offscreen Qt UI.
+Without output, run archive and launcher self-checks only.
 """
 import argparse
 import ast
@@ -21,7 +20,7 @@ from bootstrap import MODULES, PAYLOAD, MANIFEST, VERSION
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 NAME = "AI-Relay-Review.pyz"
-EXTERNAL = frozenset("PySide6 win32gui win32api win32event win32process win32clipboard uiautomation comtypes".split())
+EXTERNAL = frozenset("PySide6 win32cred win32gui win32api win32event win32process win32clipboard uiautomation comtypes".split())
 
 
 def content(base, name):
@@ -204,7 +203,6 @@ def main():
         raise ValueError("Run QA without Python -O; validation assertions are required")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New .pyz path (will not overwrite)")
-    parser.add_argument("--gui-smoke", action="store_true", help="Optional isolated Qt/Git smoke")
     args = parser.parse_args()
     if args.output and (args.output.suffix.lower() != ".pyz" or args.output.exists()):
         parser.error("Output must be a new .pyz file")
@@ -215,12 +213,7 @@ def main():
     print(f"{NAME} {VERSION}: {len(tree)} entries, {len(blob)} bytes; SHA256={sha256(blob).hexdigest()}", flush=True)
     with TemporaryDirectory(prefix="AI Relay Release QA ") as tmp:
         work = Path(tmp).resolve()
-        release = check_launchers(work, tree, blob)
-        if args.gui_smoke:
-            trusted = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "AI-Relay/desktop"
-            subprocess.run([sys.executable, "-B", "-I", "-X", "utf8",
-                            str(HERE / "smoke.py"), str(release), str(trusted)],
-                           check=True, timeout=75, cwd=work)
+        check_launchers(work, tree, blob)
     if collect() != tree:
         raise RuntimeError("Source files changed during checks; rerun after convergence")
     if args.output:

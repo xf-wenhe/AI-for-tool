@@ -15,14 +15,14 @@ import zipfile
 
 MODULES = frozenset("""
 studio studio_theme relay_mask relay_performance relay_platform
-providers api_profiles api_profiles_ui client_models client_review desktop_send review_cli cli_setup
+codex_runtime connection providers api_profiles api_profiles_ui client_models client_review desktop_send review_cli cli_setup
 jobs regression review_scope change_browser diff_editor readable_text reviews routing_ui review_policy review_results
 """.split())
 PAYLOAD = frozenset(f"app/{name}.py" for name in MODULES) | {
     "__main__.py", "README.md", "requirements.txt"
 }
 MANIFEST = "SHA256SUMS.txt"
-VERSION = "R5"
+VERSION = "R6.2"
 
 
 def verified_payload(archive):
@@ -77,7 +77,7 @@ def launch(archive, args):
     # A private, random directory prevents shared writable extraction races.
     session = tempfile.TemporaryDirectory(prefix="ai-relay-release-")
     atexit.register(session.cleanup)
-    root = Path(session.name)
+    root = Path(session.name).resolve()
     (root / "app").mkdir()
     for key in sorted(PAYLOAD - {"__main__.py"}):
         with (root / key).open("xb") as f:

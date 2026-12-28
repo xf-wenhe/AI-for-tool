@@ -46,6 +46,8 @@ from client_review import APPS,reviewer_for,launcher
 import review_cli
 import cli_setup
 import review_policy
+import connection
+import codex_runtime
 
 
 def providers():
@@ -254,7 +256,7 @@ class Reviewer:
         h.addWidget(self.on)
         self.provider=Combo()
         self.provider.setAccessibleName('AI 工具')
-        self.provider.setToolTip('只列出已安装且有配置或使用记录的工具。接入方式与直连网关见右侧 … 菜单。')
+        self.provider.setToolTip('工具列表不代表已登录。接入方式与直连网关见右侧 … 菜单。')
         self.model=Combo(editable=True)
         self.model.setAccessibleName('模型')
         self.transport=Combo()
@@ -274,7 +276,15 @@ class Reviewer:
         self.note=label('','muted')
         self.note.setContentsMargins(43,0,0,0)
         self.note.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
-        b.addWidget(self.note)
+        self.verified=None
+        self.failure=''
+        bottom=QHBoxLayout()
+        bottom.addWidget(self.note,1)
+        self.authorize=btn('授权',self.authorize_account,kind='flat')
+        self.test_button=btn('测试连接',self.test_connection,kind='flat',tip='发送一条简短消息，不发送项目代码，可能计费')
+        bottom.addWidget(self.authorize)
+        bottom.addWidget(self.test_button)
+        b.addLayout(bottom)
         self._restore_provider(entry)
         if self.p and self.p.api not in APPS:
             if isinstance(entry.get('model'),str):
@@ -294,6 +304,43 @@ class Reviewer:
         self.model.currentTextChanged.connect(self.levels)
         self.effort.currentTextChanged.connect(self._accept_effort)
         self.on.toggled.connect(self._enabled)
+
+    def fingerprint(self):
+        return (self.route_key(),self.model.currentText().strip(),self.effort.currentText())
+
+    def needs_test(self):
+        return bool(self.p and (self.p.source or self.p.api in ('codex','claude')))
+
+    def authorize_account(self):
+        api=self.p.api
+        for row in self.ui.rows:
+            if row.p and row.p.api==api:
+                row.verified=None
+                row.failure=''
+                row.hint()
+        def done(status):
+            self.ui.accounts[api]=status
+            for row in self.ui.rows:
+                if row.p and row.p.api==api:row.hint()
+            self.ui.notice(status+' · 点击测试连接验证实际调用')
+        self.ui.task('请在浏览器完成官方授权',lambda:connection.account(api,True),done)
+
+    def test_connection(self):
+        try:route=Route(self.p,self.model.currentText().strip(),self.effort.currentText())
+        except ValueError as e:self.info(str(e));return
+        key=self.fingerprint()
+        self.verified=None
+        self.failure=''
+        self.hint()
+        def done(result):
+            if key!=self.fingerprint():return
+            ok,msg=result
+            self.verified=key if ok else None
+            self.failure='' if ok else '连接失败 · '+msg
+            self.hint()
+            self.on.setChecked(ok)
+            self.ui.notice(msg)
+        self.ui.task('正在测试连接',lambda stop:connection.probe(route,stop),done,with_token=True)
 
     def _enabled(self,on):
         if on:
@@ -319,6 +366,8 @@ class Reviewer:
         changed=bool(p and entry.get('binding') and entry['binding']!=route_binding(p))
         self._unavailable=None if p and not p.reason and not changed else dict(
             provider=key,enabled=False,model=entry.get('model',''),effort=entry.get('effort',DEFAULT))
+        if self._unavailable is not None and entry.get('keychain'):
+            self._unavailable['keychain']=entry['keychain']
         if self._unavailable is not None and entry.get('binding'):
             self._unavailable['binding']=entry['binding']
         self._outside=key
@@ -339,7 +388,8 @@ class Reviewer:
             self.on.setChecked(False)
         self.change()
         if self._unavailable is not None:
-            self.info('网关地址或配置已变更，已停用。请重新选择。' if changed else
+            self.info(connection.storage_name()+'读取失败，请解锁或检查权限。' if entry.get('locked') else
+                      '网关地址或配置已变更，已停用。请重新选择。' if changed else
                       ('未找到原工具或配置，已停用。请重新选择。' if key else '在右侧 … 菜单中选择直连网关。'))
 
     def _family_changed(self):
@@ -653,6 +703,20 @@ class Reviewer:
 
     def hint(self,*_):
         p=self.p
+        if self.needs_test():
+            key=self.fingerprint()
+            if getattr(self,'last_key',None)!=key:
+                self.failure=''
+                self.verified=None
+            self.last_key=key
+            ok=self.verified==key
+            if not ok:self.on.setChecked(False)
+            self.on.setEnabled(ok)
+            status=self.ui.accounts.get(p.api,'') if not p.source else ''
+            title='已连接' if ok else self.failure or ' · '.join(filter(None,[status,'待验证']))
+            runtime=self.ui.accounts.get('codex_runtime','') if p.api=='codex' else ''
+            self.info(title+'  ·  '+p.host+'  ·  '+(runtime or p.api))
+            return
         if not p:
             self.info('配置不可用，请重新选择工具')
         elif self._stale_effort:
@@ -676,7 +740,11 @@ class Reviewer:
 
     def change(self,*_):
         self._stop_cli_attempt()
+        self.verified=None
+        self.failure=''
         p=self.p
+        self.test_button.setVisible(self.needs_test())
+        self.authorize.setVisible(bool(p and p.api in ('codex','claude')))
         self.snapshot_timer.stop()
         self.cli_timer.stop()
         self._stop_cli_models()
@@ -790,6 +858,8 @@ class Reviewer:
                     effort=DEFAULT if client else self._stale_effort or self.effort.currentText())
         if self.p and self.p.source:
             result['binding']=route_binding(self.p)
+            if self.p.source[0]=='manual-session':
+                result['keychain']=self.p.source[1]
         return result
 
     def menu(self):
@@ -856,7 +926,8 @@ class Window(QMainWindow):
     def __init__(self,folder):
         super().__init__()
         self.setWindowTitle('AI Relay  ·  回归与审查')
-        self.setWindowIcon(icon('logo','#098a7c',32))
+        QApplication.setWindowIcon(icon('logo',size=256))
+        self.setWindowIcon(QApplication.windowIcon())
         area=QApplication.primaryScreen().availableGeometry()
         self.resize(min(1210,area.width()-48),min(830,area.height()-60))
         self.setMinimumSize(850,600)
@@ -870,6 +941,7 @@ class Window(QMainWindow):
         self.rows=[]
         self.cli_setup_pending=None
         self.providers={}
+        self.accounts={}
         self.stopping=False
         self.loading=''
         self.active=False
@@ -936,7 +1008,7 @@ class Window(QMainWindow):
         stamp=label('','brandMark')
         stamp.setAlignment(Qt.AlignCenter)
         stamp.setFixedSize(36,36)
-        stamp.setPixmap(icon('logo','white',27).pixmap(27,27))
+        stamp.setPixmap(icon('logo','white',36).pixmap(36,36))
         b.addWidget(stamp)
         b.addWidget(label('AI Relay','brand'))
         b.addStretch()
@@ -954,7 +1026,7 @@ class Window(QMainWindow):
             self.nav.append(w)
         self.nav[0].setChecked(True)
         r.addStretch()
-        self.api_key_btn=btn('  API Key 直连',self.add_api_key,'plus','dark','配置上游协议、基础地址和本次会话密钥')
+        self.api_key_btn=btn('  API Key 直连',self.add_api_key,'plus','dark','选择 CC Switch 供应商或手动配置密钥')
         r.addWidget(self.api_key_btn)
         self.setup_cli_btn=btn('  连接自动 CLI…',self.cli_setup_menu,'plus','dark',
                                '新安装也可用。为所选的 Qoder 或 WorkBuddy 从官方安装并登录。' if WINDOWS else '连接已安装的 Qoder 或 WorkBuddy CLI，登录在终端完成。')
@@ -1237,7 +1309,7 @@ class Window(QMainWindow):
         if not self.selections.get(self.scope_key()):
             return '请勾选文件', '请在「变更清单」中勾选至少一个可审查文件。'
         if not any(r.on.isChecked() and r.p for r in self.rows):
-            return '请启用线路', '请在上方打开至少一路已配置工具的启用开关。'
+            return '请启用线路', '请先点击「测试连接」，验证通过后启用线路。'
         return '', ''
 
     def buttons(self):
@@ -1270,13 +1342,22 @@ class Window(QMainWindow):
                 current=json.loads(SETTINGS.read_text(encoding='utf8'))
                 if not isinstance(current,list):current=[]
             except (ValueError,OSError):current=[]
-            return p,[item for item in current if isinstance(item,dict)]
+            current=[item for item in current if isinstance(item,dict)]
+            for item in current:
+                if item.get('keychain'):
+                    try:
+                        saved=connection.restore(item)
+                        p[saved.name]=saved
+                    except Exception:item['locked']=True
+            accounts={v.api:connection.account(v.api) for v in p.values() if v.api in ('codex','claude')}
+            accounts['codex_runtime']=codex_runtime.description()
+            return p,current,accounts
         def ready(result):
-            self.providers,current=result
-            if self.providers:
+            self.providers,current,self.accounts=result
+            if self.providers or current:
                 for item in current or default_reviewers(self.providers):self.add(item)
             else:
-                self.countText.setText('未检测到已配置工具，可用 API Key 直连')
+                self.countText.setText(self.accounts['codex_runtime'])
             self.read_project()
         self.task('正在查找已安装并配置的 AI 工具',load,ready,loading='读取工具…')
 
@@ -1352,7 +1433,13 @@ class Window(QMainWindow):
             self.add(dict(provider=route.provider.name,model=route.model,effort=route.effort,enabled=True))
             self.discard_preview()
             self.buttons()
-            self.notice('API Key 线路已就绪。仅本次会话有效；勾选文件并派发后才发送代码。')
+            row=self.rows[-1]
+            if form.verified:
+                row.verified=row.fingerprint()
+                row.hint()
+                row.on.setChecked(True)
+            if not self.save():return
+            self.notice('线路已连接' if form.verified else '已添加 · 请点击测试连接后启用')
         finally:form.deleteLater()
 
     def add(self,item=None):
@@ -1392,10 +1479,12 @@ class Window(QMainWindow):
         if not self.rows or not self.providers:
             self.notice('没有可保存的审查工具，已保留原配置。')
             return False
-        data=[r.config() for r in self.rows if not (r.p and r.p.source[:1]==('manual-session',))]
+        data=[r.config() for r in self.rows]
         if not data:
-            self.notice('API Key 线路仅本次有效，没有写入配置。')
-            return True
+            return False
+        if any(r.p and r.p.source[:1]==('manual-session',) and r.p.key() in r.model.currentText() for r in self.rows):
+            self.notice('模型 ID 含有密钥，已阻止保存。')
+            return False
         if any(x['enabled'] and x['model'] and not MODEL.fullmatch(x['model']) for x in data):
             self.notice('模型 ID 不合法')
             return False
@@ -1407,7 +1496,7 @@ class Window(QMainWindow):
         except OSError as e:
             self.notice(str(e))
             return False
-        self.notice('已保存审查配置（不含本次 API Key 线路）' if len(data)!=len(self.rows) else '已保存审查配置')
+        self.notice('已保存审查配置')
         return True
 
     def switch(self,i):
@@ -1719,6 +1808,7 @@ class Window(QMainWindow):
             p=row.p
             if not p:
                 continue
+            if row.needs_test() and row.verified!=row.fingerprint():raise ValueError('请先测试连接')
             rec=row.config()
             try:
                 same=Route(p,rec['model'],rec['effort']).label==label
@@ -1743,6 +1833,7 @@ class Window(QMainWindow):
         for row in self.rows:
             if not row.on.isChecked():continue
             if not row.p:raise ValueError('供应商已不存在')
+            if row.needs_test() and row.verified!=row.fingerprint():raise ValueError('请先测试连接')
             rec=row.config()
             routes.append(Route(row.p,rec['model'],rec['effort']))
         if not routes:raise ValueError('请至少启用一路审查')
@@ -1886,6 +1977,15 @@ class Window(QMainWindow):
 
     def finished(self,result):
         self.lastreport,self.latest=result
+        for line in self.rows:
+            if not line.needs_test() or not line.on.isChecked():continue
+            try:name=Route(line.p,line.model.currentText().strip(),line.effort.currentText()).label
+            except ValueError:continue
+            if any(s.startswith(name+' 第') and any(k in s for k in ('HTTP 401','HTTP 403','需要授权','访问被拒绝'))
+                   for s in self.lastreport.splitlines()):
+                line.verified=None
+                line.failure='授权或权限失效，请重新测试'
+                line.hint()
         self.view(2)
         self.notice(self.lastreport.splitlines()[0]+'   ·   报告已保存')
 

@@ -189,7 +189,7 @@ def _installed(api):
         if api.endswith('_desktop'):
             return _desktop_installed(api)
         # Use the *dispatcher's* own resolver (including packaged and platform
-        # paths). It only checks executable locations, never runs a login or probe.
+        # paths). Codex checks local CLI capabilities without a model call.
         args = cli(api) if api in ('codex','claude') else review_cli.command(api)
         return bool(args) and all(Path(arg).is_file() for arg in args)
     except (OSError, RuntimeError, ValueError):
@@ -282,7 +282,7 @@ def _configured(api):
 def detected_routes(routes):
     """No network or CLI invocation. Installed + configured is not a login guarantee."""
     usable = {api for api in FAMILIES if any(p.api == api for p in routes.values())
-              and _installed(api) and _configured(api)}
+              and _installed(api) and (api in ("codex","claude") or _configured(api))}
     return {key:p for key,p in routes.items() if not p.reason and (p.api in usable or p.source)}
 
 
@@ -506,15 +506,16 @@ def direct(route, payload, probe=False, cancel=None):
     session=p.source[:1]==('manual-session',)
     obj=p.read(url,body,cancel) if session else http(url,auth_headers(p,credential(p)),body,50 if probe else 300)
     if obj.get('error') or obj.get('type')=='error':
+        if session and probe:
+            from api_profiles import error_detail
+            raise RuntimeError('供应商拒绝请求 · '+error_detail(obj,p.key()))
         raise RuntimeError('供应商拒绝请求，请核对模型和强度。')
-    if session:
+    if session or probe:
         from api_profiles import check_completion
         check_completion(p.api,obj)
     actual = str(obj.get('model') or obj.get('modelVersion') or '')
     if actual and not MODEL.fullmatch(actual):
         actual = ''
-    if probe:
-        return '', actual
     if p.api == 'anthropic':
         text = ''.join(x['text'] for x in obj['content'] if x['type']=='text')
     elif p.api == 'openai_chat':
