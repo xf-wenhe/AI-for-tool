@@ -261,7 +261,7 @@ class ApiDialog(QDialog):
                 self.feedback('连接失败 · '+message,'error')
             return
         models,partial=result;current=self.model.currentText().strip()
-        self.models=self.imported.models if self.imported else models
+        self.models=models
         self.model.blockSignals(True);self.model.clear();self.model.addItems(models)
         if current:self.model.setCurrentText(current)
         self.model.blockSignals(False);self.model_changed()

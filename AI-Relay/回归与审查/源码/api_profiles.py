@@ -55,6 +55,10 @@ def endpoint(api, url):
 def public_levels(api,url,model):
     try:official=endpoint(api,url)==FORMATS[api][1]
     except ValueError:official=False
+    if api=='anthropic':
+        try:deepseek=parse.urlsplit(endpoint(api,url)).hostname=='api.deepseek.com'
+        except ValueError:deepseek=False
+        if deepseek:return (DEFAULT,'low','medium','high','max')
     return (DEFAULT,*(_KNOWN.get((api,model),()) if official else ()))
 
 def protocol_levels(api):
@@ -111,15 +115,19 @@ class SessionProvider(Provider):
         if not self._secret:raise ValueError('此会话密钥已清除，请重新配置。')
         return self._secret
 
-    def read(self,url,body=None,cancel=None):
+    def read(self,url,body=None,cancel=None,same_origin_catalog=False):
         # Callers append a fixed route or an encoded pagination cursor. Never accept
         # a redirect, provider-supplied URL, system proxy or netrc credentials.
-        if not url.startswith(self.url+'/'):
+        if url.startswith(self.url+'/'):
+            pass
+        elif same_origin_catalog and body is None and _same_origin_catalog(self.url,url):
+            pass
+        else:
             raise ValueError('请求地址不属于此 API 线路。')
         def guard():
             if cancel and cancel.is_set():raise RuntimeError('已取消；已发出的请求无法撤回。')
             if time.monotonic()>deadline:raise TimeoutError
-        timeout=90 if body is not None else 8
+        timeout=300 if body is not None else 15
         deadline=time.monotonic()+timeout
         guard()
         key=self.key()
@@ -276,8 +284,22 @@ def check_completion(api,obj,probe=False):
     raise RuntimeError(f'服务已响应 · {field}={value} · {hint}，已拒绝截断结果。')
 
 
+def _same_origin_catalog(base,target):
+    """Only read-only GET model lists on the exact same origin and fixed paths."""
+    try:
+        b,t=parse.urlsplit(base),parse.urlsplit(target)
+        if (t.scheme,t.hostname,t.port)!=(b.scheme,b.hostname,b.port):return False
+        if t.path not in ('/models','/v1/models') or t.fragment or t.username or t.password:return False
+        query=parse.parse_qs(t.query,keep_blank_values=True)
+        return set(query)<= {'after_id','pageToken'} and all(len(v)==1 for v in query.values())
+    except ValueError:
+        return False
+
+
 def _model_levels(p,m,entry):
     values=entry.get('supported_reasoning_levels',entry.get('reasoningLevels'))
+    if values is None and isinstance(entry.get('effort'),dict):
+        values=entry['effort'].get('supported_levels')
     if p.api=='anthropic':
         capabilities=entry.get('capabilities')
         effort=capabilities.get('effort') if isinstance(capabilities,dict) else None
@@ -290,12 +312,30 @@ def _model_levels(p,m,entry):
     return p.levels(m),False
 
 def list_models(p,stop=None):
-    out=ModelList();cursor='';seen=set()
+    out=ModelList();cursor='';seen=set();catalog_base=None
+    parts=parse.urlsplit(p.url)
+    origin=parse.urlunsplit((parts.scheme,parts.netloc,'','',''))
+    fallbacks=([origin+'/v1/models',origin+'/models'] if p.api=='anthropic' else [])
     for _ in range(4):
         if stop and stop.is_set():raise RuntimeError('已取消读取模型。')
         key='pageToken' if p.api=='gemini_native' else 'after_id'
         suffix=('?'+parse.urlencode({key:cursor})) if cursor else ''
-        obj=p.read(p.url+'/models'+suffix,cancel=stop)
+        if catalog_base is not None:
+            obj=p.read(catalog_base+suffix,cancel=stop,same_origin_catalog=True)
+        else:
+            bases=[p.url+'/models']+[u for u in fallbacks if u!=p.url+'/models']
+            last_error=None
+            for base in bases:
+                try:
+                    obj=p.read(base+suffix,cancel=stop,same_origin_catalog=True)
+                    catalog_base=base
+                    break
+                except RuntimeError as exc:
+                    last_error=exc
+                    if stop and stop.is_set():raise
+                    if 'HTTP 404' not in str(exc):raise
+            else:
+                raise last_error
         rows=obj.get('models' if p.api=='gemini_native' else 'data')
         if not isinstance(rows,list):raise ValueError('接口没有返回模型列表；可手动输入模型 ID。')
         for row in rows:

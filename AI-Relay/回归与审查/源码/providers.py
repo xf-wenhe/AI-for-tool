@@ -561,7 +561,7 @@ def direct(route, payload, probe=False, cancel=None):
         try:return direct(Route(bound,route.model,route.effort),payload,probe,cancel)
         finally:bound.forget()
     session=p.source[:1]==('manual-session',)
-    limits = (512,) if probe else REVIEW_LIMITS
+    limits = (2048,) if probe else REVIEW_LIMITS
     for index, limit in enumerate(limits):
         if cancel and cancel.is_set():
             raise RuntimeError('已取消；已发出的请求无法撤回。')
