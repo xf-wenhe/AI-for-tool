@@ -1,0 +1,2 @@
+-r ../standalone/requirements.txt
+PyInstaller==6.22.3

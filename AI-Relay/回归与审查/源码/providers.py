@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import threading
 import tomllib
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -467,11 +467,69 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
-def http(url, headers, body=None, timeout=15):
+@contextmanager
+def open_response(req, timeout, cancel, *handlers):
+    # Keep urllib's TLS, proxy and redirect policies. Interrupt only the
+    # connected socket belonging to this request, including header waits.
+    import http.client
+    import io
+
+    class Reader(io.RawIOBase):
+        def __init__(self,sock):
+            self.sock=sock
+            # Keep the socket alive after HTTPConnection relinquishes it.
+            self.owner=sock.makefile('rb',buffering=0)
+        def readable(self):return True
+        def close(self):
+            self.owner.close()
+            super().close()
+        def readinto(self,buffer):
+            deadline=time.monotonic()+timeout
+            original=self.sock.gettimeout()
+            try:
+                self.sock.settimeout(.25)
+                while not cancel.is_set():
+                    try:return self.sock.recv_into(buffer)
+                    except TimeoutError:
+                        if time.monotonic()>=deadline:raise
+                raise RuntimeError('已取消')
+            finally:
+                self.sock.settimeout(original)
+
+    class SocketView:
+        def __init__(self,sock):self.sock=sock
+        def makefile(self,mode):return io.BufferedReader(Reader(self.sock))
+
+    class Response(http.client.HTTPResponse):
+        def __init__(self,sock,*args,**kwargs):
+            super().__init__(SocketView(sock),*args,**kwargs)
+
+    class Connection:
+        response_class=Response
+        def send(self,data):
+            if cancel.is_set():raise RuntimeError('已取消')
+            super().send(data)
+
+    class Plain(Connection,http.client.HTTPConnection):pass
+    class Secure(Connection,http.client.HTTPSConnection):pass
+    class PlainHandler(request.HTTPHandler):
+        def http_open(self,req):
+            return self.do_open(Plain,req)
+    class SecureHandler(request.HTTPSHandler):
+        def https_open(self,req):
+            return self.do_open(Secure,req,context=self._context)
+
+    if cancel is not None:
+        handlers=(*handlers,PlainHandler(),SecureHandler())
+    with request.build_opener(*handlers,NoRedirect()).open(req,timeout=timeout) as response:
+        yield response
+
+
+def http(url, headers, body=None, timeout=15, cancel=None):
     req = request.Request(url, data=json.dumps(body,ensure_ascii=False).encode() if body is not None else None,
                           headers={'Content-Type':'application/json', **headers})
     try:
-        with request.build_opener(NoRedirect).open(req,timeout=timeout) as response:
+        with open_response(req,timeout,cancel) as response:
             return json.loads(response.read(12_000_000))
     except error.HTTPError as exc:
         raise RuntimeError(f'HTTP {exc.code}，请核对供应商、模型、强度及账户权限') from None
@@ -566,7 +624,7 @@ def direct(route, payload, probe=False, cancel=None):
         if cancel and cancel.is_set():
             raise RuntimeError('已取消；已发出的请求无法撤回。')
         url, body = build_request(route, payload, probe, limit)
-        obj=p.read(url,body,cancel) if session else http(url,auth_headers(p,credential(p)),body,50 if probe else 300)
+        obj=p.read(url,body,cancel) if session else http(url,auth_headers(p,credential(p)),body,50 if probe else 300,cancel)
         if obj.get('error') or obj.get('type')=='error':
             if session and probe:
                 from api_profiles import error_detail

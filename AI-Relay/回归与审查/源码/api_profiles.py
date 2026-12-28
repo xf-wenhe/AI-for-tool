@@ -4,7 +4,7 @@ import re
 import time
 import uuid
 from urllib import error, parse, request
-from providers import Provider, DEFAULT, MODEL, NoRedirect, auth_headers
+from providers import Provider, DEFAULT, MODEL, open_response, auth_headers
 
 FORMATS = {
     'openai_responses': ('OpenAI Responses', 'https://api.openai.com/v1'),
@@ -146,8 +146,7 @@ class SessionProvider(Provider):
                             data=json.dumps(body,ensure_ascii=False).encode() if body is not None else None)
         limit=4_194_304 if body is not None else 2_097_152
         try:
-            with request.build_opener(request.ProxyHandler({}),NoRedirect()).open(
-                    req,timeout=timeout) as resp:
+            with open_response(req,timeout,cancel,request.ProxyHandler({})) as resp:
                 data=bytearray()
                 stream_pos=0
                 while len(data)<=limit:

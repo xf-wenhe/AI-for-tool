@@ -20,7 +20,7 @@ from bootstrap import MODULES, PAYLOAD, MANIFEST, VERSION
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 NAME = "AI-Relay-Review.pyz"
-EXTERNAL = frozenset("PySide6 pythoncom win32com win32cred win32gui win32api win32event win32process win32clipboard uiautomation comtypes".split())
+EXTERNAL = frozenset("PySide6 pythoncom win32com win32cred win32gui win32api win32event win32process win32job win32clipboard uiautomation comtypes".split())
 
 
 def content(base, name):

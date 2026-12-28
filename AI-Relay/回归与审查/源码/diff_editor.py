@@ -16,7 +16,7 @@ from PySide6.QtGui import (QColor, QTextCharFormat, QTextFormat, QTextCursor,
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QVBoxLayout, QPlainTextEdit,
                                QStackedWidget, QSplitter, QTextEdit, QMessageBox, QSizePolicy,
                                QWidget, QPushButton)
-from jobs import git, scan, snapshot
+from jobs import git, scan
 from review_scope import Changes, _linked, _safe, _SENSITIVE
 from reviews import SECRET, patch_problem
 from change_browser import DiffColors
@@ -272,7 +272,7 @@ def _document(root, changes, path, patch, before):
             index = git(parent,'ls-files','-s','-z','--',relative)
             if not re.fullmatch(r'160000 [0-9a-f]{40,64} 0\t'+re.escape(relative)+'\0',index):
                 raise ValueError('父仓库子模块引用不可验证')
-            # The review snapshot fingerprints every dirty child file, whereas
+            # The review snapshot fingerprints the selected files, whereas
             # saving uses cheap status plus the exact file and index proof.
             chain.append((*link[:4], index))
     entry = git(src.root, 'ls-tree', '-z', src.old, '--', name)
@@ -359,8 +359,9 @@ def open_live_preview(root, path, expected, patch):
     """An audit snapshot never supplies bytes for editing a worktree file."""
     stale = '预览对应的工作区已变化。请关闭后重新生成预览，再编辑工作区。'
     try:
-        state = snapshot(root)
-        scope = Changes(root,state)
+        from review_scope import review_scope
+        scope = review_scope(root,False,expected.get('selected'))
+        state = scope.snap
         if scope.snap != expected:
             return None,stale
         live,doc,reason = inspect_change(root,state,path,changes=scope)

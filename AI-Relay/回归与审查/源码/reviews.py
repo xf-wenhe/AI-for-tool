@@ -3,11 +3,13 @@ import hashlib
 import json
 import re
 import tempfile
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+import threading
+import time
+from queue import Queue, Empty
 from pathlib import Path
 
-from jobs import cli, history, mask, previous, run, save, snapshot
-from review_scope import Changes, unchanged
+from jobs import cli, history, mask, previous, run, save
+from review_scope import review_scope, unchanged
 from providers import Route, DEFAULT, direct, MODEL
 import review_policy
 
@@ -71,8 +73,7 @@ def routed_call(route, payload, cancel=None, probe=False):
         from review_cli import call
         return call(route,payload,cancel,probe)
     if api not in ('codex','claude'):
-        if route.provider.source[:1]==('manual-session',):return direct(route,payload,probe,cancel)
-        return direct(route, payload, probe)
+        return direct(route,payload,probe,cancel)
     # No project path or working tree is exposed as the CLI working directory.
     with tempfile.TemporaryDirectory(prefix='relay-review-') as work:
         if api == 'codex':
@@ -220,13 +221,14 @@ def patch_problem(patch):
     return ''
 
 
-def prepare(root, target, cancel=None, selected=None):
+def prepare(root, target, cancel=None, selected=None, progress=None):
     if selected is not None and not selected:
         raise ValueError('请至少勾选一个审查文件')
     if target not in TARGETS:
         raise ValueError('未知审查范围')
     recent = target == TARGETS[1]
-    scope = Changes(root, snapshot(root), recent, cancel)
+    scope = review_scope(root,recent,selected,cancel,progress)
+    if progress:progress(0,0,'生成所选文件补丁')
     snap = scope.snap
     preview = scope.preview(selected, cancel)
     files = preview['reviewable_files']
@@ -270,7 +272,8 @@ def prepare(root, target, cancel=None, selected=None):
         for ch in '\xa0\u2028\u2029\ufdd0\ufdd1':
             body = body.replace(ch, f'\\u{ord(ch):04x}')
         payloads.append(RULE + body)
-    if not unchanged(root, snap, recent):
+    if progress:progress(0,0,'复核补丁与 Git 状态')
+    if not unchanged(root, snap, recent, cancel, progress):
         raise ValueError('准备期间代码已变化，请重新预览。')
     plan=dict(root=root, target=target, snap=snap, preview=preview, folder=folder, old=old,
                 batches=batches, payloads=payloads, skip=skip, dirs=sorted(scope.dirs),
@@ -427,66 +430,126 @@ def _error(exc, cancel):
     return '失败', reason
 
 
-def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=None):
+ROUTE_TIMEOUT = 480
+
+
+def _run_routes(models, batches, worker, cancel, timeout, progress, returned):
+    # Keep at most two active routes. Each owns a deadline spanning all its
+    # batches. Queued routes do not consume their time budget.
+    queued=list(models)
+    events=Queue()
+    active={}
+    starts={}
+    ends={}
+    states=dict.fromkeys(models,'等待')
+    attempts={}
+    replied=set()
+    threads=[]
+
+    def execute(m,stop):
+        for i in range(batches):
+            if stop.is_set():return
+            try:
+                result=worker(m,i,stop),'',''
+            except Exception as exc:
+                result=None,*_error(exc,stop)
+            events.put((m,i,result,time.monotonic()))
+            if result[1]=='超时':return
+
+    def finish(m,state,when):
+        states[m]=state
+        ends[m]=when
+        if m in active:active.pop(m).set()
+        for i in range(batches):
+            if (m,i) not in attempts:
+                reason='线路超时，已停止剩余批次' if state=='超时' else (
+                    '任务已取消，已发送的请求无法撤回' if m in starts else '取消前尚未派发')
+                attempts[m,i]=None,state,reason
+
+    def accept(m,i,result,when):
+        if m not in active:return
+        if when>=starts[m]+timeout:
+            finish(m,'超时',starts[m]+timeout)
+            return
+        attempts[m,i]=result
+        if result[0] is not None and m not in replied:
+            replied.add(m)
+            if returned:returned(len(replied),len(models))
+        if result[1]=='超时':
+            finish(m,'超时',when)
+        elif i+1==batches:
+            failed=any(attempts[m,j][0] is None for j in range(batches))
+            finish(m,'失败' if failed else '成功',when)
+
+    def snapshot():
+        now=time.monotonic()
+        return tuple((m,states[m],round(ends.get(m,now)-starts[m],2) if m in starts else None)
+                     for m in models)
+
+    last=None
+    try:
+        while queued or active:
+            while not events.empty():accept(*events.get_nowait())
+            if cancel and cancel.is_set():
+                for m in list(active)+queued:finish(m,'已取消',time.monotonic())
+                queued.clear()
+                break
+            now=time.monotonic()
+            for m in list(active):
+                if now>=starts[m]+timeout:finish(m,'超时',starts[m]+timeout)
+            while queued and len(active)<2:
+                m=queued.pop(0)
+                starts[m]=time.monotonic()
+                active[m]=threading.Event()
+                thread=threading.Thread(target=execute,args=(m,active[m]),daemon=True)
+                threads.append(thread)
+                thread.start()
+            rows=snapshot()
+            key=tuple((m,state,None if elapsed is None else int(elapsed)) for m,state,elapsed in rows)
+            if progress and key!=last:
+                progress(rows,bool(replied))
+                last=key
+            if active:
+                try:accept(*events.get(timeout=.05))
+                except Empty:pass
+        if progress and not (cancel and cancel.is_set()):progress(snapshot(),bool(replied))
+    finally:
+        for stop in active.values():stop.set()
+        # Pipe supervisors terminate their own process trees independently of
+        # worker I/O. A stuck network library must not hold the report hostage.
+        until=time.monotonic()+3
+        for thread in threads:thread.join(max(0,until-time.monotonic()))
+    return attempts,snapshot()
+
+
+def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=None, returned=None, merge=None, checking=None, route_timeout=ROUTE_TIMEOUT):
     routes = {r.label if isinstance(r,Route) else r:r for r in models}
     if reviewer is invoke and not all(isinstance(r, Route) for r in routes.values()):
         raise ValueError('请明确选择供应商、模型与强度')
     models = list(routes)
     if not models or not plan['batches']:
         raise ValueError('没有可派发的模型或补丁。')
-    if not unchanged(plan['root'], plan['snap'], plan['target'] == TARGETS[1]):
+    if not unchanged(plan['root'], plan['snap'], plan['target'] == TARGETS[1],cancel,checking):
         raise ValueError('代码已变化，未发送，请重新预览。')
     paths = {i:f['path'] for i,f in enumerate(plan['preview']['reviewable_files'], 1)}
     successes, failures = [], []
     cover = {m:set() for m in models}
     reasons = {m:dict(plan['skip']) for m in models}
 
-    def worker(m, i):
-        if cancel and cancel.is_set():
+    def worker(m,i,stop):
+        if stop.is_set() or (cancel and cancel.is_set()):
             raise _NotDispatched('已取消')
         notify(f'{m}  审查第 {i+1}/{len(plan["batches"])} 批…')
         api=routes[m].provider.api if isinstance(routes[m],Route) else 'direct'
         payload=review_policy.message(plan,api,i)
-        if cancel and cancel.is_set():
+        if stop.is_set() or (cancel and cancel.is_set()):
             raise _NotDispatched('已取消')
-        response = reviewer(routes[m], payload, cancel)
-        if cancel and cancel.is_set():
-            raise RuntimeError('已取消')
-        return validate(response, plan['batches'][i])
+        response=reviewer(routes[m],payload,stop)
+        if stop.is_set() or (cancel and cancel.is_set()):raise RuntimeError('已取消')
+        return validate(response,plan['batches'][i])
 
-    # Never publish a partial running list. Preserve the configured order even
-    # when a slow route returns after later routes or a batch fails.
-    attempts = {}
-    pool = ThreadPoolExecutor(max_workers=2)
-    try:
-        tasks = {pool.submit(worker,m,i):(m,i) for i in range(len(plan['batches'])) for m in models}
-        pending = set(tasks)
-        remaining = dict.fromkeys(models, len(plan['batches']))
-        while pending:
-            done, pending = wait(pending, timeout=.12, return_when=FIRST_COMPLETED)
-            if cancel and cancel.is_set():
-                # A transport may ignore cancellation. Keep completed replies,
-                # abandon in-flight work, and never submit another request.
-                for future in pending:
-                    if future.done():
-                        done.add(future)
-                    else:
-                        queued = future.cancel()
-                        attempts[tasks[future]] = (None, '已取消',
-                            '取消前尚未派发' if queued else '任务已取消，已发送的请求无法撤回')
-                pending.clear()
-            for future in done:
-                m, i = tasks[future]
-                remaining[m] -= 1
-                try:
-                    attempts[m, i] = future.result(), '', ''
-                except Exception as exc:
-                    attempts[m, i] = None, *_error(exc, cancel)
-            if done and progress and not (cancel and cancel.is_set()):
-                progress(len(attempts), len(tasks), tuple(m for m in models if remaining[m]))
-    finally:
-        pool.shutdown(wait=False, cancel_futures=True)
-
+    attempts,timings=_run_routes(models,len(plan['batches']),worker,cancel,route_timeout,progress,returned)
+    outcomes={m:(state,elapsed) for m,state,elapsed in timings}
     route_results = []
     for m in models:
         route = routes[m]
@@ -529,11 +592,14 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
         missing = {paths[n]:reasons[m].get(n, '模型未确认覆盖') for n in paths if n not in cover[m]}
         state = ('部分失败' if cover[m] else errors[0]['state']) if errors else ('有跳过' if missing else '已返回')
         route_results.append(dict(label=m, name=name, selected=chosen, reported=reported, state=state,
+                                  outcome=outcomes[m][0],elapsed_seconds=outcomes[m][1],
                                   errors=errors, missing=missing, reviewed=len(cover[m]), count=count,
                                   api=api, uncovered={path:uncovered.get(path, dict(kind='未确认', reason=reason))
                                                       for path, reason in missing.items()}))
+    early = bool(merge and merge.is_set())
     try:
-        stale = not unchanged(plan['root'], plan['snap'], plan['target'] == TARGETS[1])
+        stale = not unchanged(plan['root'], plan['snap'], plan['target'] == TARGETS[1],
+                              None if early else cancel)
     except (RuntimeError, ValueError, OSError):
         stale = True
     issues = track(plan['old'], successes, models, paths)
@@ -542,14 +608,18 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
     complete = bool(paths) and not (stale or cancelled or failures or excluded) and all(set(paths) == v for v in cover.values())
     status = '过期，未更新跟踪' if stale else '审查完成' if complete else '覆盖不完整，请勿视为通过'
     if cancelled and not stale:
-        status = '已取消，覆盖不完整'
+        status = '已提前合并，覆盖不完整' if early else '已取消，覆盖不完整'
+    status += '    '+'  '.join(f'{kind} {sum(state==kind for _,state,_ in timings)}'
+                                for kind in ('成功','失败','超时','已取消') if kind!='已取消' or cancelled)
     lines = [status + '    模型意见需核实，未执行修复或提交。']
     lines.extend(f"已选未发送  {f['path']}  {f.get('reason', '本机排除')}" for f in excluded)
     for result in route_results:
         m = result['label']
         n = result['reviewed']
         rate = n/len(paths) if paths else 0
-        lines.append(f'{m}    可审 {len(paths)}    已审 {n}    未覆盖 {len(paths)-n}    覆盖率 {rate:.1%}')
+        duration=result['elapsed_seconds']
+        clock='未启动' if duration is None else f'{int(duration)//60:02d}:{int(duration)%60:02d}'
+        lines.append(f"{m}    {result['outcome']}  {clock}    可审 {len(paths)}    已审 {n}    未覆盖 {len(paths)-n}    覆盖率 {rate:.1%}")
         actual = sorted({s['reported_model'] for k,s in successes if k==m and s.get('reported_model')})
         if actual:
             lines.append('  审查响应模型  ' + ', '.join(actual))
@@ -574,6 +644,6 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
     lines += ['', describe(plan)]
     out = '\n'.join(lines)
     return out, save(plan['folder'], dict(stale=stale, complete=complete, issues=issues,
-        route_results=route_results, selected_excluded=excluded, cancelled=cancelled,
+        route_results=route_results, selected_excluded=excluded, cancelled=cancelled, early_merge=early,
         snapshot=plan['snap'], scope=plan['target'], preflight=plan.get('preflight',{}), successes=successes, failures=failures,
         coverage={m:sorted(v) for m,v in cover.items()}, files=paths, excluded=plan['preview']['excluded_files']), out)

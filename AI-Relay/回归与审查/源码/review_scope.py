@@ -6,9 +6,10 @@ import hashlib
 import json
 import re
 import stat
+import tempfile
 from pathlib import Path
 
-from jobs import cli, git, local_file, run, snapshot, scan
+from jobs import cli, git, local_file, run, snapshot, scan, fingerprint
 
 _DIFF = ('--no-ext-diff', '--no-textconv', '--no-color', '--no-renames')
 _RAW_PATCH = re.compile(r'^diff --git ', re.MULTILINE)
@@ -110,6 +111,29 @@ class Source:
     new: str
     head: str
     untracked: set
+    ignore: bytes = b''
+
+    def narrow_untracked(self, selected):
+        # The full Git scan has already applied all user and project ignores.
+        # Only expose its selected untracked leaves to OCR's own Git processes.
+        self.ignore=b''
+        if len(self.untracked)<100 or selected is None:return
+        keep=self.untracked.intersection(selected)
+        if len(keep)==len(self.untracked):return
+        rules={'/*'}
+        for name in keep:
+            if not _safe(name):return
+            parts=name.split('/')
+            path=''
+            for i,part in enumerate(parts):
+                path+='/'+re.sub(r'([*?\[\] ])',r'\\\1',part)
+                if i+1<len(parts):
+                    rules.add('!'+path+'/')
+                    rules.add(path+'/*')
+                else:rules.add('!'+path)
+        # Each directory exclusion must precede its child exceptions.
+        ordered=sorted(rules,key=lambda r:(r.rstrip('/').count('/'),r.startswith('!'),r))
+        self.ignore=('\n'.join(ordered)+'\n').encode()
 
     def records(self):
         # Compare the exact superproject gitlinks, not the most recent child commit.
@@ -152,6 +176,11 @@ class Source:
         cmd = [*cli('ocr'), 'delegate', action, '--format', 'json', *flags]
         if paths:
             cmd += ['--', *paths]
+        if self.ignore:
+            with tempfile.TemporaryDirectory(prefix='relay-scope-') as folder:
+                path=Path(folder)/'exclude'
+                path.write_bytes(self.ignore)
+                return json.loads(run(self.root,cmd,cancel=cancel,git_excludes=path)[1])
         return json.loads(run(self.root, cmd, cancel=cancel)[1])
 
     def fallback_preview(self, names, cancel):
@@ -159,6 +188,7 @@ class Source:
         stats = self._stats(names, cancel)
         items = []
         for name in names:
+            if cancel and cancel.is_set():raise RuntimeError('已取消')
             insertions, deletions = stats.get(name, (0, 0))
             if not self.new and name in self.untracked:
                 status.setdefault(name, 'added')
@@ -229,7 +259,7 @@ class Changes:
         self._cancel = cancel
         self.ocr_fallback = _ocr_missing()
         self._names = {}
-        self._read = snapshot if 'fingerprint' in state else scan
+        self._read = snapshot if 'fingerprint' in state else lambda folder: scan(folder,cancel)
         head = state['head']
         self._scan(Source(root, '', head, head if recent else '', head,
                           set() if recent else set(state['untracked'])), state, 0)
@@ -314,8 +344,11 @@ class Changes:
                 continue
             if self.ocr_fallback:
                 ranges = src.flags()[:1] or [()]
-                results = [(ranges[0], src.fallback_preview(self._names[prefix], cancel))]
+                names = [n for n in self._names[prefix] if prefix+n in allowed]
+                results = [(ranges[0], src.fallback_preview(names, cancel))]
             else:
+                src.narrow_untracked(None if selected is None else
+                                     {p[len(prefix):] for p in allowed if self.files[p] is src})
                 results = src.previews(cancel)
             for flags, result in results:
                 for item in result['excluded_files']:
@@ -456,7 +489,26 @@ class Changes:
                    '--dst-prefix=b/'+src.prefix, *refs, '--', name)
 
 
-def unchanged(root, snap, recent):
+def review_scope(root, recent, selected, cancel=None, progress=None):
+    if selected is None:
+        return Changes(root, snapshot(root), recent, cancel)
+    if progress:progress(0,0,'检查 Git 状态')
+    scope=Changes(root,scan(root,cancel),recent,cancel)
+    # Resolve the Git inventory first, including nested repositories. Never
+    # open a caller-supplied path outside this validated inventory.
+    names=sorted(set(selected))
+    if not names or not set(names)<=scope.files.keys():
+        raise ValueError('所选文件已变化或不可审查，请刷新后重新勾选。')
+    scope.snap=fingerprint(root,dict(scope.snap,selected=names),names,cancel,progress)
+    return scope
+
+
+def unchanged(root, snap, recent, cancel=None, progress=None):
+    if 'selected' in snap:
+        try:
+            return review_scope(root,recent,snap['selected'],cancel,progress).snap==snap
+        except ValueError:
+            return False
     state = snapshot(root)
     if 'modules' not in snap:
         return state == snap

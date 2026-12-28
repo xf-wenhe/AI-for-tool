@@ -175,6 +175,11 @@ def route_row(r, n, observations=(), ambiguous=False):
     if len(notes)>1:
         message += f' · 另有 {len(notes)-1} 项'
     caption = source(r, '、'.join(r['reported']))
+    elapsed=r.get('elapsed_seconds')
+    if isinstance(elapsed,(int,float)) and 0<=elapsed<1e8:
+        clock=f'{int(elapsed)//60:02d}:{int(elapsed)%60:02d}'
+        caption+=f'  ·  {clock}'
+        details.insert(1,f"线路结果：{r.get('outcome',state)}  ·  用时 {clock}")
     rank = 0 if any(k in ('失败','超时') for k in kinds) else 1 if action or ambiguous else 4
     return (state, _one_line(message, 160), f"{r['reviewed']} / {n} 个文件", caption), rank, Detail(
         '\n'.join(details), route=r['label'] if action and not ambiguous else '', observations=tuple(observations))
@@ -354,7 +359,7 @@ class ReviewResults(QStackedWidget):
         complete = data['complete'] and not (data['stale'] or data.get('cancelled') or
                                                  any(rank != 4 for _,rank,_ in status))
         self.complete = complete
-        message = ('结果已过期' if data['stale'] else '已取消' if data.get('cancelled') else
+        message = ('结果已过期' if data['stale'] else '提前合并' if data.get('early_merge') else '已取消' if data.get('cancelled') else
                    '覆盖完整' if complete else '覆盖不完整')
         fg,bg = (TONES[4],PALE[4]) if complete else (TONES[1],PALE[1])
         self.state.setText(message)
@@ -367,6 +372,9 @@ class ReviewResults(QStackedWidget):
             possible = (len(data['files'])+len(data.get('selected_excluded',[])))*len(route_rows)
             if data['stale']:
                 headline = '结果来自旧快照，不能判断当前代码。'
+            elif data.get('early_merge'):
+                count=len({item[0] for item in data.get('successes',[]) if isinstance(item,list) and item and isinstance(item[0],str)})
+                headline=f'已提前合并 {count}/{len(route_rows)} 路有效回复，剩余任务已取消。覆盖不完整，不能视为通过。'
             elif data.get('cancelled'):
                 headline = '已取消。可能仍有已发送的请求，此结果不能视为通过。'
             elif len(routes)!=len(route_rows):

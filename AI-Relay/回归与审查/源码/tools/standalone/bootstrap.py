@@ -16,7 +16,7 @@ import zipfile
 MODULES = frozenset("""
 studio desktop_icons studio_theme relay_mask relay_performance relay_platform
 claude_bridge codex_runtime connection providers api_profiles api_profiles_ui client_models client_review desktop_send review_cli cli_setup
-jobs regression review_scope change_browser diff_editor readable_text reviews routing_ui review_policy review_results
+jobs process_guard regression review_scope change_browser diff_editor readable_text reviews routing_ui review_policy review_results
 """.split())
 PAYLOAD = frozenset(f"app/{name}.py" for name in MODULES) | {
     "__main__.py", "README.md", "requirements.txt"

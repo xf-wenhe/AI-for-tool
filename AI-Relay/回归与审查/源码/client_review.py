@@ -1,5 +1,5 @@
 """Send verified review prompts through desktop clients and match local replies."""
-import subprocess
+from process_guard import communicate
 import sys
 import json
 import os
@@ -242,24 +242,16 @@ def auto_send(req,stop):
     args=[str(exe),'-B','-E','-s','-X','utf8',str(helper)]
     data=json.dumps(dict(api=req.api,tag=req.tag,prompt=req.prompt),ensure_ascii=False).encode()
     cancel=win32event.CreateEvent(None,True,False,'Local\\AI-Relay-'+req.tag)
-    with subprocess.Popen(args,cwd=helper.parent,creationflags=FLAGS,stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as child:
-        end=time.monotonic()+95
-        while True:
-            try:
-                out=child.communicate(data,timeout=.25)[0].decode('utf8','replace').splitlines()
-                break
-            except OSError as exc:
-                raise RuntimeError('与客户端助手通信中断，发送状态未知，未重发。') from exc
-            except subprocess.TimeoutExpired:
-                data=None
-                if stop.is_set() or time.monotonic()>end:win32event.SetEvent(cancel)
-                if time.monotonic()>end+8:
-                    child.kill()
-                    raise RuntimeError('客户端超时，发送状态未知，未重发。')
+    try:
+        code,stdout,_=communicate(args,helper.parent,None,data,95,stop,FLAGS)
+    except (RuntimeError,OSError):
+        win32event.SetEvent(cancel)
+        if stop.is_set():raise RuntimeError('已取消') from None
+        raise RuntimeError('客户端助手超时或通信中断，发送状态未知，未重发。') from None
+    out=stdout.decode('utf8','replace').splitlines()
     if 'SUBMITTING' in out:
         return  # Never retry an uncertain click.
-    if child.returncode!=2:raise RuntimeError('无法确认客户端状态，未重发。')
+    if code!=2:raise RuntimeError('无法确认客户端状态，未重发。')
     req.fallback=next((x for x in reversed(out) if x.strip()),'无法自动发送。')
 
 

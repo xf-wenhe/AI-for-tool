@@ -29,7 +29,7 @@ AUTO_SEND = WINDOWS and win32gui is not None and all(
 
 from relay_performance import ChangeTree
 from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QButtonGroup,QStackedWidget,
-    QCheckBox,QScrollArea,QPlainTextEdit,QMessageBox,QFileDialog,QMenu,QDialog,QProgressBar,QSizePolicy)
+    QCheckBox,QFrame,QScrollArea,QPlainTextEdit,QMessageBox,QFileDialog,QMenu,QDialog,QProgressBar,QSizePolicy)
 from PySide6.QtGui import QDesktopServices,QTextOption,QFont,QTextCursor,QPainter,QColor
 from providers import CODEX,DEFAULT,LEVELS,Provider,Route,MODEL,catalog
 from providers import FAMILIES, detected_routes, family_choices, route_binding
@@ -39,7 +39,7 @@ from change_browser import show_patch, PreviewView
 from reviews import patch_problem, _masked
 from review_results import ReviewResults
 from readable_text import ReadingPane
-from reviews import TARGETS,prepare,describe,dispatch
+from reviews import TARGETS,prepare,describe,dispatch,ROUTE_TIMEOUT
 from routing_ui import inspect_routes,SETTINGS
 from regression import SUITES, regression
 from client_review import APPS,reviewer_for,launcher
@@ -160,7 +160,7 @@ class ReviewWait(QWidget):
     def __init__(self):
         super().__init__()
         v=QVBoxLayout(self)
-        v.setSpacing(10)
+        v.setSpacing(6)
         v.addStretch()
         self.title=label('','h')
         self.time=label('','green')
@@ -181,7 +181,25 @@ class ReviewWait(QWidget):
         self.line.setAlignment(Qt.AlignCenter)
         self.line.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
         v.addWidget(self.line)
-        v.addWidget(label('全部线路结束后合并结果。取消不会撤回已发送的请求。','quiet'),0,Qt.AlignHCenter)
+        self.route_list=QScrollArea()
+        self.route_list.setFrameShape(QFrame.NoFrame)
+        self.route_list.setWidgetResizable(True)
+        self.route_list.setMinimumHeight(44)
+        self.route_list.setMaximumHeight(92)
+        self.details=label('','muted')
+        self.details.setAlignment(Qt.AlignCenter)
+        self.route_list.setWidget(self.details)
+        v.addWidget(self.route_list)
+        actions=QHBoxLayout()
+        actions.addStretch()
+        self.counts=label('','green')
+        actions.addWidget(self.counts)
+        self.merge=btn('合并已返回结果并取消其余任务',kind='primary',
+                       tip='保留已返回的有效批次，停止其余本地任务。已发送的请求无法撤回。')
+        actions.addWidget(self.merge)
+        actions.addStretch()
+        v.addLayout(actions)
+        v.addWidget(label(f'每路限时 {ROUTE_TIMEOUT//60} 分钟，排队不计时。提前合并仅保留有效回复。','quiet'),0,Qt.AlignHCenter)
         v.addStretch()
         self.clock=QTimer(self)
         self.clock.timeout.connect(self.tick)
@@ -195,20 +213,38 @@ class ReviewWait(QWidget):
         self.tick()
         self.clock.start(500)
         self.title.setText('正在本地准备补丁')
+        self.counts.setText(f'成功 0    失败 0    超时 0    等待 {routes}')
+        self.route_list.hide()
+        self.line.show()
+        self.merge.setEnabled(False)
         self.bar.setRange(0,0)
         self.scope.setText(f'已选 {files} 个文件  ·  {routes} 路启用')
         self.line.setText('仅处理勾选范围，尚未发送')
         self.line.setToolTip('')
 
-    def progress(self,done,total,pending):
-        self.title.setText(f'审查中   {done} / {total} 批已结束' if pending else '正在合并审查结果')
-        if done:
-            self.bar.setRange(0,total)
-            self.bar.setValue(done)
-        text='等待 '+'、'.join(pending) if pending else '正在去重并整理各线路的反馈'
-        self.line.setText(self.line.fontMetrics().elidedText(text,Qt.ElideRight,max(350,self.width()-52)))
+    def preparing(self,done,total,name):
+        self.title.setText('正在本地准备补丁')
+        self.bar.setRange(0,total)
+        self.bar.setValue(done)
+        text=f'文件指纹 {done}/{total}  {name}' if total else name
         self.line.setToolTip(text)
+        self.line.setText(self.line.fontMetrics().elidedText(text,Qt.ElideMiddle,max(300,self.width()-52)))
 
+    def progress(self,rows,can_merge):
+        counts=dict.fromkeys(('成功','失败','超时','等待'),0)
+        lines=[]
+        for name,state,elapsed in rows:
+            counts[state]+=1
+            clock='排队' if elapsed is None else f'{int(elapsed)//60:02d}:{int(elapsed)%60:02d}'
+            lines.append(f'{state}   {clock}     {name}')
+        self.line.hide()
+        self.details.setText('\n'.join(lines))
+        self.route_list.show()
+        self.counts.setText('    '.join(f'{key} {value}' for key,value in counts.items()))
+        self.merge.setEnabled(can_merge and bool(counts['等待']))
+        self.title.setText('审查中' if counts['等待'] else '正在合并审查结果')
+        self.bar.setRange(0,len(rows))
+        self.bar.setValue(len(rows)-counts['等待'])
 
 
 class Switch(QCheckBox):
@@ -320,6 +356,12 @@ class Reviewer:
         self.model.currentTextChanged.connect(self.levels)
         self.effort.currentTextChanged.connect(self._accept_effort)
         self.on.toggled.connect(self._enabled)
+        if self.on.isChecked():
+            self._refresh_qoder()
+
+    def _refresh_qoder(self):
+        if self.p and self.p.api=='qoder':
+            self._read_cli_models()
 
     def fingerprint(self):
         return (self.route_key(),self.model.currentText().strip(),self.effort.currentText())
@@ -380,6 +422,7 @@ class Reviewer:
         if on:
             self._accept_effort()
             self.refresh_desktop()
+            self._refresh_qoder()
 
     def _accept_effort(self,*_):
         self._stale_effort=None
@@ -451,6 +494,8 @@ class Reviewer:
         api,self._pending_family_cli=self._pending_family_cli,None
         if api:
             self._connect_cli(api)
+        else:
+            self._refresh_qoder()
 
     def _choose_route(self,key):
         if key==self.route_key() and self.p:
@@ -521,8 +566,7 @@ class Reviewer:
         key=self.transport.itemData(index)
         current=self.route_key()
         if key and key==current and self.p:
-            # Reselecting the applied choice does not reconnect or reload.
-            # Login and model refresh have separate explicit actions.
+            self._refresh_qoder()
             return
         self.transport.setCurrentIndex(self.transport.findData(current))
         if key:
@@ -703,8 +747,7 @@ class Reviewer:
             self.cli_job=None
 
     def _read_cli_models(self):
-        # An intentional switch to CLI queries its own listing without blocking
-        # dispatch. Saved rows and the desktop route do not trigger network/login.
+        # Automatic and manual refreshes share one cancellable request per row.
         if self.cli_job is not None or not self.p:
             return
         if self.p.api=='workbuddy':
@@ -768,7 +811,9 @@ class Reviewer:
             if p.api=='workbuddy':
                 self.info(review_cli.WORKBUDDY_MODELS_NOTE)
                 return
-            if p.api in review_cli.NAMES:
+            if p.api=='qoder':
+                text='自动 CLI · 自动读取模型 · 可在 … 刷新'
+            elif p.api in review_cli.NAMES:
                 text='自动 CLI · 独立登录 · 自动派发/回收 · 可在 … 读取可用模型'
             else:
                 text=p.reason or p.host + ('   ·   ChatGPT 订阅' if p.api=='codex' else '   ·   '+p.api)
@@ -954,6 +999,9 @@ class Reviewer:
 
     def fetch(self):
         source=self.p
+        if source and source.api=='qoder':
+            self._refresh_qoder()
+            return
         if source and source.api=='workbuddy':
             self.info(review_cli.WORKBUDDY_MODELS_NOTE)
             self.ui.notice(review_cli.WORKBUDDY_MODELS_NOTE)
@@ -1231,6 +1279,7 @@ class Window(QMainWindow):
         self.report.open_route.connect(self.focus_review_route)
         self.stack.addWidget(self.report)
         self.waiting=ReviewWait()
+        self.waiting.merge.clicked.connect(self.merge_now)
         self.stack.addWidget(self.waiting)
         ob.addWidget(self.stack,1)
         self.split.use_page(0)
@@ -1328,7 +1377,8 @@ class Window(QMainWindow):
         if stop is not self.stop or stop.is_set() or not self.waiting.clock.isActive():
             if kind=='request':value.skip()
             return
-        if kind=='progress':self.waiting.progress(*value)
+        if kind=='preparing':self.waiting.preparing(*value)
+        elif kind=='progress':self.waiting.progress(*value)
         elif kind=='request':self.request(value)
         else:self.notice(_masked(value))
 
@@ -1842,7 +1892,14 @@ class Window(QMainWindow):
                 self.buttons()
                 self.notice('没有可发送的补丁。请核对排除原因或重新生成本地预览。')
             elif after:after()
-        self.task('生成 OCR 预览',lambda:prepare(root,target,self.stop,selected=chosen),done)
+        def build(token):
+            def progress(*args):
+                if after:self.bus.review.emit(token,'preparing',args)
+                else:
+                    n,total,name=args
+                    self.bus.notice.emit(f'文件指纹 {n}/{total}  {name}' if total else name)
+            return prepare(root,target,token,selected=chosen,progress=progress)
+        self.task('生成 OCR 预览',build,done,with_token=True)
 
     def focus_review_route(self,label):
         if self.active or self.stopping:
@@ -1898,6 +1955,7 @@ class Window(QMainWindow):
             return
         # Use only this click's in-memory route choices. Saving preferences is separate.
         automatic=AUTO_SEND and self.automatic.isChecked()
+        self.merge_requested=threading.Event()
         self.waiting.begin(len(chosen),len(routes))
         self.views[2].setText('审查进度')
         for tab in self.views:tab.setEnabled(False)
@@ -1924,7 +1982,7 @@ class Window(QMainWindow):
                 return
             self.requests=[]
             self.waiting.scope.setText(f'已选 {len(chosen)} 个文件  ·  可发送 {len(paths)} 个  ·  {len(routes)} 路启用')
-            self.waiting.progress(0,len(routes)*len(job['batches']),tuple(r.label for r in routes))
+            self.waiting.preparing(0,0,'派发前核对 Git 状态')
             def run():
                 stop=self.stop
                 def event(kind,value):
@@ -1932,8 +1990,11 @@ class Window(QMainWindow):
                     elif kind=='request':value.skip()
                 def notify(msg):event('notice',msg)
                 reviewer=reviewer_for(job,lambda req:event('request',req),automatic,notify)
+                def checking(n,total,name):
+                    event('preparing',(n,total,name))
                 return dispatch(job,routes,notify,stop,reviewer,
-                                progress=lambda *args:event('progress',args))
+                                progress=lambda *args:event('progress',args),
+                                merge=self.merge_requested,checking=checking)
             self.task('派发审查',run,self.finished)
         if self.plan:start()
         else:self.preview(start)
@@ -2092,7 +2153,16 @@ class Window(QMainWindow):
         here.mkdir(exist_ok=True,parents=True)
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(here)))
 
+    def merge_now(self):
+        if not self.active or not self.waiting.clock.isActive() or not self.waiting.merge.isEnabled():return
+        self.merge_requested.set()
+        self.cancel()
+        self.waiting.title.setText('正在合并已返回结果')
+        self.cancelbtn.hide()
+        self.notice('正在停止未完成的任务并合并有效回复…')
+
     def cancel(self):
+        self.waiting.merge.setEnabled(False)
         self.stop.set()
         self.reset_watch()
         if self.loading:
@@ -2106,6 +2176,8 @@ class Window(QMainWindow):
             return
         for req in self.requests:req.skip('已取消')
         if self.waiting.clock.isActive():
+            self.waiting.route_list.hide()
+            self.waiting.line.show()
             self.waiting.title.setText('正在取消审查')
             self.waiting.line.setText('已停止派发，正在整理已收到的回复')
         self.notice('正在取消…')

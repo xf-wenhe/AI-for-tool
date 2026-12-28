@@ -10,15 +10,20 @@ from pathlib import Path
 
 from relay_mask import mask
 
-from relay_platform import APP_HOME, WINDOWS, stop_tree, which_tool, process_environment
+from relay_platform import APP_HOME, WINDOWS, which_tool, process_environment
 
 HOME = APP_HOME / 'reports'
 FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
-def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=None, claude_proxy_url=None, bridge_token=None):
+def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=None, claude_proxy_url=None, bridge_token=None, git_excludes=None):
     env = dict(process_environment(), FLUTTER_SUPPRESS_ANALYTICS='true', DART_SUPPRESS_ANALYTICS='true',
                NO_COLOR='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0')
+    if git_excludes is not None:
+        index=int(env.get('GIT_CONFIG_COUNT') or 0)
+        env[f'GIT_CONFIG_KEY_{index}']='core.excludesFile'
+        env[f'GIT_CONFIG_VALUE_{index}']=str(git_excludes)
+        env['GIT_CONFIG_COUNT']=str(index+1)
     if isolated:
         # The parent override otherwise silently wins over an explicit per-job flag.
         if isolated == 'claude' and '--effort' in cmd:
@@ -42,25 +47,13 @@ def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=
                    no_proxy='localhost,127.0.0.1')
     if cancel and cancel.is_set():
         raise RuntimeError('已取消')
-    with subprocess.Popen(cmd, cwd=root, env=env, creationflags=FLAGS, stdin=subprocess.PIPE,
-                          start_new_session=not WINDOWS,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p:
-        started = time.monotonic()
-        while True:
-            try:
-                out, err = p.communicate(stdin.encode() if stdin is not None else None, timeout=.6)
-                break
-            except subprocess.TimeoutExpired:
-                stdin = None
-                stopped = cancel and cancel.is_set()
-                if stopped or time.monotonic() - started > timeout:
-                    stop_tree(p)
-                    p.communicate()
-                    raise RuntimeError('已取消' if stopped else f'超时 {timeout}s')
+    from process_guard import communicate
+    code,out,err=communicate(cmd,root,env,stdin.encode() if stdin is not None else None,
+                             timeout,cancel,FLAGS)
     text, error = (b.decode('utf-8', 'replace') for b in (out, err))
-    if check and p.returncode:
-        raise RuntimeError(f'{Path(cmd[0]).name} 退出 {p.returncode}  ' + mask(error or text)[-800:])
-    return p.returncode, text, error
+    if check and code:
+        raise RuntimeError(f'{Path(cmd[0]).name} 退出 {code}  ' + mask(error or text)[-800:])
+    return code, text, error
 
 
 def cli(name):
@@ -88,8 +81,8 @@ def cli(name):
     raise RuntimeError('找不到可用命令 ' + name)
 
 
-def git(root, *args):
-    return run(root, ['git', '--no-pager', '-c', 'core.quotepath=false', '--literal-pathspecs', *args])[1]
+def git(root, *args, cancel=None):
+    return run(root, ['git', '--no-pager', '-c', 'core.quotepath=false', '--literal-pathspecs', *args], cancel=cancel)[1]
 
 
 def repo(folder):
@@ -105,13 +98,13 @@ def local_file(root, name):
     return p
 
 
-def scan(root):
+def scan(root, cancel=None):
     """Display-only Git metadata. Never authorize a review or a test with this."""
     # One NUL-delimited status captures HEAD, branch, conflicts and both file lists.
     # A repository's status display preferences must not hide a registered
     # submodule's real changes from the explicitly selectable inventory.
     state=git(root,'status','--porcelain=v2','--branch','--no-ahead-behind','--no-renames',
-              '--ignore-submodules=none','-uall','-z')
+              '--ignore-submodules=none','-uall','-z',cancel=cancel)
     head,branch,files,new,links='','',[],[],set()
     for record in state.split('\0'):
         if record.startswith('# branch.oid '):
@@ -138,18 +131,40 @@ def scan(root):
 def snapshot(root):
     """Fresh content proof for preview, dispatch, regression and watch checks."""
     state=scan(root)
-    head,branch,names=state['head'],state['branch'],state['files']
+    return fingerprint(root,state,state['files'])
+
+
+def fingerprint(root,state,names,cancel=None,progress=None):
+    head,branch=state['head'],state['branch']
     digest = hashlib.sha256((branch + '\0' + head).encode())
-    for name in names:
+    last_update=0
+    for index,name in enumerate(names,1):
+        if cancel and cancel.is_set():
+            raise RuntimeError('已取消')
+        if progress and (len(names)<=50 or time.monotonic()-last_update>=.1):
+            progress(index-1,len(names),name)
+            last_update=time.monotonic()
         path = root / name
         digest.update(name.encode() + b'\0')
         if path.is_symlink() or not path.resolve().is_relative_to(root):
             raise ValueError('不处理符号链接或仓库外路径 ' + name)
         if path.is_file():
             with path.open('rb') as f:
-                digest.update(hashlib.file_digest(f, 'sha256').digest())
+                content=hashlib.sha256()
+                while True:
+                    if cancel and cancel.is_set():
+                        raise RuntimeError('已取消')
+                    chunk=f.read(1024*1024)
+                    if not chunk:break
+                    content.update(chunk)
+                    if progress and time.monotonic()-last_update>=.25:
+                        progress(index-1,len(names),f'{name}  ·  已读 {f.tell()/1048576:.1f} MiB')
+                        last_update=time.monotonic()
+                digest.update(content.digest())
         else:
             digest.update(b'missing-or-submodule')
+    if progress:
+        progress(len(names),len(names),'')
     return dict(state, fingerprint=digest.hexdigest())
 
 
