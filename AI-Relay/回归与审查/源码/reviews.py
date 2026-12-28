@@ -49,7 +49,7 @@ def cli_failure(stderr,stdout):
         ('invalidated|revoked','凭据已失效，请重新授权'),
         ('model_not_found|model .*not supported','当前账号或 CLI 不支持所选模型'),
         ('unknown feature|unexpected argument|upgrade your client','CLI 版本不兼容'),
-        ('usage_limit_reached|rate limit|insufficient_quota','额度或速率受限'),
+        ('usage_limit_reached|usage limit|rate limit|insufficient_quota','额度或速率受限'),
         ('certificate|tls handshake','TLS 证书校验或握手失败'),
         ('dns error|failed to lookup','域名解析失败')]:
         if re.search(pattern,detail,re.I):return hint
@@ -231,7 +231,8 @@ def prepare(root, target, cancel=None, selected=None):
     preview = scope.preview(selected, cancel)
     files = preview['reviewable_files']
     if not files:
-        raise ValueError('OCR 未选出可审查文件。请检查工作区、排除规则或选择最近提交。')
+        raise ValueError(('未选出可审查文件。请检查工作区、排除规则或选择最近提交。' if scope.ocr_fallback
+                          else 'OCR 未选出可审查文件。请检查工作区、排除规则或选择最近提交。'))
     folder = history(root, snap['branch'], 'reviews')
     old = [x for x in latest(folder) if x['state'] != '已复验修复']
     patches, skip = [], {}
@@ -273,6 +274,7 @@ def prepare(root, target, cancel=None, selected=None):
         raise ValueError('准备期间代码已变化，请重新预览。')
     plan=dict(root=root, target=target, snap=snap, preview=preview, folder=folder, old=old,
                 batches=batches, payloads=payloads, skip=skip, dirs=sorted(scope.dirs),
+                ocr_fallback=scope.ocr_fallback,
                 selected_excluded=[f for f in preview['excluded_files']
                                    if selected is not None and f['path'] in selected])
 
@@ -281,8 +283,10 @@ def prepare(root, target, cancel=None, selected=None):
 
 def describe(plan):
     preview, snap = plan['preview'], plan['snap']
+    kind = ('本地 Git 选取范围（未检测到 OCR，交由当前模型直接审查）' if plan.get('ocr_fallback')
+            else 'OCR 本地选取范围与规则')
     lines = [f"{plan['root']}    {snap['branch']}    {snap['head'][:12]}",
-             f"OCR 本地选取范围与规则 · {plan['target']}    可审 {len(preview['reviewable_files'])}    排除 {len(preview['excluded_files'])}    {len(plan['batches'])} 批",
+             f"{kind} · {plan['target']}    可审 {len(preview['reviewable_files'])}    排除 {len(preview['excluded_files'])}    {len(plan['batches'])} 批",
              '']
     for i, f in enumerate(preview['reviewable_files'], 1):
         lines.append(f"{i}. {f['status']}  {f['path']}  {plan['skip'].get(i, '')}")

@@ -506,11 +506,14 @@ def quota(p):
     return '未知（供应商未提供可用余额接口）', []
 
 
-def build_request(route, payload, probe):
+REVIEW_LIMITS = (8192, 32768)
+
+
+def build_request(route, payload, probe, limit=None):
     p, effort, model = route.provider, route.effort, route.model
     from api_profiles import endpoint
     base = endpoint(p.api,p.url)
-    n = 512 if probe else 8192
+    n = limit if limit is not None else (512 if probe else 8192)
     data = {'model':model}
     if p.api == 'openai_responses':
         path = '/responses'
@@ -557,17 +560,26 @@ def direct(route, payload, probe=False, cancel=None):
         bound=SessionProvider(p.api,p.url,credential(p),p.models,p.auth)
         try:return direct(Route(bound,route.model,route.effort),payload,probe,cancel)
         finally:bound.forget()
-    url, body = build_request(route, payload, probe)
     session=p.source[:1]==('manual-session',)
-    obj=p.read(url,body,cancel) if session else http(url,auth_headers(p,credential(p)),body,50 if probe else 300)
-    if obj.get('error') or obj.get('type')=='error':
-        if session and probe:
-            from api_profiles import error_detail
-            raise RuntimeError('供应商拒绝请求 · '+error_detail(obj,p.key()))
-        raise RuntimeError('供应商拒绝请求，请核对模型和强度。')
-    if session or probe:
-        from api_profiles import check_completion
-        check_completion(p.api,obj,probe=probe)
+    limits = (512,) if probe else REVIEW_LIMITS
+    for index, limit in enumerate(limits):
+        if cancel and cancel.is_set():
+            raise RuntimeError('已取消；已发出的请求无法撤回。')
+        url, body = build_request(route, payload, probe, limit)
+        obj=p.read(url,body,cancel) if session else http(url,auth_headers(p,credential(p)),body,50 if probe else 300)
+        if obj.get('error') or obj.get('type')=='error':
+            if session and probe:
+                from api_profiles import error_detail
+                raise RuntimeError('供应商拒绝请求 · '+error_detail(obj,p.key()))
+            raise RuntimeError('供应商拒绝请求，请核对模型和强度。')
+        from api_profiles import check_completion, truncated
+        if not probe and index+1 < len(limits) and truncated(p.api, obj):
+            # Reasoning tokens can exhaust a small output budget before the JSON
+            # answer starts; retry once with a larger budget instead of failing.
+            continue
+        if session or probe:
+            check_completion(p.api,obj,probe=probe)
+        break
     actual = str(obj.get('model') or obj.get('modelVersion') or '')
     if actual and not MODEL.fullmatch(actual):
         actual = ''

@@ -1,8 +1,8 @@
 """Virtual, scoped Git change list. Only visible cells need Qt item data."""
 from studio_theme import btn, frame, icon, label
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
-from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QHeaderView, QSizePolicy, QTableView
+from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QHeaderView, QSizePolicy, QStyle, QStyledItemDelegate, QTableView
 
 DISPLAY, CHECK, ICON = Qt.DisplayRole.value, Qt.CheckStateRole.value, Qt.DecorationRole.value
 TIP, DATA, COLOR = Qt.ToolTipRole.value, Qt.UserRole.value, Qt.ForegroundRole.value
@@ -162,24 +162,147 @@ class ChangeModel(QAbstractTableModel):
             self.dataChanged.emit(self.index(0,0), self.index(len(self.rows)-1,2))
 
 
+BOX_SIZE = 18
+BOX_LEFT = 12
+BOX_HOT_RIGHT = 46
+ROW_HEIGHT = 36
+
+
+class ChangeDelegate(QStyledItemDelegate):
+    """High-contrast checkboxes and clean rows for the scoped change table."""
+
+    def __init__(self, tree):
+        super().__init__(tree)
+        self.tree = tree
+
+    def sizeHint(self, option, index):
+        return QSize(super().sizeHint(option, index).width(), ROW_HEIGHT)
+
+    def editorEvent(self, event, model, option, index):
+        if index.column() == 0 and event.type() == QEvent.MouseButtonRelease:
+            if event.button() != Qt.LeftButton:
+                return False
+            x = event.position().x() - option.rect.left()
+            if 0 <= x <= BOX_HOT_RIGHT:
+                if index.flags() & Qt.ItemIsUserCheckable:
+                    cur = model.data(index, CHECK)
+                    checked = cur in (Qt.Checked, Qt.Checked.value)
+                    value = Qt.Unchecked if checked else Qt.Checked
+                    model.setData(index, value, CHECK)
+                return True
+        return super().editorEvent(event, model, option, index)
+
+    def paint(self, painter, option, index):
+        painter.save()
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        rect = option.rect
+        row = index.row()
+        enabled = bool(index.flags() & Qt.ItemIsEnabled)
+        selected = bool(option.state & QStyle.State_Selected)
+        hovered = self.tree._hover_row == row
+
+        if selected:
+            bg = QColor('#e5f5f0')
+        elif hovered and enabled:
+            bg = QColor('#f1f8f6')
+        else:
+            bg = QColor('#ffffff')
+        painter.fillRect(rect, bg)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor('#e7eef3'))
+        painter.drawRect(rect.left(), rect.bottom(), rect.width(), 1)
+
+        col = index.column()
+        if col == 0:
+            self._checkbox(painter, QRectF(rect.left() + BOX_LEFT,
+                           rect.center().y() - BOX_SIZE / 2, BOX_SIZE, BOX_SIZE),
+                           index, enabled, hovered and enabled)
+            ico = index.data(Qt.DecorationRole)
+            if ico is not None:
+                ico.paint(painter, rect.left() + 40, int(rect.center().y() - 8), 16, 16)
+            text = str(index.data(DISPLAY) or '')
+            font = painter.font()
+            font.setPixelSize(13)
+            folder = index.data(DATA) in self.tree.changes.members
+            font.setWeight(QFont.DemiBold if folder else QFont.Normal)
+            painter.setFont(font)
+            if not enabled:
+                color = QColor('#9aa7b5')
+            else:
+                fg = index.data(COLOR)
+                color = QColor(fg) if isinstance(fg, QColor) else QColor('#1b2f42')
+            painter.setPen(color)
+            left = rect.left() + 64
+            box = QRectF(left, rect.top(), max(10, rect.right() - left - 8), rect.height())
+            elided = painter.fontMetrics().elidedText(text, Qt.ElideMiddle, int(box.width()))
+            painter.drawText(box, int(Qt.AlignVCenter | Qt.AlignLeft), elided)
+        else:
+            text = str(index.data(DISPLAY) or '')
+            if col == 1 and text == '.':
+                text = ''
+            font = painter.font()
+            font.setPixelSize(12)
+            painter.setFont(font)
+            fg = index.data(COLOR)
+            color = QColor(fg) if isinstance(fg, QColor) else QColor('#61748a')
+            if not enabled:
+                color = QColor('#9aa7b5')
+            painter.setPen(color)
+            box = QRectF(rect.left() + 4, rect.top(), max(10, rect.width() - 16), rect.height())
+            elided = painter.fontMetrics().elidedText(text, Qt.ElideRight, int(box.width()))
+            painter.drawText(box, int(Qt.AlignVCenter | Qt.AlignLeft), elided)
+        painter.restore()
+
+    @staticmethod
+    def _checkbox(painter, box, index, enabled, hovered):
+        state = index.data(CHECK) if enabled else None
+        if state is None:
+            painter.setBrush(QColor('#f2f5f8'))
+            painter.setPen(QPen(QColor('#d8e0e8'), 1.2))
+            painter.drawRoundedRect(box, 4.5, 4.5)
+            return
+        if state in (Qt.Checked, Qt.PartiallyChecked, Qt.Checked.value, Qt.PartiallyChecked.value):
+            accent = QColor('#087e70') if enabled else QColor('#9dbbb6')
+            painter.setBrush(accent)
+            painter.setPen(QPen(accent.darker(105), 1))
+            painter.drawRoundedRect(box, 4.5, 4.5)
+            painter.setBrush(Qt.NoBrush)
+            painter.setPen(QPen(QColor('#ffffff'), 2.1, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+            if state in (Qt.PartiallyChecked, Qt.PartiallyChecked.value):
+                painter.drawLine(QPointF(box.left() + 4.3, box.center().y()),
+                                 QPointF(box.right() - 4.3, box.center().y()))
+            else:
+                path = QPainterPath(QPointF(box.left() + 3.8, box.top() + 9.4))
+                path.lineTo(box.left() + 7.4, box.top() + 12.9)
+                path.lineTo(box.right() - 3.4, box.top() + 5.1)
+                painter.drawPath(path)
+        else:
+            painter.setBrush(QColor('#ffffff'))
+            painter.setPen(QPen(QColor('#0a8979') if hovered else QColor('#8b9cb0'), 1.5))
+            painter.drawRoundedRect(box, 4.5, 4.5)
+
+
 class ChangeTree(QTableView):
     openFile = Signal(str, object)
 
     def __init__(self):
         super().__init__()
+        self._hover_row = -1
         self.changes = ChangeModel(self)
         self.setModel(self.changes)
+        self.setItemDelegate(ChangeDelegate(self))
+        self.setMouseTracking(True)
         self.horizontalHeader().hide()
         self.verticalHeader().hide()
         self.verticalHeader().setSectionResizeMode(QHeaderView.Fixed)
-        self.verticalHeader().setDefaultSectionSize(31)
+        self.verticalHeader().setDefaultSectionSize(ROW_HEIGHT)
         self.setShowGrid(False)
         self.setWordWrap(False)
         self.setSelectionBehavior(QTableView.SelectRows)
         self.setSelectionMode(QTableView.SingleSelection)
-        self.setAlternatingRowColors(True)
-        self.setStyleSheet('QTableView{border:none;alternate-background-color:#f7fafc}'
-                           'QTableView::item{height:29px;padding:1px 7px;}')
+        self.setAlternatingRowColors(False)
+        self.setStyleSheet('QTableView{border:none;background:white;outline:0;}'
+                           'QTableView::item{padding:0px;}')
         self.horizontalHeader().setStretchLastSection(False)
         self.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch)
         self.setColumnWidth(0,316)
@@ -204,6 +327,20 @@ class ChangeTree(QTableView):
         # The global style disables automatic fills while polishing. With a solid
         # table background Qt can blit the old rows and paint just the exposed strip.
         self.viewport().setAutoFillBackground(True)
+
+    def viewportEvent(self, event):
+        et = event.type()
+        if et == QEvent.MouseMove:
+            index = self.indexAt(event.position().toPoint())
+            row = index.row() if index.isValid() else -1
+        elif et in (QEvent.Leave, QEvent.Hide):
+            row = -1
+        else:
+            return super().viewportEvent(event)
+        if row != self._hover_row:
+            self._hover_row = row
+            self.viewport().update()
+        return super().viewportEvent(event)
 
     def clear(self):
         self.changes.replace([],set(),set(),set())

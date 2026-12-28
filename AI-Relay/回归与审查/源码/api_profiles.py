@@ -229,6 +229,17 @@ def probe_answer(text):
     return bool(re.fullmatch(r'(?i)ok[.!。！]?',answer.strip(' "`*')))
 
 
+def truncated(api,obj):
+    if not isinstance(obj,dict):return False
+    if api=='anthropic':return obj.get('stop_reason')=='max_tokens'
+    if api=='openai_responses':
+        if obj.get('status')!='incomplete':return False
+        details=obj.get('incomplete_details')
+        return not isinstance(details,dict) or details.get('reason') in (None,'max_output_tokens')
+    rows=obj.get('choices' if api=='openai_chat' else 'candidates')
+    if not isinstance(rows,list) or not rows or not isinstance(rows[0],dict):return False
+    return rows[0].get('finish_reason' if api=='openai_chat' else 'finishReason') in ('length','MAX_TOKENS')
+
 def check_completion(api,obj,probe=False):
     if api=='openai_responses':
         field='status'
@@ -262,7 +273,7 @@ def check_completion(api,obj,probe=False):
     hint=hints[reason] if known else '未识别的结束状态'
     if probe and reason=='max_tokens':
         hint+='，未收到可验证的文本。请降低推理强度后手动测试'
-    raise RuntimeError(f'服务已响应 · {field}={value} · {hint}，未自动重试。')
+    raise RuntimeError(f'服务已响应 · {field}={value} · {hint}，已拒绝截断结果。')
 
 
 def _model_levels(p,m,entry):

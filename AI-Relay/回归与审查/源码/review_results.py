@@ -250,7 +250,7 @@ class OutcomeTable(QTableView):
         self.horizontalHeader().setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.setStyleSheet("""
             QTableView {border:0;alternate-background-color:#f7fafc;}
-            QTableView::item {padding:4px 9px;border-bottom:1px solid #e7eef4;}
+            QTableView::item {padding:4px 9px;border-bottom:1px solid #e2ebf2;}
             QTableView::item:hover {background:#eaf4f7;}
             QTableView::item:selected {background:#d4ebe6;color:#164945;}
             QHeaderView::section {background:#eaf1f7;color:#345068;font-size:12px;font-weight:600;

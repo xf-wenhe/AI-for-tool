@@ -15,6 +15,39 @@ _RAW_PATCH = re.compile(r'^diff --git ', re.MULTILINE)
 _LITERAL_TEXT = re.compile(r'^[^"\x00-\x1f\x7f]+$')
 _SENSITIVE = re.compile(r'(?i)(^|/)(\.env([.].*)?|credentials.*|id_rsa|.*\.(pem|pfx|key|jks))$')
 
+# Used when the optional OCR CLI is unavailable: the selected model reviews the
+# Git file list directly instead of the host aborting the preview.
+DEFAULT_RULE = """#### Correctness
+Is the logic correct? Are there missing boundary conditions?
+Are exceptions handled properly?
+Is it thread-safe in concurrent scenarios?
+
+#### Security
+Are there security vulnerabilities such as SQL injection or XSS?
+Is sensitive information handled correctly?
+Is permission validation complete?
+
+#### Performance
+Are there obvious performance issues (e.g., N+1 queries, unnecessary loops)?
+Are resources properly released?
+
+#### Maintainability
+Is the code clear and easy to understand?
+Do names accurately express intent?
+Does it follow the project's existing code style and architecture patterns?
+
+#### Test Coverage
+Do critical logic paths have corresponding test cases?
+Do test cases cover boundary conditions?"""
+
+
+def _ocr_missing():
+    try:
+        cli('ocr')
+    except (RuntimeError, OSError):
+        return True
+    return False
+
 
 def _safe(name):
     return (name and not any(c in name for c in ('\\', ':', '\n', '\r', '\x00', '\ufffd'))
@@ -121,6 +154,69 @@ class Source:
             cmd += ['--', *paths]
         return json.loads(run(self.root, cmd, cancel=cancel)[1])
 
+    def fallback_preview(self, names, cancel):
+        status = self._statuses()
+        stats = self._stats(names, cancel)
+        items = []
+        for name in names:
+            insertions, deletions = stats.get(name, (0, 0))
+            if not self.new and name in self.untracked:
+                status.setdefault(name, 'added')
+                insertions = self._lines(name)
+            items.append(dict(path=name, status=status.get(name, 'modified'),
+                              insertions=insertions, deletions=deletions))
+        return dict(reviewable_files=items, reviewable_count=len(items),
+                    excluded_count=0, excluded_files=[])
+
+    def _statuses(self):
+        if self.new and not self.prefix:
+            args = ['diff-tree', '--root', '-m', '-r', '--no-commit-id', self.new]
+        else:
+            args = ['diff', self.old] + ([self.new] if self.new else [])
+        raw = git(self.root, args[0], *_DIFF, '--ignore-submodules=none', '--raw', '--no-abbrev',
+                  '-z', *args[1:], '--')
+        fields = iter(raw.split('\0'))
+        kinds = {}
+        for header in fields:
+            if header:
+                name = next(fields)
+                letter = header[1:].split()[-1][:1]
+                kinds[name] = {'A': 'added', 'D': 'deleted'}.get(letter, 'modified')
+        return kinds
+
+    def _stats(self, names, cancel):
+        if not names:
+            return {}
+        if self.new and not self.prefix:
+            args = ['diff-tree', '--root', '-m', '-r', '--no-commit-id', '--numstat', '-z',
+                    '--no-renames', self.new, '--', *names]
+        else:
+            refs = [self.old] + ([self.new] if self.new else [])
+            args = ['diff', *_DIFF, '--numstat', '-z', *refs, '--', *names]
+        rc, out, _ = run(self.root, ['git', '--no-pager', '-c', 'core.quotepath=false',
+                                     '--literal-pathspecs', *args], cancel=cancel, check=False)
+        stats = {}
+        if rc:
+            return stats
+        for row in out.split('\0'):
+            parts = row.split('\t', 2)
+            if len(parts) == 3:
+                ins, dele, name = parts
+                stats[name] = (int(ins) if ins.isdigit() else 0,
+                               int(dele) if dele.isdigit() else 0)
+        return stats
+
+    def _lines(self, name):
+        path = self.root / name
+        try:
+            if _linked(path) or not path.is_file() or not path.resolve().is_relative_to(self.root):
+                return 0
+            if path.stat().st_size >= 100000:
+                return 0
+            return len(path.read_text(encoding='utf8', errors='replace').splitlines())
+        except (OSError, ValueError):
+            return 0
+
 
 class Changes:
     """A flat leaf index plus the real nested Git sources needed to read each patch."""
@@ -131,6 +227,8 @@ class Changes:
         self.blocked = {}
         self._states = {}
         self._cancel = cancel
+        self.ocr_fallback = _ocr_missing()
+        self._names = {}
         self._read = snapshot if 'fingerprint' in state else scan
         head = state['head']
         self._scan(Source(root, '', head, head if recent else '', head,
@@ -162,6 +260,7 @@ class Changes:
                 if name not in links:
                     self.blocked[src.prefix + name] = '子模块未就绪或引用已还原'
         self.sources[src.prefix] = src
+        self._names[src.prefix] = sorted(names - links.keys())
         for name in names - links.keys():
             path = src.prefix + name
             if not _safe(name):
@@ -213,7 +312,12 @@ class Changes:
                 continue
             if prefix not in wanted and not any(p.startswith(prefix) for p in wanted):
                 continue
-            for flags, result in src.previews(cancel):
+            if self.ocr_fallback:
+                ranges = src.flags()[:1] or [()]
+                results = [(ranges[0], src.fallback_preview(self._names[prefix], cancel))]
+            else:
+                results = src.previews(cancel)
+            for flags, result in results:
                 for item in result['excluded_files']:
                     path = prefix + item['path']
                     if path in self.dirs:
@@ -241,7 +345,10 @@ class Changes:
             buckets[prefix, self._flags[path]].append(path[len(prefix):])
         groups = []
         for (prefix, flags), names in buckets.items():
-            result = self.sources[prefix].ocr('rule', flags, names, cancel)
+            if self.ocr_fallback:
+                result = {'groups': [{'files': names, 'rule': DEFAULT_RULE}]}
+            else:
+                result = self.sources[prefix].ocr('rule', flags, names, cancel)
             for group in result['groups']:
                 groups.append(dict(group, group_id=len(groups)+1,
                                    files=[prefix+p for p in group['files']]))

@@ -307,6 +307,14 @@ class Reviewer:
                     self._stale_effort=saved
                     self.on.setChecked(False)
                     self.hint()
+        if self.needs_test() and not self._stale_effort:
+            # Legacy configs saved before the verified flag were enabled only
+            # after a passed connection test, so keep them enabled once.
+            if entry.get('verified', bool(entry.get('enabled'))):
+                self.verified=self.fingerprint()
+                self.last_key=self.verified
+                self.on.setChecked(bool(entry.get('enabled',True)))
+                self.hint()
         self.provider.currentIndexChanged.connect(self._family_changed)
         self.provider.activated.connect(self._family_activated)
         self.model.currentTextChanged.connect(self.levels)
@@ -343,7 +351,8 @@ class Reviewer:
             '\n将发送一条简短测试消息，可能计费，不发送项目代码。通过后自动启用。')
         test=box.addButton('测试连接并启用',QMessageBox.AcceptRole)
         cancel=box.addButton('取消',QMessageBox.RejectRole)
-        box.setDefaultButton(cancel)
+        box.setDefaultButton(test)
+        box.setEscapeButton(cancel)
         box.exec()
         if box.clickedButton() is test:self.test_connection()
         return False
@@ -362,6 +371,8 @@ class Reviewer:
             self.failure='' if ok else '连接失败 · '+msg
             self.hint()
             self.on.setChecked(ok)
+            # Persist the verified route so the next launch keeps it enabled.
+            self.ui.save()
             self.ui.notice(msg)
         self.ui.task('正在测试连接',lambda stop:connection.probe(route,stop),done,with_token=True)
 
@@ -885,7 +896,8 @@ class Reviewer:
         client=self.p and self.p.api in APPS
         result=dict(provider=self.route_key(),enabled=self.on.isChecked(),
                     model='client' if client else self.model.currentText().strip(),
-                    effort=DEFAULT if client else self._stale_effort or self.effort.currentText())
+                    effort=DEFAULT if client else self._stale_effort or self.effort.currentText(),
+                    verified=bool(self.needs_test() and self.verified==self.fingerprint()))
         if self.p and self.p.source:
             result['binding']=route_binding(self.p)
             if self.p.source[0]=='manual-session':
@@ -1823,6 +1835,9 @@ class Window(QMainWindow):
             self.file_rows(items)
             self.meta.setText(f"已选 {len(pv['reviewable_files'])}    ·    可发送 {len(index)}")
             self.notice(f'本地预览就绪    ·    {len(plan["batches"])} 批    ·    请核对技能全文与补丁，尚未发送')
+            if plan.get('ocr_fallback'):
+                self.notice('未检测到 OCR，已交由当前线路模型直接审查所选文件    ·    '
+                            f'{len(plan["batches"])} 批    ·    尚未发送')
             if not index:
                 self.buttons()
                 self.notice('没有可发送的补丁。请核对排除原因或重新生成本地预览。')

@@ -1,6 +1,7 @@
 """AI Relay native desktop style and line icons."""
 import os
 import sys
+import tempfile
 from pathlib import Path
 from functools import lru_cache
 from relay_platform import APP_HOME, MAC, WINDOWS
@@ -238,6 +239,34 @@ class WorkspaceSplit(QSplitter):
             self.focused.emit(False)
 
 
+def _checkbox_assets():
+    """Write white check/dash SVGs so QSS checkboxes keep crisp marks on dark fill."""
+    try:
+        folder = Path(tempfile.gettempdir()) / 'ai-relay-review-ui'
+        folder.mkdir(parents=True, exist_ok=True)
+        assets = {
+            'check-white.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">'
+                               '<path d="M4 9.3l3.3 3.3L14 5.4" fill="none" stroke="#ffffff" stroke-width="2.2" '
+                               'stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            'dash-white.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">'
+                              '<rect x="4" y="7.8" width="10" height="2.4" rx="1.2" fill="#ffffff"/></svg>',
+        }
+        urls = {}
+        for name, svg in assets.items():
+            path = folder / name
+            data = svg.encode('utf-8')
+            if not path.is_file() or path.read_bytes() != data:
+                path.write_bytes(data)
+            urls[name] = path.as_posix()
+        return urls
+    except OSError:
+        return {}
+
+
+_CB = _checkbox_assets()
+_CB_CHECK = f'image:url("{_CB["check-white.svg"]}");' if 'check-white.svg' in _CB else ''
+_CB_DASH = f'image:url("{_CB["dash-white.svg"]}");' if 'dash-white.svg' in _CB else ''
+
 STYLE="""
 QWidget{font: 13px "Microsoft YaHei UI";color:#192c41;}
 QMainWindow,QDialog,QFrame#main{background:#edf2f6;}
@@ -246,29 +275,29 @@ QFrame#rail{background:#15273b} QLabel#brand{font:bold 21px "Segoe UI";color:#ff
 QLabel#brandMark{background:transparent;border-radius:10px}
 QLabel#eyebrow{color:#889bb3;font-size:11px;font-weight:600;letter-spacing:1px}
 QLabel#railInfo{color:#aac0d4;font-size:12px;}
-QFrame#rule{background:#2a3a51} QFrame#line{background:#e6ebf0}
-QFrame#card,QFrame#top{background:white;border:1px solid #ccd9e5;border-radius:11px}
-QFrame#top{border-radius:0;border:none;border-bottom:1px solid #e1e7ef}
-QFrame#header{background:#f6f8fb;border-bottom:1px solid #e7ebef}
-QFrame#row{background:white;border-bottom:1px solid #ecf0f4}
-QFrame#row:hover{background:#f7fbfb}
-QFrame#foot{background:#fff;border-top:1px solid #e3e9ef}
-QFrame#workspaceHeader{background:#fff;border:1px solid #d4e0e9;border-radius:11px}
-QFrame#sectionHead{background:#f3f7fb}
+QFrame#rule{background:#2a3a51} QFrame#line{background:#d3dee8}
+QFrame#card,QFrame#top{background:white;border:1px solid #b8c8d6;border-radius:11px}
+QFrame#top{border-radius:0;border:none;border-bottom:1px solid #d3dfe9}
+QFrame#header{background:#ffffff;border-bottom:1px solid #d5e1ec}
+QFrame#row{background:white;border-bottom:1px solid #dde7ef}
+QFrame#row:hover{background:#f2f9f7}
+QFrame#foot{background:#fff;border-top:1px solid #d3dee8}
+QFrame#workspaceHeader{background:#fff;border:1px solid #b8c8d6;border-radius:11px}
+QFrame#sectionHead{background:#f1f6f9;border-bottom:1px solid #d7e3ec}
 QFrame#workspaceTabs{background:#f6f9fc}
 QLabel#sectionNo{color:#1c665b;background:#e4f4ef;padding:3px 7px;border-radius:5px;font:bold 11px "Segoe UI"}
 QLabel#workspaceHint{font-size:12px;color:#51687c}
 QLabel#title{font-size:23px;font-weight:bold;letter-spacing:1px}
 QLabel#h{font-size:15px;font-weight:bold}
-QLabel#muted{font-size:12px;color:#67788b}
+QLabel#muted{font-size:12px;color:#5f7287}
 QLabel#quiet{font-size:12px;color:#748498;}
 QLabel#green{font-size:12px;font-weight:600;color:#087568;background:#e2f6f1;border-radius:6px;padding:4px 8px}
 QLabel#number{font:bold 23px 'Segoe UI';color:#182e45}
 QLabel#mono{font:13px Consolas;color:#53677c}
-QPushButton{background:white;border:1px solid #d6dee8;border-radius:7px;min-height:32px;padding:0 12px;font-weight:500}
-QPushButton:hover{background:#f0f6f8;border-color:#a6b9c9}
+QPushButton{background:white;border:1px solid #bcc9d6;border-radius:7px;min-height:32px;padding:0 12px;font-weight:500}
+QPushButton:hover{background:#f0f6f8;border-color:#90a7ba}
 QPushButton:pressed{background:#dce9ed}
-QPushButton:disabled{color:#97a4b3;background:#f3f5f8;border-color:#e2e8ef}
+QPushButton:disabled{color:#97a4b3;background:#f3f5f8;border-color:#dfe7ee}
 QPushButton#nav,QPushButton#dark{background:transparent;border:none;min-height:42px;border-radius:8px;text-align:left;padding:0 13px;color:#c2cde0;font-size:14px}
 QPushButton#dark{padding-left:9px;padding-right:6px}
 QPushButton#nav:hover,QPushButton#dark:hover{background:#20324c}
@@ -281,17 +310,23 @@ QPushButton#accent{color:#007769;font-weight:bold}
 QPushButton#flat:hover,QPushButton#accent:hover,QPushButton#tab:hover{background:#eaf1f4}
 QPushButton#tab{font-size:14px;min-height:39px;padding:0 10px;border-radius:0;color:#6a798b;}
 QPushButton#tab:checked{font-weight:bold;color:#006354;background:#e9f7f3;border-bottom:2px solid #008c7c}
-QPushButton:focus{outline:0;border-color:#187f72}
-QComboBox,QLineEdit{background:#fff;border:1px solid #dbe2eb;border-radius:6px;min-height:31px;padding:0 9px;}
+QPushButton:focus{outline:0;border-color:#0a8979}
+QComboBox,QLineEdit{background:#fff;border:1px solid #b4c3d2;border-radius:6px;min-height:31px;padding:0 9px;}
 QComboBox{padding-right:24px}QComboBox::drop-down{border:0;width:23px;}QComboBox::down-arrow{image:none}
 QComboBox QLineEdit{border:0;padding:0;min-height:23px;}
-QComboBox:hover,QLineEdit:hover{border-color:#98acbb}
-QComboBox:focus,QLineEdit:focus{border:1px solid #198b7d}
-QComboBox:disabled{background:#f6f8fa;color:#75859a}
-QAbstractItemView,QMenu{background:white;border:1px solid #dbe2eb;selection-background-color:#def2ee;selection-color:#11645b;outline:0;}
+QComboBox:hover,QLineEdit:hover{border-color:#7f99ad}
+QComboBox:focus,QLineEdit:focus{border:1px solid #0a8979}
+QComboBox:disabled{background:#f4f6f9;color:#75859a;border-color:#d8e1ea}
+QAbstractItemView,QMenu{background:white;border:1px solid #b4c3d2;selection-background-color:#def2ee;selection-color:#11645b;outline:0;}
 QAbstractItemView::item,QMenu::item{min-height:25px;padding:4px 10px}
 QMenu::item:selected{background:#e2f5f0}
-QCheckBox{spacing:7px}
+QCheckBox{spacing:8px}
+QCheckBox::indicator{width:18px;height:18px;border-radius:4px;border:1.5px solid #7d8fa3;background:#ffffff;}
+QCheckBox::indicator:hover{border-color:#0a8979;}
+QCheckBox::indicator:checked{background:#087e70;border:1.5px solid #087e70;""" + _CB_CHECK + """}
+QCheckBox::indicator:indeterminate{background:#087e70;border:1.5px solid #087e70;""" + _CB_DASH + """}
+QCheckBox::indicator:disabled{background:#f2f5f8;border-color:#d8e0e8;}
+QCheckBox::indicator:checked:disabled{background:#9cc4be;border-color:#9cc4be;}
 QScrollArea,QScrollArea>QWidget>QWidget{border:none;background:white}
 QPlainTextEdit{border:0;background:white;selection-background-color:#b8ebe1;selection-color:#132c3e;font:13px "Cascadia Mono","Consolas","Microsoft YaHei UI";padding:10px;}
 QScrollBar:vertical{background:transparent;width:9px;margin:1px}
