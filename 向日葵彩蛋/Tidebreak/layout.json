@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 3,
+  "id": "tidebreak",
+  "title": "逆潮战翼 · TIDEBREAK",
+  "script": "main.json",
+  "playfield": true,
+  "spriteScene": true,
+  "logicHz": 60,
+  "padding": 0,
+  "presentation": {
+    "mode": "immersive",
+    "aspectRatio": "1:1",
+    "fit": "contain",
+    "fullscreen": true,
+    "scrollable": false,
+    "pauseAction": "pause"
+  },
+  "background": "#041025",
+  "chrome": "#041025",
+  "accent": "#ff7939",
+  "images": {
+    "cover": "cover.png",
+    "panel": "panel.png",
+    "wing": "wing.png",
+    "coast": "coast.png",
+    "docks": "docks.png",
+    "orbit": "orbit.png"
+  },
+  "root": {
+    "type": "column",
+    "align": "center",
+    "gap": 0,
+    "children": [
+      {
+        "type": "canvas",
+        "id": "flight",
+        "label": "逆潮战翼竖版战场",
+        "sprites": true,
+        "size": 19,
+        "rows": 34,
+        "maxSize": [
+          "if",
+          [
+            "state",
+            "running"
+          ],
+          405,
+          374
+        ],
+        "background": "#041025",
+        "items": "$items",
+        "camera": "$camera"
+      },
+      {
+        "type": "wrap",
+        "id": "controls",
+        "align": "center",
+        "gap": 9,
+        "visible": [
+          "!",
+          [
+            "state",
+            "running"
+          ]
+        ],
+        "children": [
+          {
+            "type": "button",
+            "id": "launch",
+            "text": [
+              "if",
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "pause"
+              ],
+              "继续飞行",
+              [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "screen"
+                  ],
+                  "manual"
+                ],
+                "返回主菜单",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "screen"
+                    ],
+                    "loss"
+                  ],
+                  "重试本关",
+                  [
+                    "if",
+                    [
+                      "==",
+                      [
+                        "state",
+                        "screen"
+                      ],
+                      "win"
+                    ],
+                    "再次出击",
+                    "开始出击"
+                  ]
+                ]
+              ]
+            ],
+            "action": [
+              "if",
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "pause"
+              ],
+              "resume",
+              [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "screen"
+                  ],
+                  "manual"
+                ],
+                "home",
+                [
+                  "if",
+                  [
+                    "==",
+                    [
+                      "state",
+                      "screen"
+                    ],
+                    "loss"
+                  ],
+                  "retry",
+                  "start"
+                ]
+              ]
+            ],
+            "visible": true,
+            "background": "#ff7034",
+            "color": "#081631",
+            "borderColor": "#ffb567",
+            "radius": 6
+          },
+          {
+            "type": "button",
+            "id": "option",
+            "text": [
+              "if",
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "home"
+              ],
+              [
+                "get",
+                [
+                  "list",
+                  "难度 · 新兵",
+                  "难度 · 标准",
+                  "难度 · 王牌"
+                ],
+                [
+                  "state",
+                  "difficulty"
+                ]
+              ],
+              [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "screen"
+                  ],
+                  "win"
+                ],
+                "主菜单",
+                "重新出击"
+              ]
+            ],
+            "action": [
+              "if",
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "home"
+              ],
+              "difficulty",
+              [
+                "if",
+                [
+                  "==",
+                  [
+                    "state",
+                    "screen"
+                  ],
+                  "win"
+                ],
+                "home",
+                "start"
+              ]
+            ],
+            "visible": [
+              "!=",
+              [
+                "state",
+                "screen"
+              ],
+              "manual"
+            ],
+            "background": "#112b49",
+            "color": "#ecfaff",
+            "borderColor": "#396480",
+            "radius": 6
+          },
+          {
+            "type": "button",
+            "id": "guide",
+            "text": [
+              "if",
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "home"
+              ],
+              "作战手册",
+              "主菜单"
+            ],
+            "action": [
+              "if",
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "home"
+              ],
+              "manual",
+              "home"
+            ],
+            "visible": [
+              "||",
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "home"
+              ],
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "pause"
+              ],
+              [
+                "==",
+                [
+                  "state",
+                  "screen"
+                ],
+                "loss"
+              ]
+            ],
+            "background": "#112b49",
+            "color": "#ecfaff",
+            "borderColor": "#396480",
+            "radius": 6
+          }
+        ]
+      }
+    ]
+  }
+}

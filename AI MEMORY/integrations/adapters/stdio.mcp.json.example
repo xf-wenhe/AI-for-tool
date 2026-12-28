@@ -1,0 +1,6 @@
+{
+  "name": "devmemory",
+  "transport": "stdio",
+  "command": "python",
+  "args": ["-B", "D:/work/AI/game/AI MEMORY/devmemory_cli.py", "mcp"]
+}

@@ -1,0 +1,4 @@
+# 合并此节，不覆盖现有配置。若需隔离数据库，在 args 中插入 --db 和路径。
+[mcp_servers.devmemory]
+command = "python"
+args = ["-B", "D:/work/AI/game/AI MEMORY/devmemory_cli.py", "mcp"]

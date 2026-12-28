@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "devmemory": {
+      "command": "python",
+      "args": ["-B", "D:/work/AI/game/AI MEMORY/devmemory_cli.py", "mcp"]
+    }
+  }
+}
