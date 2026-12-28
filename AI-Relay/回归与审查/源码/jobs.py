@@ -10,15 +10,14 @@ from pathlib import Path
 
 from relay_mask import mask
 
-from relay_platform import APP_HOME, WINDOWS, initial_project, stop_tree
+from relay_platform import APP_HOME, WINDOWS, stop_tree, which_tool, process_environment
 
-DEFAULT = initial_project() or Path.home()
 HOME = APP_HOME / 'reports'
 FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
 def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=None):
-    env = dict(os.environ, FLUTTER_SUPPRESS_ANALYTICS='true', DART_SUPPRESS_ANALYTICS='true',
+    env = dict(process_environment(), FLUTTER_SUPPRESS_ANALYTICS='true', DART_SUPPRESS_ANALYTICS='true',
                NO_COLOR='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0')
     if isolated:
         # The parent override otherwise silently wins over an explicit per-job flag.
@@ -52,7 +51,7 @@ def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=
 
 def cli(name):
     if not WINDOWS:
-        native = shutil.which(name)
+        native = which_tool(name)
         if native:
             return [str(Path(native).absolute())]
         raise RuntimeError('找不到可用命令 ' + name)

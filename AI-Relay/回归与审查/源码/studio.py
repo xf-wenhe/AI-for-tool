@@ -2,14 +2,7 @@
 import sys
 import os
 import subprocess
-from relay_platform import WINDOWS, OS_LABEL
-if WINDOWS:
-    try:
-        from ctypes.wintypes import MSG
-        import win32gui
-        import win32api
-    except ImportError:
-        win32gui = None
+from relay_platform import WINDOWS, OS_LABEL, initial_project
 import json
 import time
 import threading
@@ -17,6 +10,17 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 from studio_theme import STYLE, label, btn, frame, icon, Combo, Qt, QSize, QApplication, WorkspaceSplit
+
+# studio_theme adds the user's existing private desktop dependency directory.
+# Check Win32 only afterwards, including installations with private pywin32.
+win32gui = None
+if WINDOWS:
+    try:
+        from ctypes.wintypes import MSG
+        import win32gui
+        import win32api
+    except ImportError:
+        win32gui = None
 from PySide6.QtCore import Signal, QObject, QTimer, QUrl
 from importlib.util import find_spec
 
@@ -29,11 +33,12 @@ from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QButt
 from PySide6.QtGui import QDesktopServices,QTextOption,QFont,QTextCursor,QPainter,QColor
 from providers import CODEX,DEFAULT,LEVELS,Provider,Route,MODEL,catalog
 from providers import FAMILIES, detected_routes, family_choices, route_binding
-from jobs import DEFAULT as PROJECT, HOME, repo, snapshot, scan, history
+from jobs import HOME, repo, snapshot, scan, history
 from review_scope import Changes
 from change_browser import show_patch, PreviewView
 from reviews import patch_problem, _masked
 from review_results import ReviewResults
+from readable_text import ReadingPane
 from reviews import TARGETS,prepare,describe,dispatch
 from routing_ui import inspect_routes,SETTINGS
 from regression import SUITES, regression
@@ -118,6 +123,28 @@ def prompt(parent,title,text,action):
     bar.addWidget(yes)
     b.addLayout(bar)
     return d.exec()==QDialog.Accepted
+
+
+def show_help_text(parent,text):
+    # The guide must remain readable independently of the release extraction
+    # lifetime. Keep its copied, plain text inside the app, not in an external
+    # viewer opening a path asynchronously. ReadingPane also provides search.
+    d=QDialog(parent)
+    d.setWindowTitle('AI Relay · 使用说明')
+    d.resize(800,580)
+    layout=QVBoxLayout(d)
+    layout.setContentsMargins(12,12,12,12)
+    body=ReadingPane('使用说明',copy_label='复制说明')
+    body.setPlainText(text)
+    layout.addWidget(body,1)
+    actions=QHBoxLayout()
+    actions.addStretch()
+    actions.addWidget(btn('关闭',d.accept,'check','primary'))
+    layout.addLayout(actions)
+    try:
+        d.exec()
+    finally:
+        d.deleteLater()
 
 
 class Events(QObject):
@@ -426,7 +453,7 @@ class Reviewer:
         box.setText('自动 CLI 需要独立登录，不能用桌面会话代替。')
         box.setInformativeText('请在厂商自己的窗口登录。AI Relay 不会索取密码、验证码或密钥。'
                                '连接成功也不会开始审查，需要你再点「派发审查」。')
-        login=box.addButton('打开官方登录',QMessageBox.AcceptRole)
+        login=box.addButton('打开官方登录' if WINDOWS else '查看官方登录命令',QMessageBox.AcceptRole)
         known=box.addButton('我已登录，继续配置',QMessageBox.ActionRole) if allow_confirmed else None
         box.addButton(QMessageBox.Cancel)
         box.exec()
@@ -437,14 +464,15 @@ class Reviewer:
         box=QMessageBox(self.ui)
         box.setWindowTitle('WorkBuddy 内置 CLI · 无交互登录')
         box.setText('此版本的 WorkBuddy CLI 只有无界面运行组件，不能在这里打开 CLI 登录。')
-        box.setInformativeText('可打开厂商官方应用，应用的账号与模型不会自动用于 Relay 的 CLI。'
+        box.setInformativeText(('可打开厂商官方应用，' if WINDOWS else '请从系统应用列表手动打开厂商官方应用，')+
+                               '应用的账号与模型不会自动用于 Relay 的 CLI。'
                                '若你已在其他受支持的方式完成 CLI 配置，可继续，但 Relay 不标记登录成功。')
-        app=box.addButton('打开 WorkBuddy 官方应用',QMessageBox.ActionRole)
+        app=box.addButton('打开 WorkBuddy 官方应用',QMessageBox.ActionRole) if WINDOWS else None
         known=box.addButton('继续配置已知可用的 CLI',QMessageBox.AcceptRole) if allow_continue else None
         box.addButton(QMessageBox.Cancel)
         box.exec()
         clicked=box.clickedButton()
-        return 'app' if clicked is app else ('confirmed' if known and clicked is known else '')
+        return 'app' if app is not None and clicked is app else ('confirmed' if known and clicked is known else '')
 
     def _stop_cli_attempt(self,*_):
         if self.cli_attempt is not None:
@@ -525,7 +553,8 @@ class Reviewer:
                 self.ui.notice(title+' CLI 登录未确认，保留原接入方式。')
 
         def launch():
-            self.ui.task('等待 '+title+' 官方登录（完成后关闭终端）',
+            action = '等待 '+title+' 官方登录（完成后关闭终端）' if WINDOWS else '生成 '+title+' 官方登录命令（不执行）'
+            self.ui.task(action,
                          lambda:cli_setup.signin(api,self.ui.stop),after_login)
 
         def checked(state,installed=False):
@@ -533,6 +562,11 @@ class Reviewer:
             if state=='missing':
                 if installed:
                     self.ui.notice('未检测到 '+title+' CLI；请检查官方安装，未切换线路。')
+                    return
+                if not WINDOWS:
+                    extra=('必要时设置 AI_RELAY_WORKBUDDY_CLI 指向官方 .mjs 文件。'
+                           if api=='workbuddy' else '将官方 qodercli 加入 PATH 或 ~/.local/bin。')
+                    self.ui.notice('未检测到 '+title+' CLI。请在 '+OS_LABEL+' 依厂商说明安装后重连。'+extra)
                     return
                 name,detail=cli_setup.PACKAGES[api]
                 app_only=api=='workbuddy'
@@ -557,7 +591,7 @@ class Reviewer:
                 self.info(msg)
                 self.ui.notice(msg)
                 action=self._workbuddy_headless_choice(not sign_in)
-                if action=='app' and current():
+                if WINDOWS and action=='app' and current():
                     self.ui.task('正在打开 WorkBuddy 官方应用（不是 CLI 登录）',
                                  lambda:cli_setup.open_workbuddy_app(self.ui.stop),
                                  lambda _:self.ui.notice('已打开 WorkBuddy 官方应用。原 CLI 路线和登录验证状态未改变。'))
@@ -625,7 +659,7 @@ class Reviewer:
             self.info('原推理强度未确认支持，已停用。重新启用即采用当前显示的强度。')
         elif p.api in APPS:
             clue = ('选择「自动 CLI」可免手动交接；CLI 独立登录，账号可能不同。'
-                    if self._cli_choice() else '未发现已配置的 CLI。可选择「连接自动 CLI…」安装或登录。')
+                    if self._cli_choice() else ('未发现已配置的 CLI。可选择「连接自动 CLI…」安装或登录。' if WINDOWS else '未发现已配置的 CLI，请按厂商说明安装后连接。'))
             self.info('模型在客户端内选择；目录只读。'+clue)
         else:
             if p.api=='workbuddy':
@@ -923,8 +957,8 @@ class Window(QMainWindow):
         self.api_key_btn=btn('  API Key 直连',self.add_api_key,'plus','dark','配置上游协议、基础地址和本次会话密钥')
         r.addWidget(self.api_key_btn)
         self.setup_cli_btn=btn('  连接自动 CLI…',self.cli_setup_menu,'plus','dark',
-                               '新安装也可用。为所选的 Qoder 或 WorkBuddy 从官方安装并登录。')
-        self.setup_cli_btn.setAccessibleName('安装并连接自动 CLI')
+                               '新安装也可用。为所选的 Qoder 或 WorkBuddy 从官方安装并登录。' if WINDOWS else '连接已安装的 Qoder 或 WorkBuddy CLI，登录在终端完成。')
+        self.setup_cli_btn.setAccessibleName('安装并连接自动 CLI' if WINDOWS else '连接已安装的官方 CLI')
         r.addWidget(self.setup_cli_btn)
         r.addWidget(btn('  报告目录',self.open_folder,'folder','dark'))
         r.addWidget(btn('  使用说明',self.open_help,'paper','dark'))
@@ -1902,8 +1936,12 @@ class Window(QMainWindow):
         guide=Path(__file__).resolve().with_name('README.md')
         if not guide.is_file() and guide.parent.name=='app':
             guide=guide.parent.parent/'README.md'
-        if not guide.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(guide))):
-            self.notice('无法打开使用说明，请查看程序目录下的 README.md。')
+        try:
+            text=guide.read_text(encoding='utf-8-sig')
+        except (OSError,UnicodeError):
+            self.notice('无法读取使用说明，请检查正式发行文件或源码目录中的 README.md。')
+            return
+        show_help_text(self,text)
 
     def open_folder(self):
         here=self.latest or HOME
@@ -1954,8 +1992,8 @@ def main():
     app=QApplication([])
     app.setStyle('Fusion')
     app.setStyleSheet(STYLE)
-    folder=sys.argv[1] if len(sys.argv)>1 else PROJECT
-    if len(sys.argv)==1 and not (PROJECT/'.git').exists():
+    folder=initial_project(sys.argv[1:])
+    if folder is None:
         folder=QFileDialog.getExistingDirectory(None,'选择 Git 仓库',str(Path.home()))
         if not folder:
             return 0

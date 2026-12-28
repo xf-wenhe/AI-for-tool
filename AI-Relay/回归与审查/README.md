@@ -1,7 +1,10 @@
 # AI Relay · 回归与审查
 
-- 最新修复：[WorkBuddy 合并候选 ZIP](build/AI-Relay-Review-R4.1-WorkBuddy-joined-candidate.zip)。完整解压，按包内 README 准备依赖，Windows 双击「启动回归与审查.cmd」。
-- 正式回退：[原 R4.1 ZIP](Release/AI-Relay-Review-R4.1-original.zip)。单独解压，不覆盖正在使用的版本。Release 内原有目录保留。
-- [开发源码](源码/README.md)：23 个运行模块与最新修复包一致。源码入口为 源码/studio.py，tools/standalone 保留发行构建器及其必要自检。
-- 候选从 ZIP 解压后的 105 项离线回归通过；未做 Windows 实机启动、WorkBuddy 登录、模型授权或真实审查。未升级正式安装。
-- 修复包不含 Python、Git、第三方依赖、账号、配置或报告。不要单独复制启动脚本。本工具独立于同级「会话接力」。
+日常使用只打开 `Release/AI-Relay-Review.pyz`。这是同一份可校验的 Python 应用包，不是免安装 Python 的独立 EXE。Windows、macOS、Linux 使用相同的 Release 文件，不需要复制源码。
+
+- **Windows：** 已安装兼容 Python 和 Qt 且关联了 `.pyz` 时，双击即可。在 PowerShell 从本目录运行：`py -3 .\Release\AI-Relay-Review.pyz`。
+- **macOS / Linux：** 在有桌面的系统上运行 `python3 ./Release/AI-Relay-Review.pyz`。若依赖安装在虚拟环境，请用该环境的 Python。
+- **指定仓库：** 在命令末尾追加 Git 工作区路径并加引号。只查看包是否完整：追加 `--check`（不会导入 Qt，不等于界面验收）。
+- **依赖与使用：** 见 [源码/README.md](源码/README.md)。单独携带 Release 时也可用 `--guide` 读取同一指南。
+
+`源码/` 是唯一维护的源码树。Release 内包含运行所需内容，不展开成第二份可修改的项目；构建命令见指南。

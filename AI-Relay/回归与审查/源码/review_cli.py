@@ -3,7 +3,6 @@ import ctypes
 import json
 import os
 import re
-import shutil
 import shlex
 import stat
 import subprocess
@@ -13,7 +12,7 @@ from pathlib import Path, PureWindowsPath
 
 from jobs import run
 from providers import DEFAULT, MODEL
-from relay_platform import APP_HOME, WINDOWS, MAC
+from relay_platform import APP_HOME, WINDOWS, MAC, which_tool
 
 ROOT = APP_HOME
 PACKAGES = ROOT/'cli/node_modules'
@@ -162,12 +161,17 @@ def workbuddy_cli():
 
 def command(api):
     if api=='qoder':
-        if QODER_NATIVE.is_file():
-            return [str(QODER_NATIVE)]
-        native=Path.home()/'.local/bin'/('qodercli.exe' if WINDOWS else 'qodercli')
-        if native.is_file():
-            return [str(native)]
-    node = shutil.which('node.exe' if WINDOWS else 'node')
+        if WINDOWS:
+            if QODER_NATIVE.is_file():
+                return [str(QODER_NATIVE)]
+            native=Path.home()/'.local/bin/qodercli.exe'
+            if native.is_file():
+                return [str(native)]
+        else:
+            native=which_tool('qodercli')
+            if native:
+                return [native]
+    node = which_tool('node.exe' if WINDOWS else 'node')
     if not node:
         raise RuntimeError('需要 Node.js')
     if api=='workbuddy':
@@ -217,6 +221,24 @@ def _workbuddy_login_console():
     return code
 
 
+def _workbuddy_console_entry():
+    # A packaged parent extracts its modules privately. The official login
+    # console can outlive that parent; restart the verified durable release
+    # (the child bootstrap verifies it again) rather than its extracted file.
+    release=getattr(sys,'_ai_relay_release',None)
+    if release is None:
+        return Path(__file__).resolve()
+    try:
+        if isinstance(release,str):
+            path=Path(release)
+            if (path.is_absolute() and path.suffix.casefold()=='.pyz'
+                    and path.resolve(strict=True)==path and path.is_file()):
+                return path
+    except (OSError,ValueError):
+        pass
+    raise RuntimeError('正式发行文件已移动或不存在，不能启动独立登录终端。请重新打开 AI Relay。')
+
+
 def login(api, *, waitable=False):
     args=_workbuddy_login_args() if api=='workbuddy' else command(api)
     if api=='qoder':
@@ -232,7 +254,7 @@ def login(api, *, waitable=False):
         exe=Path(sys.executable)
         if exe.name.lower()=='pythonw.exe':
             exe=exe.with_name('python.exe')
-        args=[str(exe),'-B','-E','-s','-X','utf8',str(Path(__file__).resolve()),'--workbuddy-login-console']
+        args=[str(exe),'-B','-E','-s','-X','utf8',str(_workbuddy_console_entry()),'--workbuddy-login-console']
     proc=subprocess.Popen(args,cwd=cwd,creationflags=subprocess.CREATE_NEW_CONSOLE)
     return proc if waitable else None
 

@@ -2,7 +2,6 @@
 import json
 import os
 import re
-import shutil
 import sys
 import time
 import sqlite3
@@ -17,7 +16,7 @@ from pathlib import Path
 from urllib import request, error, parse
 
 from jobs import FLAGS, cli
-from relay_platform import WINDOWS, stop_tree
+from relay_platform import WINDOWS, stop_tree, which_tool, process_environment
 
 DB = Path.home() / '.cc-switch/cc-switch.db'
 CACHE = Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex') / 'models_cache.json'
@@ -181,7 +180,7 @@ def _desktop_installed(api):
         return any((base / (title+'.app') / 'Contents/MacOS' / title).is_file()
                    for base in (Path('/Applications'), Path.home()/'Applications'))
     # Don't confuse a command-line package with the desktop app.
-    return bool(shutil.which(title.lower()+'-desktop')) or (Path('/opt')/title/title).is_file()
+    return bool(which_tool(title.lower()+'-desktop')) or (Path('/opt')/title/title).is_file()
 
 
 def _installed(api):
@@ -363,7 +362,7 @@ def codex_info():
     """Query the authenticated Codex RPC, without a chat request."""
     with tempfile.TemporaryDirectory(prefix='relay-limits-') as work:
         with subprocess.Popen([*cli('codex'),'app-server','--listen','stdio://'], cwd=work,
-                              stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                              env=process_environment(),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                               creationflags=FLAGS, start_new_session=not WINDOWS) as proc:
             def stop():
                 if proc.poll() is None:

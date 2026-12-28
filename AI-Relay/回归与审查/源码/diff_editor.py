@@ -1,7 +1,9 @@
 """Local comparison. The draft never becomes a review payload or changes Git's index."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 import os
+import errno
+import sys
 from pathlib import Path
 import re
 import stat
@@ -77,12 +79,104 @@ def _stamp(st):
     return (st.st_dev, st.st_ino, st.st_mode, st.st_size, st.st_mtime_ns, changed)
 
 
+class _MetadataUnsupported(ValueError):
+    """A safe atomic replacement cannot preserve this file's metadata."""
+
+
+_METADATA = '无法确认原文件元数据可无损保留（属主、权限、ACL 或扩展属性） · 此项只读，未保存。'
+
+
+def _posix_identity(st):
+    return st.st_uid, st.st_gid, getattr(st, 'st_flags', 0)
+
+
 def _proof(st):
     # Only compare timestamps with the same API: fstat→fstat or lstat→lstat.
-    return (*_stamp(st), st.st_ctime_ns, st.st_nlink)
+    proof = (*_stamp(st), st.st_ctime_ns, st.st_nlink)
+    return proof if os.name == 'nt' else (*proof, _posix_identity(st))
 
 
-def _read(root, path):
+def _mac_simple_metadata(fd, target):
+    # Darwin has no os.listxattr(). Query the opened inode, including hidden
+    # compression attrs, and cross-check the ACL with copyfile's read-only CHECK.
+    # Apple copyfile.h: COPYFILE_ACL=1, XATTR=4, CHECK=1<<16, NOFOLLOW_SRC=1<<18.
+    # acl_get_fd_np(ACL_TYPE_EXTENDED=0x100) may return ENOENT when absent;
+    # never treat another error as absence, or ENOENT without the CHECK result.
+    import ctypes
+    lib = ctypes.CDLL(None, use_errno=True)
+    xattrs = lib.flistxattr
+    xattrs.argtypes = (ctypes.c_int, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int)
+    xattrs.restype = ctypes.c_ssize_t
+    size = xattrs(fd, None, 0, 0x20)  # XATTR_SHOWCOMPRESSION
+    provenance = None
+    if size != 0:
+        # APFS may automatically attach this system attribute to *ordinary*
+        # files and their replacement. Permit only the sole, exact name; its
+        # native value must remain byte-identical throughout the save. Never
+        # copy, remove or overwrite a provenance attribute to make a save pass.
+        name = b'com.apple.provenance'
+        if size != len(name) + 1:
+            raise _MetadataUnsupported(_METADATA)
+        names = ctypes.create_string_buffer(size)
+        if xattrs(fd, names, size, 0x20) != size or names.raw != name + b'\0':
+            raise _MetadataUnsupported(_METADATA)
+        get = lib.fgetxattr
+        get.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p,
+                        ctypes.c_size_t, ctypes.c_uint32, ctypes.c_int)
+        get.restype = ctypes.c_ssize_t
+        length = get(fd, name, None, 0, 0, 0x20)
+        if not 0 < length <= 4096:
+            raise _MetadataUnsupported(_METADATA)
+        value = ctypes.create_string_buffer(length)
+        if get(fd, name, value, length, 0, 0x20) != length:
+            raise _MetadataUnsupported(_METADATA)
+        provenance = value.raw
+    acl_get = lib.acl_get_fd_np
+    acl_get.argtypes = (ctypes.c_int, ctypes.c_int)
+    acl_get.restype = ctypes.c_void_p
+    acl_free = lib.acl_free
+    acl_free.argtypes = (ctypes.c_void_p,)
+    acl_free.restype = ctypes.c_int
+    ctypes.set_errno(0)
+    acl = acl_get(fd, 0x100)
+    acl_errno = ctypes.get_errno()
+    if acl:
+        acl_free(acl)
+        raise _MetadataUnsupported(_METADATA)  # Including explicitly empty ACLs.
+    if acl_errno != errno.ENOENT:
+        raise _MetadataUnsupported(_METADATA)
+    check = lib.copyfile
+    check.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_uint32)
+    check.restype = ctypes.c_int
+    # CHECK must corroborate the descriptor result: no ACL, no attributes
+    # except the single already-read provenance value if present.
+    expected_check = 0 if provenance is None else 4  # COPYFILE_XATTR
+    if check(os.fsencode(target), None, None, 1 | 4 | (1 << 16) | (1 << 18)) != expected_check:
+        raise _MetadataUnsupported(_METADATA)
+    return provenance
+
+
+def _simple_metadata(fd, target):
+    if os.name == 'nt':
+        return
+    st = os.fstat(fd)
+    if st.st_uid != os.geteuid() or getattr(st, 'st_flags', 0) or st.st_mode & 0o7000:
+        raise _MetadataUnsupported(_METADATA)
+    try:
+        if sys.platform == 'darwin':
+            return _mac_simple_metadata(fd, target)
+        elif sys.platform.startswith('linux'):
+            # Includes user metadata and POSIX ACLs exposed as system xattrs.
+            # Do not read or copy their values; any present attribute is unsafe.
+            if os.listxattr(fd):
+                raise _MetadataUnsupported(_METADATA)
+        else:
+            raise _MetadataUnsupported(_METADATA)
+    except (OSError, AttributeError, TypeError, NotImplementedError) as exc:
+        raise _MetadataUnsupported(_METADATA) from exc
+
+
+def _read(root, path, *, simple=False, metadata=False):
     target = _absolute(root, path)
     item = target.lstat()
     if item.st_nlink != 1 or item.st_size > _MAX or not stat.S_ISREG(item.st_mode):
@@ -92,11 +186,13 @@ def _read(root, path):
         opened = os.fstat(handle.fileno())
         if _stamp(opened) != _stamp(item) or opened.st_nlink != 1:
             raise ValueError(_CONFLICT)
+        native = _simple_metadata(handle.fileno(), target) if simple else None
         data = handle.read(_MAX + 1)
         if (len(data) != item.st_size or _proof(os.fstat(handle.fileno())) != _proof(opened)
                 or _proof(_absolute(root, path).lstat()) != _proof(item)):
             raise ValueError(_CONFLICT)
-    return data, _proof(item)
+    result = data, _proof(item)
+    return (*result, native) if metadata else result
 
 
 def _entry(line, name, mode):
@@ -128,6 +224,7 @@ class Document:
     staged: bool
     guards: tuple
     base_exists: bool = True
+    metadata: bytes | None = field(default=None, repr=False)
 
 
 def _guard(paths):
@@ -209,7 +306,7 @@ def _document(root, changes, path, patch, before):
     if blob and int(git(src.root, 'cat-file', '-s', blob)) > _MAX:
         raise ValueError('基准过大')
     base = git(src.root, 'cat-file', 'blob', blob).encode('utf8') if blob else b''
-    data, stamp = _read(root, path)
+    data, stamp, metadata = _read(root, path, simple=True, metadata=True)
     if (data, stamp) != before:
         raise ValueError(_CONFLICT)
     if not stamp[2] & stat.S_IWUSR or stamp[2] & 0o7000:
@@ -223,7 +320,7 @@ def _document(root, changes, path, patch, before):
     chain.append((entry, stage, attrs))
     return Document(root, path, patch, data, stamp, tuple(chain), left, right, eol, bom,
                     src.old[:10], bool(indexed) and (indexed != blob or entry[:6] != staged[:6]),
-                    _guard(guards), bool(blob))
+                    _guard(guards), bool(blob), metadata)
 
 
 def inspect_change(root, state, path, recent=False, cancel=None, *, changes=None):
@@ -247,6 +344,8 @@ def inspect_change(root, state, path, recent=False, cancel=None, *, changes=None
             doc = _document(root, changes, path, patch, before)
             if not patch_problem(doc.patch) and (doc.left != doc.right or not doc.base_exists):
                 return doc.patch, doc, ''
+        except _MetadataUnsupported as exc:
+            return patch, None, str(exc)
         except (ValueError, RuntimeError, OSError):
             pass
     if reason:
@@ -291,14 +390,20 @@ def save_draft(doc, draft):
         raise ValueError('草稿过大或包含不支持的字符、敏感内容，未保存。')
     target = _absolute(doc.root, doc.path)
     try:
-        _, current, _ = inspect_change(doc.root, scan(doc.root), doc.path)
+        _, current, reason = inspect_change(doc.root, scan(doc.root), doc.path)
     except (ValueError, RuntimeError, OSError) as exc:
         raise ValueError(_CONFLICT) from exc
     if current != doc:
+        if reason == _METADATA or (current is not None and current.metadata != doc.metadata):
+            raise _MetadataUnsupported(_METADATA)
         raise ValueError(_CONFLICT)
     with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.relay-', delete=False) as handle:
         temporary = Path(handle.name)
         try:
+            if os.name != 'nt':
+                if (_simple_metadata(handle.fileno(), temporary) != doc.metadata
+                        or _posix_identity(os.fstat(handle.fileno())) != doc.stamp[-1]):
+                    raise _MetadataUnsupported(_METADATA)
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
@@ -311,10 +416,20 @@ def save_draft(doc, draft):
     try:
         # A final bounded read after fsync catches edits made during validation.
         # Replace is atomic, not a portable compare-and-swap with external editors.
-        if (_guard(p for p,_ in doc.guards) != doc.guards
-                or _read(doc.root, temporary.relative_to(doc.root).as_posix())[0] != data
-                or _read(doc.root, doc.path) != (doc.disk, doc.stamp)):
+        if _guard(p for p,_ in doc.guards) != doc.guards:
             raise ValueError(_CONFLICT)
+        checked_data, checked_stamp, checked_metadata = _read(
+            doc.root, temporary.relative_to(doc.root).as_posix(), simple=True, metadata=True)
+        if checked_data != data:
+            raise ValueError(_CONFLICT)
+        original_data, original_stamp, original_metadata = _read(doc.root, doc.path, simple=True, metadata=True)
+        if original_metadata != doc.metadata:
+            raise _MetadataUnsupported(_METADATA)
+        if (original_data, original_stamp) != (doc.disk, doc.stamp):
+            raise ValueError(_CONFLICT)
+        if os.name != 'nt' and (checked_stamp[-1] != doc.stamp[-1] or checked_stamp[2] != doc.stamp[2]
+                                or checked_metadata != doc.metadata):
+            raise _MetadataUnsupported(_METADATA)
         _replace(temporary, target)
     finally:
         temporary.unlink(missing_ok=True)

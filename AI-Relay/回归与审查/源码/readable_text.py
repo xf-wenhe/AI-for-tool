@@ -105,7 +105,7 @@ class ReadingPane(QWidget):
         row.addStretch()
         self.query = QLineEdit()
         self.query.setAccessibleName('在完整原文中查找')
-        self.query.setPlaceholderText('查找原文  Ctrl+F')
+        self.query.setPlaceholderText('查找原文  '+QKeySequence(QKeySequence.Find).toString(QKeySequence.NativeText))
         self.query.setToolTip('精确查找 · Enter 下一处，Shift+Enter 上一处，Esc 退出')
         self.query.setClearButtonEnabled(True)
         self.query.setMaxLength(512)

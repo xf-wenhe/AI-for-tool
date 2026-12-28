@@ -5,7 +5,7 @@ import shutil
 import time
 from pathlib import Path
 from urllib.parse import unquote
-from relay_platform import WINDOWS
+from relay_platform import WINDOWS, which_tool
 from jobs import git, history, local_file, mask, previous, run, save, snapshot
 
 SUITES = ['自动匹配', 'Phone Mode', '信号与裁剪恢复', '全部 Flutter 测试', '上次失败']
@@ -108,7 +108,7 @@ def parse(text, files):
 def regression(root, suite, notify=print, cancel=None):
     before = snapshot(root)
     files, basis = candidates(root, before, suite)
-    flutter = (shutil.which('flutter.bat') if WINDOWS else None) or shutil.which('flutter')
+    flutter = (shutil.which('flutter.bat') if WINDOWS else None) or which_tool('flutter')
     if not flutter or (WINDOWS and re.search(r'[&|<>^%!()]', flutter)):
         raise RuntimeError('未找到可安全调用的 Flutter SDK')
     args = ['test', '--no-pub', '--machine', '--concurrency=4']
