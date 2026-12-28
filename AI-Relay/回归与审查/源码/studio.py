@@ -212,6 +212,13 @@ class ReviewWait(QWidget):
 
 
 class Switch(QCheckBox):
+    before_enable=None
+
+    def nextCheckState(self):
+        if not self.isChecked() and self.before_enable and not self.before_enable():
+            return
+        super().nextCheckState()
+
     def hitButton(self,point):
         return self.rect().contains(point)
 
@@ -248,6 +255,7 @@ class Reviewer:
         top,h=frame(gap=12)
         b.addWidget(top)
         self.on=Switch()
+        self.on.before_enable=self.confirm_enable
         self.on.setAccessibleName('启用审查')
         self.on.setCursor(Qt.PointingHandCursor)
         self.on.setChecked(entry.get('enabled',True))
@@ -324,6 +332,21 @@ class Reviewer:
                 if row.p and row.p.api==api:row.hint()
             self.ui.notice(status+' · 点击测试连接验证实际调用')
         self.ui.task('请在浏览器完成官方授权',lambda:connection.account(api,True),done)
+
+    def confirm_enable(self):
+        if not self.needs_test() or self.verified==self.fingerprint():return True
+        box=QMessageBox(self.ui)
+        box.setWindowTitle('启用审查线路')
+        box.setTextFormat(Qt.PlainText)
+        box.setText('启用前需要测试连接')
+        box.setInformativeText(self.model.currentText()+' · '+self.p.host+
+            '\n将发送一条简短测试消息，可能计费，不发送项目代码。通过后自动启用。')
+        test=box.addButton('测试连接并启用',QMessageBox.AcceptRole)
+        cancel=box.addButton('取消',QMessageBox.RejectRole)
+        box.setDefaultButton(cancel)
+        box.exec()
+        if box.clickedButton() is test:self.test_connection()
+        return False
 
     def test_connection(self):
         try:route=Route(self.p,self.model.currentText().strip(),self.effort.currentText())
@@ -711,10 +734,15 @@ class Reviewer:
             self.last_key=key
             ok=self.verified==key
             if not ok:self.on.setChecked(False)
-            self.on.setEnabled(ok)
+            self.on.setEnabled(True)
+            self.on.setToolTip('启用或停用线路' if ok else '点击测试连接，成功后自动启用')
+            color='#087846' if ok else '#b42318' if self.failure else '#635225'
+            self.note.setStyleSheet(f'color:{color};font-weight:600;')
             status=self.ui.accounts.get(p.api,'') if not p.source else ''
-            title='已连接' if ok else self.failure or ' · '.join(filter(None,[status,'待验证']))
+            title='✓  已连接' if ok else self.failure or ' · '.join(filter(None,[status,'待验证']))
             runtime=self.ui.accounts.get('codex_runtime','') if p.api=='codex' else ''
+            if p.source[:1]==('independent-claude',):runtime='独立 Claude Code · '+p.api
+            if p.source[:1]==('cc-claude',):runtime='Claude Code → CC Switch · '+p.api
             self.info(title+'  ·  '+p.host+'  ·  '+(runtime or p.api))
             return
         if not p:
@@ -743,6 +771,8 @@ class Reviewer:
         self.verified=None
         self.failure=''
         p=self.p
+        self.on.setToolTip('启用或停用线路')
+        self.note.setStyleSheet('')
         self.test_button.setVisible(self.needs_test())
         self.authorize.setVisible(bool(p and p.api in ('codex','claude')))
         self.snapshot_timer.stop()
@@ -926,7 +956,6 @@ class Window(QMainWindow):
     def __init__(self,folder):
         super().__init__()
         self.setWindowTitle('AI Relay  ·  回归与审查')
-        QApplication.setWindowIcon(icon('logo',size=256))
         self.setWindowIcon(QApplication.windowIcon())
         area=QApplication.primaryScreen().availableGeometry()
         self.resize(min(1210,area.width()-48),min(830,area.height()-60))
@@ -1323,7 +1352,7 @@ class Window(QMainWindow):
         block,reason=self.dispatch_block()
         self.sendbtn.setText(block or '派发审查')
         self.sendbtn.setEnabled(not block)
-        hint=reason or ('仅将勾选的可审查补丁与规则发送给启用线路，可能消耗额度。'
+        hint=reason or ('将勾选的可审查补丁、规则和匹配的审查技能全文发送给启用线路，可能消耗额度。'
                         '可先点「发送内容」核对；客户端自动发送会使用剪贴板。')
         self.sendbtn.setToolTip(hint)
         self.sendbtn.setAccessibleDescription(hint)
@@ -1793,7 +1822,7 @@ class Window(QMainWindow):
                 [(p,d if d.startswith('排除 · ') else '',None) for p,d,_ in items], self.review_dirs)
             self.file_rows(items)
             self.meta.setText(f"已选 {len(pv['reviewable_files'])}    ·    可发送 {len(index)}")
-            self.notice(f'本地预览就绪    ·    {len(plan["batches"])} 批    ·    尚未发送')
+            self.notice(f'本地预览就绪    ·    {len(plan["batches"])} 批    ·    请核对技能全文与补丁，尚未发送')
             if not index:
                 self.buttons()
                 self.notice('没有可发送的补丁。请核对排除原因或重新生成本地预览。')
@@ -2089,7 +2118,10 @@ class Window(QMainWindow):
 
 
 def main():
+    import desktop_icons
+    desktop_icons.prepare()
     app=QApplication([])
+    desktop_icons.apply(app)
     app.setStyle('Fusion')
     app.setStyleSheet(STYLE)
     folder=initial_project(sys.argv[1:])

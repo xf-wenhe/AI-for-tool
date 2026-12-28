@@ -14,15 +14,15 @@ import tempfile
 import zipfile
 
 MODULES = frozenset("""
-studio studio_theme relay_mask relay_performance relay_platform
-codex_runtime connection providers api_profiles api_profiles_ui client_models client_review desktop_send review_cli cli_setup
+studio desktop_icons studio_theme relay_mask relay_performance relay_platform
+claude_bridge codex_runtime connection providers api_profiles api_profiles_ui client_models client_review desktop_send review_cli cli_setup
 jobs regression review_scope change_browser diff_editor readable_text reviews routing_ui review_policy review_results
 """.split())
 PAYLOAD = frozenset(f"app/{name}.py" for name in MODULES) | {
     "__main__.py", "README.md", "requirements.txt"
 }
 MANIFEST = "SHA256SUMS.txt"
-VERSION = "R6.2"
+VERSION = "R6.7"
 
 
 def verified_payload(archive):
@@ -71,7 +71,7 @@ def launch(archive, args):
         write_utf8(data["requirements.txt"])
         return 0
     console = args == ["--workbuddy-login-console"]
-    if not console and (len(args) > 1 or (args and args[0].startswith("--"))):
+    if args != ["--install-desktop"] and not console and (len(args) > 1 or (args and args[0].startswith("--"))):
         raise ValueError("Usage: AI-Relay-Review.pyz [git-repository-path] | --check | --guide | --requirements")
     # Resolve nothing from the archive names other than this immutable allowlist.
     # A private, random directory prevents shared writable extraction races.
@@ -90,6 +90,10 @@ def launch(archive, args):
     # Process-local origin survives the parent extraction ending; never sourced
     # from environment or repository data. The detached child re-verifies it.
     sys._ai_relay_release = str(archive)
+    if args == ["--install-desktop"]:
+        from desktop_icons import install
+        write_utf8((str(install(archive))+"\n").encode("utf-8"))
+        return 0
     if console:
         sys.argv = [str(root / "app" / "review_cli.py"), *args]
         from review_cli import _workbuddy_login_console

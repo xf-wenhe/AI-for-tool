@@ -10,7 +10,7 @@ import tempfile
 import threading
 import tomllib
 from contextlib import closing
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from urllib import request, error, parse
@@ -342,10 +342,60 @@ def catalog():
                     out[p.name] = p
         except sqlite3.Error:
             pass  # A busy/missing optional profile store must not hide the actual tools.
+    seen=set(out)
+    for provider in tuple(out.values()):
+        if provider.source[:1]==('claude',) and not provider.reason:
+            for via in (via_claude(provider),independent_claude(provider)):
+                if via.name not in seen:
+                    out[via.name]=via
     return out
 
 
+def independent_claude(provider):
+    return replace(provider,name=provider.name+' · 独立 Claude Code',
+                   source=('independent-claude',provider.source[1]))
+
+
+def via_claude(provider):
+    return replace(provider,name=provider.name+' · Claude Code 代理',
+                   source=('cc-claude',provider.source[1]))
+
+
+def claude_proxy(provider):
+    """Bind a real Claude Code run to the selected CC Switch route. Never change it."""
+    if provider.source[:1]!=('cc-claude',):raise ValueError('非 Claude Code 代理线路')
+    sid=provider.source[1]
+    try:
+        with closing(sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True,timeout=1)) as db:
+            db.execute('PRAGMA query_only=ON')
+            db.execute('PRAGMA trusted_schema=OFF')
+            row=db.execute("SELECT proxy_enabled,enabled,auto_failover_enabled,listen_address,listen_port FROM proxy_config WHERE app_type='claude'").fetchone()
+            active=db.execute("SELECT id FROM providers WHERE app_type='claude' AND is_current=1").fetchall()
+            record=next((r for r in _gateway_records(db) if r[:2]==('claude',sid)),None)
+        if not record or via_claude(provider_record(*record)[0])!=provider:
+            raise RuntimeError('CC Switch 线路已变化，请重启后重新核对。')
+        prefs=DB.with_name('settings.json')
+        current=json.loads(prefs.read_text(encoding='utf-8-sig')).get('currentProviderClaude') if prefs.is_file() else None
+        if active!=[(sid,)] or current not in (None,sid):
+            raise RuntimeError('CC Switch 的 Claude Code 当前未选中此供应商。请核对当前供应商，未发送。')
+        if not row or not row[0] or not row[1]:
+            raise RuntimeError('CC Switch 未启用 Claude Code 代理，未发送。')
+        if row[2]:
+            raise RuntimeError('CC Switch 启用了自动故障转移，无法保证目标供应商，未发送。')
+        folder=Path(os.environ.get('CLAUDE_CONFIG_DIR') or Path.home()/'.claude')
+        if not folder.is_absolute():raise ValueError
+        live=json.loads((folder/'settings.json').read_text(encoding='utf-8-sig'))['env']
+        url=live.get('ANTHROPIC_BASE_URL','').rstrip('/')
+        if (row[3] not in ('127.0.0.1','localhost') or not 0<int(row[4])<65536 or
+            url!=f'http://{row[3]}:{row[4]}' or live.get('ANTHROPIC_AUTH_TOKEN')!='PROXY_MANAGED'):
+            raise RuntimeError('Claude Code 未指向已核对的 CC Switch 本机代理，未发送。')
+        return url
+    except (OSError,sqlite3.Error,ValueError,TypeError,KeyError,AttributeError):
+        raise RuntimeError('无法只读核对 CC Switch 和 Claude Code 代理设置，未发送。') from None
+
+
 def credential(p):
+    if p.source[:1] in (('cc-claude',),('independent-claude',)):raise ValueError('代理线路不能读取直连凭据')
     if p.source[:1]==('manual-session',):
         return p.key()
     with closing(sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True)) as db:
@@ -430,6 +480,7 @@ def http(url, headers, body=None, timeout=15):
 
 
 def quota(p):
+    if p.source[:1] in (('cc-claude',),('independent-claude',)):return '请在对应供应商查看用量。',[]
     if p.source[:1]==('manual-session',):
         return 'API Key 线路不自动查询余额；实际费用请在供应商处查看。', []
     if p.api=='qoder':
@@ -457,8 +508,9 @@ def quota(p):
 
 def build_request(route, payload, probe):
     p, effort, model = route.provider, route.effort, route.model
-    base = p.url
-    n = 32 if probe else 8192
+    from api_profiles import endpoint
+    base = endpoint(p.api,p.url)
+    n = 512 if probe else 8192
     data = {'model':model}
     if p.api == 'openai_responses':
         path = '/responses'
@@ -466,8 +518,6 @@ def build_request(route, payload, probe):
         if effort != DEFAULT:
             data['reasoning'] = {'effort':effort}
     elif p.api == 'gemini_native':
-        if p.source[:1]!=('manual-session',):
-            base = re.sub(r'/v1(beta)?$', '',base)+'/v1beta'
         path = '/models/'+parse.quote(model,safe='')+':generateContent'
         data = dict(contents=[{'role':'user','parts':[{'text':payload}]}],generationConfig={'maxOutputTokens':n})
         if effort != DEFAULT:
@@ -502,6 +552,11 @@ def auth_headers(p,key):
 
 def direct(route, payload, probe=False, cancel=None):
     p = route.provider
+    if p.source[:1] in (('codex',),('claude',)):
+        from api_profiles import SessionProvider
+        bound=SessionProvider(p.api,p.url,credential(p),p.models,p.auth)
+        try:return direct(Route(bound,route.model,route.effort),payload,probe,cancel)
+        finally:bound.forget()
     url, body = build_request(route, payload, probe)
     session=p.source[:1]==('manual-session',)
     obj=p.read(url,body,cancel) if session else http(url,auth_headers(p,credential(p)),body,50 if probe else 300)
@@ -512,12 +567,16 @@ def direct(route, payload, probe=False, cancel=None):
         raise RuntimeError('供应商拒绝请求，请核对模型和强度。')
     if session or probe:
         from api_profiles import check_completion
-        check_completion(p.api,obj)
+        check_completion(p.api,obj,probe=probe)
     actual = str(obj.get('model') or obj.get('modelVersion') or '')
     if actual and not MODEL.fullmatch(actual):
         actual = ''
     if p.api == 'anthropic':
-        text = ''.join(x['text'] for x in obj['content'] if x['type']=='text')
+        blocks=obj.get('content') or []
+        text = ''.join(x['text'] for x in blocks if x['type']=='text')
+        if probe and not text.strip():
+            reason='仅收到推理内容' if any(x.get('type')=='thinking' for x in blocks) else '未收到文本内容'
+            raise RuntimeError('服务已响应 · '+reason+'，无法验证模型输出')
     elif p.api == 'openai_chat':
         text = obj['choices'][0]['message']['content']
     elif p.api == 'openai_responses':

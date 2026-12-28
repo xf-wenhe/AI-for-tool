@@ -29,22 +29,17 @@ impact 行为变化（字符串数组）；checks 复核本批旧意见 {id,stat
 
 
 def review_rules(groups):
-    """Keep project checks intact; distill only OCR's bundled system checklist."""
-    rows = []
+    rows=[]
     for group in groups:
-        text = group['rule']
-        if SECRET.search(text):
+        if SECRET.search(group['rule']):
             raise ValueError('审查规则含疑似凭证，未派发。')
-        if group.get('source') == 'system':
-            headings = re.findall(r'(?m)^#{2,6}[ \t]+([^\r\n]+)', text)
-            if headings:
-                text = '；'.join(dict.fromkeys(h.strip() for h in headings))
-        rows.append(dict(files=group['files'], rule=text))
+        rows.append(dict(files=group['files'],rule=group['rule']))
     return rows
 
 
 def cli_failure(stderr,stdout):
     # CLI output can contain prompts, account details and tokens. Only emit fixed labels.
+    if 'unauthorized client detected' in (stderr+stdout).lower():return '供应商拒绝当前客户端，请核对客户端授权'
     lines=[line for line in (stderr+'\n'+stdout).splitlines()
            if re.search(r'(?i)\berror\b|unexpected status|^fatal:|^unauthorized',line)]
     detail='\n'.join(lines)
@@ -69,7 +64,9 @@ def cli_failure(stderr,stdout):
 
 
 def routed_call(route, payload, cancel=None, probe=False):
-    api = route.provider.api
+    via_proxy=route.provider.source[:1]==('cc-claude',)
+    independent=route.provider.source[:1]==('independent-claude',)
+    api = 'claude' if via_proxy or independent else route.provider.api
     if api in ('qoder','workbuddy','codebuddy'):
         from review_cli import call
         return call(route,payload,cancel,probe)
@@ -93,16 +90,26 @@ def routed_call(route, payload, cancel=None, probe=False):
                    '--model',route.model]
             if route.effort != DEFAULT:
                 cmd += ['--effort',route.effort]
-        code, text, err = run(work, cmd, stdin=payload, timeout=60 if probe else 480, cancel=cancel,
-                              check=False, isolated=api)
+        options={}
+        if via_proxy:
+            from providers import claude_proxy
+            options['claude_proxy_url']=claude_proxy(route.provider)
+            cmd.append('--bare')
+        if independent:
+            from claude_bridge import invoke as bridge_call
+            (code,text,err),reported=bridge_call(work,cmd,route,payload,cancel,probe,run)
+        else:
+            code, text, err = run(work, cmd, stdin=payload, timeout=60 if probe else 480, cancel=cancel,
+                                  check=False, isolated=api,**options)
         if code:
             raise RuntimeError(f'{api} CLI 退出 {code} · '+cli_failure(err,text))
         if api == 'codex':
             return output.read_text(encoding='utf8'), ''
         obj = json.loads(text)
         if obj.get('is_error'):
+            if via_proxy or independent:raise RuntimeError('Claude Code 代理调用失败 · '+cli_failure(err,text))
             raise RuntimeError('Claude 官方账号调用失败，请检查独立登录态。')
-        actual = next(iter(obj.get('modelUsage') or {}),'')
+        actual = reported if independent else next(iter(obj.get('modelUsage') or {}),'')
         return obj['result'], actual if MODEL.fullmatch(actual) else ''
 
 
@@ -264,11 +271,13 @@ def prepare(root, target, cancel=None, selected=None):
         payloads.append(RULE + body)
     if not unchanged(root, snap, recent):
         raise ValueError('准备期间代码已变化，请重新预览。')
-    return dict(root=root, target=target, snap=snap, preview=preview, folder=folder, old=old,
+    plan=dict(root=root, target=target, snap=snap, preview=preview, folder=folder, old=old,
                 batches=batches, payloads=payloads, skip=skip, dirs=sorted(scope.dirs),
                 selected_excluded=[f for f in preview['excluded_files']
                                    if selected is not None and f['path'] in selected])
 
+    review_policy.load_profiles(plan)
+    return plan
 
 def describe(plan):
     preview, snap = plan['preview'], plan['snap']
@@ -432,9 +441,8 @@ def dispatch(plan, models, notify=print, cancel=None, reviewer=invoke, progress=
         if cancel and cancel.is_set():
             raise _NotDispatched('已取消')
         notify(f'{m}  审查第 {i+1}/{len(plan["batches"])} 批…')
-        # The legacy Tk UI still displays and submits its original shared payload.
-        payload = (review_policy.message(plan, routes[m].provider.api, i)
-                   if '_review_profiles' in plan else plan['payloads'][i])
+        api=routes[m].provider.api if isinstance(routes[m],Route) else 'direct'
+        payload=review_policy.message(plan,api,i)
         if cancel and cancel.is_set():
             raise _NotDispatched('已取消')
         response = reviewer(routes[m], payload, cancel)

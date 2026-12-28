@@ -76,7 +76,7 @@ def checked_model(api, value):
 
 class SessionProvider(Provider):
     # Not a dataclass field: an exported provider, repr or vars never contains the API key.
-    __slots__=('_secret','manual_model')
+    __slots__=('_secret','manual_model','client_product')
     def __init__(self,api,url,key,models=None,auth='auto',uid=None):
         base=endpoint(api,url)
         if not isinstance(key,str) or not re.fullmatch(r'[\x21-\x7e]{1,4096}',key):
@@ -89,6 +89,7 @@ class SessionProvider(Provider):
         super().__init__(f'{FORMATS[api][0]} · {parse.urlsplit(base).netloc} · {uid[:6]}',
                          api,base,dict(models or {}),('manual-session',uid),auth)
         object.__setattr__(self,'_secret',key)
+        object.__setattr__(self,'client_product','')
         object.__setattr__(self,'manual_model',None)
 
     def levels(self,model):
@@ -123,21 +124,48 @@ class SessionProvider(Provider):
         guard()
         key=self.key()
         headers=auth_headers(self,key)
-        req=request.Request(url,headers=dict(headers,**{'Content-Type':'application/json'}),
+        agent='AI-Relay/6.7'
+        stream=False
+        if self.client_product!='':
+            if self.client_product:agent=self.client_product+' '+agent
+            headers['Via']='1.1 AI-Relay'
+            if self.api=='openai_responses' and body is not None:
+                stream=True
+                body=dict(body,stream=True,input=[dict(role='user',content=[dict(type='input_text',text=body['input'])])])
+        headers.update({'Content-Type':'application/json','User-Agent':agent,
+                        'Accept':'text/event-stream' if stream else 'application/json'})
+        req=request.Request(url,headers=headers,
                             data=json.dumps(body,ensure_ascii=False).encode() if body is not None else None)
         limit=4_194_304 if body is not None else 2_097_152
         try:
             with request.build_opener(request.ProxyHandler({}),NoRedirect()).open(
                     req,timeout=timeout) as resp:
                 data=bytearray()
+                stream_pos=0
                 while len(data)<=limit:
                     guard()
                     chunk=resp.read1(min(65536,limit+1-len(data)))
                     if not chunk:break
                     data.extend(chunk)
+                    if stream and not data[:80].lstrip().startswith(b'{'):
+                        finished=False
+                        while True:
+                            end=data.find(b'\n',stream_pos)
+                            if end<0:break
+                            line=data[stream_pos:end].strip()
+                            stream_pos=end+1
+                            if not line.startswith(b'data:'):continue
+                            raw=line[5:].strip()
+                            if raw==b'[DONE]' or (raw and json.loads(raw).get('type') in
+                                    ('response.completed','response.incomplete','response.failed','error')):
+                                finished=True
+                                break
+                        if finished:break
                 guard()
             if len(data)>limit:raise ValueError('响应过大')
-            obj=json.loads(data)
+            if stream and not data.lstrip().startswith(b'{'):
+                obj=decode_stream(data)
+            else:obj=json.loads(data)
             if not isinstance(obj,dict):raise ValueError('响应格式错误')
             # Do not copy an accidentally echoed key into menus, model labels or reports.
             if json.dumps(key,ensure_ascii=False)[1:-1] in json.dumps(obj,ensure_ascii=False):
@@ -145,11 +173,17 @@ class SessionProvider(Provider):
             return obj
         except error.HTTPError as exc:
             code=exc.code
-            try:detail=error_detail(json.loads(exc.read(8192)),key)
+            try:
+                raw=exc.read(8192)
+                if b'unauthorized client' in raw.lower():
+                    detail='unauthorized client detected'
+                else:detail=error_detail(json.loads(raw),key)
             except Exception:detail=''
             finally:exc.close()
             hint={401:'凭据被拒绝，请核对目标地址与鉴权方式',403:'无访问权限',404:'路径或模型不存在',429:'额度或速率受限'}.get(code,'上游拒绝请求')
-            method=next(iter(headers))
+            if code in (401,403) and 'unauthorized client' in detail.lower():
+                hint='服务端拒绝 AI-Relay 客户端，请向供应商确认此账号是否允许第三方直连或申请客户端授权'
+            method='Authorization: Bearer' if 'Authorization' in headers else next(iter(headers))
             path=parse.urlsplit(url).path
             raise RuntimeError(f'HTTP {code} · {req.get_method()} {path} · {method} · {hint} {detail}') from None
         except error.URLError as exc:
@@ -158,6 +192,27 @@ class SessionProvider(Provider):
             raise RuntimeError(f'请求超时 · {timeout} s') from None
         except (OSError,ValueError,RecursionError):
             raise RuntimeError('接口未及时返回有效 JSON，或响应过大。') from None
+
+def decode_stream(data):
+    # Only the final response is authoritative. Never accept a partial stream as a review.
+    chunks=[]
+    for line in data.splitlines():
+        if not line.startswith(b'data:'):continue
+        raw=line[5:].strip()
+        if not raw or raw==b'[DONE]':continue
+        event=json.loads(raw)
+        kind=event.get('type')
+        if kind=='response.output_text.delta':chunks.append(event['delta'])
+        elif kind in ('response.completed','response.incomplete','response.failed'):
+            result=event['response']
+            if kind!='response.completed':
+                raise RuntimeError('Responses 流未完整结束 · '+kind)
+            if not result.get('output') and chunks:
+                result['output']=[{'content':[{'type':'output_text','text':''.join(chunks)}]}]
+            return result
+        elif kind=='error':raise RuntimeError('Responses 流返回错误事件')
+    raise RuntimeError('Responses 流缺少 response.completed，未采用部分结果')
+
 
 def error_detail(obj,key):
     from relay_mask import mask
@@ -169,18 +224,46 @@ def error_detail(obj,key):
     return ' '.join(info.split())[:220]
 
 
-def check_completion(api,obj):
+def probe_answer(text):
+    answer=re.sub(r'(?is)^\s*<think>.*?</think>', '', text).strip()
+    return bool(re.fullmatch(r'(?i)ok[.!。！]?',answer.strip(' "`*')))
+
+
+def check_completion(api,obj,probe=False):
     if api=='openai_responses':
-        bad=obj.get('status') not in (None,'completed')
-    elif api=='openai_chat':
-        choices=obj.get('choices') or []
-        bad=not choices or not isinstance(choices[0],dict) or choices[0].get('finish_reason') not in (None,'stop')
+        field='status'
+        reason=obj.get(field)
+        valid=(None,'completed')
     elif api=='anthropic':
-        bad=obj.get('stop_reason') not in (None,'end_turn','stop_sequence')
+        field='stop_reason'
+        reason=obj.get(field)
+        valid=(None,'end_turn','stop_sequence')
+        if probe and reason=='stop':valid+=('stop',)
+        if probe and reason=='max_tokens':
+            # A complete visible answer can precede the output limit.
+            text=''.join(x['text'] for x in obj.get('content') or [] if isinstance(x,dict)
+                         and x.get('type')=='text' and isinstance(x.get('text'),str))
+            if probe_answer(text):return
     else:
-        choices=obj.get('candidates') or []
-        bad=not choices or not isinstance(choices[0],dict) or choices[0].get('finishReason') not in (None,'STOP')
-    if bad:raise RuntimeError('模型未完整返回可用审查结果，未自动重试。')
+        chat=api=='openai_chat'
+        rows=obj.get('choices' if chat else 'candidates')
+        if not rows or not isinstance(rows[0],dict):raise RuntimeError('响应缺少模型候选结果')
+        field='finish_reason' if chat else 'finishReason'
+        reason=rows[0].get(field)
+        valid=(None,'stop' if chat else 'STOP')
+    if reason in valid:return
+    # Do not echo arbitrary gateway output into reports.
+    hints={'max_tokens':'输出达到上限','length':'输出达到上限','MAX_TOKENS':'输出达到上限',
+           'tool_use':'模型请求使用工具','pause_turn':'模型暂停生成','refusal':'模型拒绝回答',
+           'content_filter':'内容被过滤','SAFETY':'内容被过滤','failed':'生成失败',
+           'incomplete':'输出不完整','cancelled':'生成已取消','tool_calls':'模型请求使用工具'}
+    known=isinstance(reason,str) and reason in hints
+    value=reason if known else '未知值'
+    hint=hints[reason] if known else '未识别的结束状态'
+    if probe and reason=='max_tokens':
+        hint+='，未收到可验证的文本。请降低推理强度后手动测试'
+    raise RuntimeError(f'服务已响应 · {field}={value} · {hint}，未自动重试。')
+
 
 def _model_levels(p,m,entry):
     values=entry.get('supported_reasoning_levels',entry.get('reasoningLevels'))

@@ -16,7 +16,7 @@ HOME = APP_HOME / 'reports'
 FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
-def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=None):
+def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=None, claude_proxy_url=None, bridge_token=None):
     env = dict(process_environment(), FLUTTER_SUPPRESS_ANALYTICS='true', DART_SUPPRESS_ANALYTICS='true',
                NO_COLOR='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0')
     if isolated:
@@ -26,6 +26,20 @@ def run(root, cmd, *, stdin=None, timeout=90, cancel=None, check=True, isolated=
         for name in list(env):
             if name.startswith(('ANTHROPIC_', 'CLAUDE_CODE_USE_', 'OPENAI_', 'CODEX_API_')):
                 env.pop(name)
+    if bridge_token:
+        if not claude_proxy_url or not claude_proxy_url.startswith('http://127.0.0.1:'):
+            raise ValueError('独立 Claude Code 需要回环地址')
+        env={k:v for k,v in env.items() if k.upper() in {
+            'PATH','LANG','LC_ALL','SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','TERM','NO_COLOR'}}
+        for k in ('HOME','USERPROFILE','APPDATA','LOCALAPPDATA','TMPDIR','TMP','TEMP','XDG_CONFIG_HOME','XDG_CACHE_HOME','CLAUDE_CONFIG_DIR'):
+            env[k]=str(root)
+        env['DISABLE_AUTOUPDATER']='1'
+    if claude_proxy_url:
+        if isolated!='claude':raise ValueError('代理仅用于 Claude Code')
+        env.pop('CLAUDE_CODE_OAUTH_TOKEN',None)
+        env.update(ANTHROPIC_BASE_URL=claude_proxy_url,ANTHROPIC_API_KEY=bridge_token or 'PROXY_MANAGED',
+                   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1',NO_PROXY='localhost,127.0.0.1',
+                   no_proxy='localhost,127.0.0.1')
     if cancel and cancel.is_set():
         raise RuntimeError('已取消')
     with subprocess.Popen(cmd, cwd=root, env=env, creationflags=FLAGS, stdin=subprocess.PIPE,

@@ -78,7 +78,7 @@ class PreviewView(QStackedWidget):
             f'<p style="font-size:16px;color:#152e44;margin:2px 0 6px"><b>只审查本批 {len(batch)} 个文件的改动</b></p>',
             '<p style="font-size:14px;margin:0 0 6px">按工程与全局审查规范核对回归、性能和安全风险，给出位置、证据和最小修复建议。</p>',
             '<p style="font-size:12px;color:#475d70;margin:0 0 12px">'
-            f'<b>审查方式</b>　{escape(policy.title)}<br>本机 OCR 仅取范围与规则，不执行整仓 /review。</p>',
+            f'<b>审查方式</b>　{escape(policy.title)}<br>匹配的技能全文将随补丁发送。勾选「查看原文」核对。</p>',
             '<table width="100%" cellspacing="0" cellpadding="8">',
         ]
         parts.extend(self._row(i, p) for i, p in enumerate(batch))

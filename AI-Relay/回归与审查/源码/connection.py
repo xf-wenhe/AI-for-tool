@@ -7,8 +7,7 @@ import re
 import tempfile
 import time
 from jobs import cli, run
-from providers import Route, credential, build_request
-from api_profiles import SessionProvider
+from api_profiles import SessionProvider, probe_answer
 
 
 def account(api, login=False):
@@ -34,19 +33,11 @@ def account(api, login=False):
 def probe(route,cancel=None):
     from reviews import routed_call
     start=time.monotonic()
-    p=route.provider
-    temp=None
     try:
-        if p.source and p.source[0]!='manual-session':
-            temp=SessionProvider(p.api,p.url,credential(p),p.models,p.auth)
-            candidate=Route(temp,route.model,route.effort)
-            if build_request(route,'',True)[0]!=build_request(candidate,'',True)[0]:
-                return False,'CC Switch 接口路径与协议不匹配，请手动核对基础地址'
-            route=candidate
         text,_=routed_call(route,'Reply only with OK.',cancel,True)
         if not isinstance(text,str) or not text.strip():
             return False,'响应缺少有效文本'
-        if not re.fullmatch(r'(?i)ok[.!。！]?',text.strip()):
+        if not probe_answer(text):
             return False,'模型响应与测试指令不符，未确认连接'
         return True,f'已连接 · {round((time.monotonic()-start)*1000)} ms'
     except RuntimeError as exc:
@@ -55,8 +46,6 @@ def probe(route,cancel=None):
         return False,'配置已变化、模型无效或响应结构与协议不符'
     except Exception:
         return False,'无法读取本机配置或启动 CLI'
-    finally:
-        if temp:temp.forget()
 
 
 def storage_name():
